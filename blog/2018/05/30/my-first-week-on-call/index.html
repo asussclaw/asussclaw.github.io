@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My First Week On Call - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/05/30/my-first-week-on-call/">
+            <h2 class="entry-title">My First Week On Call</h2>
+            <time datetime="2018-05-30">May 30, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>As I write this, I have completed my first ever engineering on-call rotation at Artsy, so naturally I had to write a blog post about some of the things I learned.</p>
+<p>A year ago, I would have been terrified to be one of two engineers responsible for handling everything from re-sending automated emails to fixing total site outages, but <a href="https://ashfurrow.com/blog/perspective-of-the-polyglot/">I have grown a lot</a> so being on-call was only <em>regular</em>-level intimidating. And indeed, with supportive documentation and a good partner, I didn&#39;t experience any situations where I felt truly lost about what to do next.</p>
+<p>But I did learn a few things. So let&#39;s discuss a few things that weren&#39;t immediately obvious to me.</p>
+<h2>Ignore My Instinct to Fix Things Right Away</h2>
+<p>This sounds really counterintuitive, right? I mean, a server is down, let&#39;s reboot it so it&#39;s up again! It&#39;s got a little red X next to it in AWS, let&#39;s make it a green checkmark again! I want that checkmark!</p>
+<p>But that&#39;s not always the best course of action. Sometimes, fixing something right away would deprive us of the opportunity to figure out <em>why</em> it broke in the first place. For example: we had Rails servers running out of disk space, and rebooting those servers would have refreshed their drives and fixed the problem, but one of our platform engineers asked me to wait so they could ssh in and examine the contents of the filesystems. In the mean time, the load balancer had already routed traffic around the servers, so there was no need to rush to fix anything.</p>
+<p>My instinct to fix things right away was at odds with the team&#39;s desire to understand why something broke.</p>
+<h2>What is an Incident, Even?</h2>
+<p>One thing became really clear to be, really quickly: people have many different, valid perspectives on what an &quot;incident&quot; is. Our support documentation goes into detail about what our responsibilities as on-call engineers are responsible for, and what should be routed through product teams to be prioritized, but my support partner and I still hit cases where we weren&#39;t quite sure if we should take action.</p>
+<p>Sometimes, issues of critical importance were brought to our #incidents Slack channel, but weren&#39;t <em>really</em> incidents, from an Engineering perspective. We erred on the side of helping our colleagues, but it&#39;s difficult. I want to help people! But I also have responsibilities. Balancing the two is a skill every engineer has to develop, and being on-call highlighted the importance of balance in a new way for me.</p>
+<p>My first ever jobs were retail, where I helped rural Canadians learn to use their first ever cell phones, and IT helpdesks; both taught me how to handle support requests in a way that makes the other person feel like things are going to be okay. I had to reapply those skills when on-call because sometimes what people were bringing to my attention fell outside the scope of an &quot;incident&quot;. Consider the response:</p>
+<blockquote>
+<p>What you&#39;ve reported isn&#39;t an incident, talk to your PM.</p>
+</blockquote>
+<p>... and contrast it with:</p>
+<blockquote>
+<p>This falls outside the scope of immediate support, so I&#39;ve opened a ticket for you. You can talk to the team PM about prioritization.</p>
+</blockquote>
+<p>This kind of reply also aligns with Artsy&#39;s <a href="https://github.com/artsy/meta/blob/master/meta/what_is_artsy.md#artsy-values">values</a> of <strong>Positive Energy</strong> and <strong>People are Paramount</strong>. Everyone working at Artsy is here to make art a bigger part of culture, and that shared understanding helped.</p>
+<h2>We Need to Improve our Automated Alerts</h2>
+<p>For a few months now, Artsy Engineering has been discussing how to consolidate our automated alerts. I somehow got it in my head that anything in our #alerts channel needed immediate engineer attention, when in fact, our #alerts channel is often noisy. By the final day of my rotation, I learned that not everything needed immediate attention.</p>
+<p>That&#39;s a bit of a problem. There are alerts that need immediate intervention (&quot;the API servers are all down&quot;) and there are alerts that need no intervention (&quot;this server is responding slowly, oh wait, it&#39;s back to normal, never mind&quot;), and then there are the tricky ones: the ones that need <em>eventual</em> intervention (&quot;gosh, our image processing API out of disk space for the third time in a month, we need to look into that&quot;). Figuring out how to sort mid-level, important-but-not-urgent automated alerts from critical ones will be a critical part of our long-term support process.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/team">team</a>, <a href="/blog/categories/people">people</a>, <a href="/blog/categories/best-practices">best practices</a>, <a href="/blog/categories/culture">culture</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

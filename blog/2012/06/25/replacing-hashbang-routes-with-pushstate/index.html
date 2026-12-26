@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Replacing #! Routes with PushState Using Backbone.js - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2012/06/25/replacing-hashbang-routes-with-pushstate/">
+            <h2 class="entry-title">Replacing #! Routes with PushState Using Backbone.js</h2>
+            <time datetime="2012-06-25">Jun 25, 2012</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Gilbert Reimschüssel (gib)</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><blockquote>
+<p>The only constant is change, continuing change, inevitable change, that is the dominant factor in society
+[and web apps!] today. No sensible decision can be made any longer without taking into account not only
+the world as it is, but the world as it will be.</p>
+<p>&ndash; Isaac Asimov</p>
+</blockquote>
+<h2>R.I.P #!</h2>
+<p>It did not take us long to discover we shared the concerns of Twitter&#39;s
+<a href="http://danwebb.net/2011/5/28/it-is-about-the-hashbangs">Dan Webb on hashbang routes</a>,
+but it was almost a year before we were able to remove them from Artsy. Here&#39;s how it went down.</p>
+<p>Artsy relies on the <a href="http://documentcloud.github.com/backbone/">Backbone.js</a> framework for our client application
+which offers a solid pushState routing scheme. This includes a seamless hashtag fallback for
+<a href="http://caniuse.com/#feat=history">browsers that don&#39;t support the HTML5 History API</a> (looking at you IE 9).</p>
+<p>The pushState routing is optional, but <em>&quot;the world as it should be&quot;</em> suggests we say &quot;Yes!&quot; (or true) to pushState.</p>
+<pre><code class="language-coffeescript">Backbone.history.start({ pushState: true })
+</code></pre>
+<h3>The Client</h3>
+<p>At Artsy, we had left Backbone out of the loop for most of our internal linking. Our markup href attributes all
+began with &#39;/#!&#39; and expected the browser&#39;s default hash behavior to keep the page from refreshing. For a proper
+pushState scheme, the app&#39;s internal linking should begin with an absolute route. Backbone.js defaults to &#39;/&#39;, but
+this is configurable.</p>
+<pre><code class="language-coffeescript"># Optional root attribute defaults to &#39;/&#39;
+Backbone.history.start
+  pushState: true
+  root: &quot;/specialized/client/&quot;
+</code></pre>
+<h4>Internal Links</h4>
+<p>All internal links need to begin with your configured root (&#39;/&#39; for Artsy).
+Be sure to leave out your domain (<del><a href="http://artsy.net">http://artsy.net</a></del>).</p>
+<pre><code class="language-html">&lt;a href=&quot;/&quot;&gt;Home&lt;/a&gt;
+
+&lt;a href=&quot;/artwork/matthew-abbott-lobby-and-supercomputer&quot;&gt;My Favorite Work&lt;/a&gt;
+</code></pre>
+<p>We now needed a global link handler that will leverage Backbone&#39;s <code>navigate</code> method which takes
+care of updating the URL and avoiding a page refresh or alternatively wiring up the hashtag fallback.
+Since we follow the convention of starting all <code>href</code> attributes with our application&#39;s root, we
+can match on that in our selector to get all anchors whose link begins with our root, <code>a[href^=&#39;/&#39;]</code>.
+This link handler is a great place to ensure backward compatibility while #!s are removed from
+internal links.</p>
+<pre><code class="language-coffeescript"># Globally capture clicks. If they are internal and not in the pass
+# through list, route them through Backbone&#39;s navigate method.
+$(document).on &quot;click&quot;, &quot;a[href^=&#39;/&#39;]&quot;, (event) -&gt;
+
+  href = $(event.currentTarget).attr(&#39;href&#39;)
+
+  # chain &#39;or&#39;s for other deny list routes
+  passThrough = href.indexOf(&#39;sign_out&#39;) &gt;= 0
+
+  # Allow shift+click for new tabs, etc.
+  if !passThrough &amp;&amp; !event.altKey &amp;&amp; !event.ctrlKey &amp;&amp; !event.metaKey &amp;&amp; !event.shiftKey
+    event.preventDefault()
+
+    # Remove leading slashes and hash bangs (backward compatablility)
+    url = href.replace(/^\//,&#39;&#39;).replace(&#39;\#\!\/&#39;,&#39;&#39;)
+
+    # Instruct Backbone to trigger routing events
+    App.router.navigate url, { trigger: true }
+
+    return false
+</code></pre>
+<p>Thank you TenFarms for the excellent write up on <a href="http://dev.tenfarms.com/posts/proper-link-handling">proper link handling for pushState enabled browsers</a>.</p>
+<h4>External Links</h4>
+<p>The application will need a small check early in the initialization process to redirect external
+links still expecting the #! routing scheme.</p>
+<pre><code class="language-coffeescript"># Our Backbone App namespace
+window.App =
+  # Namespace Backbone components
+  Models: {}
+  Collections: {}
+  Views: {}
+  redirectHashBang: -&gt;
+    window.location = window.location.hash.substring(2)
+
+# DOM is ready, are we routing a #!?
+$ -&gt;
+  if window.location.hash.indexOf(&#39;!&#39;) &gt; -1
+    return App.redirectHashBang()
+  # else... continue on with initialization
+</code></pre>
+<h3>The Server</h3>
+<p>Now that our app will receive requests to full URLs
+&#39;<a href="https://artsy.net/artwork/mattew-abbott-lobby-and-supercomputer">https://artsy.net/artwork/mattew-abbott-lobby-and-supercomputer</a>&#39;
+instead of &#39;<a href="https://artsy.net/#!/artwork/mattew-abbott-lobby-and-supercomputer">https://artsy.net/#!/artwork/mattew-abbott-lobby-and-supercomputer</a>&#39;,
+we need to update our Rails setup.</p>
+<p>Below is an excerpt from our Rails application&#39;s router.
+Note references to our home and artworks controllers. Both use a <code>before</code> filter
+to determine a user&#39;s authentication state and serve a different layout, with
+unique assets or Backbone applications.</p>
+<p>Controllers related to specific models now have the opportunity to
+bootstrap associated JSON or mark up and we now get expected 404 (file not found)
+error behavior without extra work required by a hash routing scheme.</p>
+<pre><code class="language-ruby"># Server - Rails
+Application.routes.draw do
+
+  root :to =&gt; &quot;home#index&quot;
+
+  # Controller logic determines the layout and could bootstrap data
+  resources :artworks, path: &quot;artwork&quot;, only: :show
+
+  # Plural to singular redirect - mistakes happen!
+  get &quot;/artworks/:id&quot; =&gt; redirect(&#39;/artwork/%{id}&#39;)
+
+  # No match? Rails handles routing the 404 error.
+
+end
+</code></pre>
+<p>An added bonus here is a near one to one mapping with the Rails and client routes.</p>
+<pre><code class="language-coffeescript"># Backbone.js - Client
+class App.Routers.Client extends Backbone.Router
+
+  routes:
+    &#39;&#39;            : &#39;home&#39;
+    &#39;artwork/:id&#39; : &#39;artwork&#39;
+    &#39;artworks/:id&#39;: &#39;redirectToArtwork&#39;
+</code></pre>
+<h2>URLs R 4 Ever</h2>
+<p>Dan Webb&#39;s assertion that <a href="http://danwebb.net/2011/5/28/it-is-about-the-hashbangs">URLs are forever</a> is correct,
+but so is Isaac Asimov&#39;s statement on change. You can&#39;t predict the future.
+You make decisions based on the best data you have at the time. We started our app with hashtag routing
+in early 2011 and added the ! around five months later (about the same time Dan Webb wrote his post).
+Had we started Artsy today, even six months ago, I&#39;m confident we would have enabled Backbone&#39;s pushState routing.
+There&#39;s no need to look back. The future is here and its URLs are #! free!</p>
+<h3>Footnotes</h3>
+<ul>
+<li><a href="http://documentcloud.github.com/backbone">Backbone.js</a></li>
+<li><a href="https://developers.google.com/webmasters/ajax-crawling/docs/getting-started">Google offers #! to aid the crawlability of AJAX hash routed applications</a></li>
+<li><a href="http://caniuse.com/#feat=history">Browser support for the HTML5 History API (aka pushState)</a></li>
+<li><a href="http://www.adequatelygood.com/2011/2/Thoughts-on-the-Hashbang">Twitter advocates #!</a></li>
+<li><a href="http://danwebb.net/2011/5/28/it-is-about-the-hashbangs">Dan Webb&#39;s critique <em>It&#39;s About the Hashbangs</em></a></li>
+<li><a href="http://engineering.twitter.com/2012/05/improving-performance-on-twittercom.html">Twitter ditches #!</a></li>
+</ul>
+<hr>
+<p><em>Editor&#39;s Note: This post has been updated as part of an effort to adopt more inclusive language across Artsy&#39;s
+GitHub repositories and editorial content (<a href="https://github.com/artsy/README/issues/427">RFC</a>).</em></p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Gilbert Reimschüssel (gib)</span><span class="fn"><a href="http://shortforgilbert.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/gib" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/greims" target="_blank">@greims</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/hashbang">Hashbang</a>, <a href="/blog/categories/pushstate">PushState</a>, <a href="/blog/categories/thickclient">ThickClient</a>, <a href="/blog/categories/javascript">JavaScript</a>, <a href="/blog/categories/backbone-js">Backbone.js</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

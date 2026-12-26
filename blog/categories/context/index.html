@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>context — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>context</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2022/02/01/using-context-to-simplify-a-react-form/">
+        <h2 class="entry-title">Using Context to Simplify a VERY Large React Form</h2>
+        <time datetime="2022-02-01">Feb 1, 2022</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anna Carey</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Laura Bhayani</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>For those unfamiliar, Artsy is a fine art marketplace. Knowing that, it follows logically to say that the form via
+which our partners list artworks for sale is an integral part of Artsy&#39;s core systems. This form, known only as
+&quot;The Artwork Form,&quot; is whispered about in the halls of Arty&#39;s New York headquarters. It is legendary. It is a
+colossus. It is old enough not only to predate React v16.8 hooks and context APIs, but Artsy&#39;s use of React
+entirely. The first version of the Artwork Form was built in 2014 using ruby and haml, and began its refactoring
+into JS/JQuery/React a full 2 years later, after having expanded considerably from the original implementation.
+That process (at least what we&#39;ve gleaned from our git excavation) was incremental, experimental, and passed
+through many hands before it landed in the lap of the current Partner Experience (PX) team.</p>
+
+    <p><a href="/blog/2022/02/01/using-context-to-simplify-a-react-form/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

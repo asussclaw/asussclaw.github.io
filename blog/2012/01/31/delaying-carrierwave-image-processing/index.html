@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Delaying CarrierWave Image Processing - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2012/01/31/delaying-carrierwave-image-processing/">
+            <h2 class="entry-title">Delaying CarrierWave Image Processing</h2>
+            <time datetime="2012-01-31">Jan 31, 2012</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>We do a lot of image processing at Artsy. We have tens of thousands of beautiful original high resolution images from our partners and treat them with care. The files mostly come from professional art photographers, include embedded color profiles and other complicated features that make image processing a big deal.</p>
+<p>Once uploaded, these images are converted to JPG, resized into many versions and often resampled. We are using <a href="https://github.com/jnicklas/carrierwave">CarrierWave</a> for this process - our typical image uploader starts like a usual CarrierWave implementation with a few additional features.</p>
+<ul>
+<li>Fallback to a well-known image when an image is missing</li>
+<li>Support for a local development environment, S3 and CloudFront</li>
+<li>Image versioning: replaced images get a new path to bust CloudFront caching</li>
+</ul>
+<p>Here&#39;s the complete source.</p>
+<pre><code class="language-ruby">    class ImageUploader &lt; CarrierWave::Uploader::Base
+
+      include CarrierWave::RMagick
+
+      # default url for a missing image
+      def default_url
+        &quot;/assets/images/shared/missing_image.png&quot;
+      end
+
+      # a local path for development environments w/o S3 or CloudFront
+      def local_path
+        (ENV[&#39;CLOUDFRONT_URL&#39;] || ENV[&#39;S3_BUCKET&#39;]) ? &quot;&quot; : &quot;local/&quot;
+      end
+
+      # complete url to an image version
+      def image_url_format_string
+        &quot;#{self.class.image_url_prefix}/#{self.class.store_path_base(self.model)}:version.jpg&quot;
+      end
+
+      # an allowlist for uploading
+      def extension_white_list
+        %w(jpg jpeg png gif tif tiff bmp)
+      end
+
+      # alternate temporary location for Heroku
+      def cache_dir
+        &quot;#{Rails.root.to_s}/tmp/uploads&quot;
+      end
+
+      # relative path for saving a file
+      def store_path(for_file = filename)
+        &quot;#{local_path}#{self.class.store_path_base(self.model)}#{(version_name || :original).to_s}.jpg&quot;
+      end
+
+      # normalized file name for an image converted to JPG
+      def filename
+        super != nil ? super.split(&#39;.&#39;).first + &#39;.jpg&#39; : super
+      end
+
+      # a location that includes a version number
+      def self.store_path_base(model)
+        class_name = model.class.name.underscore.pluralize
+        image_version = (model.image_version || 0) &gt; 0 ? &quot;#{model.image_version}/&quot; : &quot;&quot;
+        &quot;#{class_name}/#{model.id.to_s}/#{image_version}&quot;
+      end
+
+      # a url prefix depending on environment settings
+      def self.image_url_prefix
+        if ENV[&#39;IMAGES_URL&#39;]
+          ENV[&#39;IMAGES_URL&#39;]
+        elsif ENV[&#39;CLOUDFRONT_URL&#39;]
+          ENV[&#39;CLOUDFRONT_URL&#39;]
+        elsif ENV[&#39;S3_BUCKET&#39;]
+          &quot;http://#{ENV[&#39;S3_BUCKET&#39;]}.s3.amazonaws.com&quot;
+        else
+          &quot;/local&quot;
+        end
+      end
+
+    end
+</code></pre>
+<p>We derive actual uploaders from the <code>ImageUploader</code> class.</p>
+<pre><code class="language-ruby">    class WidgetUploader &lt; ImageUploader
+
+      process :increment_version
+
+      def increment_version
+        return if self.is_processing_delayed?
+        self.model.image_version = (self.model.image_version.to_i + 1)
+        self.model.image_versions = []
+      end
+
+      version :small, if: :is_processing_delayed? do
+        process :convert =&gt; &#39;jpg&#39;
+        process :resize_to_limit =&gt; [200, 200]
+        process :quality =&gt; 70
+      end
+
+      version :square, if: :is_processing_delayed? do
+        process :convert =&gt; &#39;jpg&#39;
+        process :resize_to_fill =&gt; [230, 230]
+        process :quality =&gt; 90
+      end
+    end
+</code></pre>
+<p>And the uploader is mounted via <code>mount_uploader</code>.</p>
+<pre><code class="language-ruby">    mount_uploader :image,  WidgetUploader, delayed: true
+</code></pre>
+<p>You&#39;ll notice a few unusual things here. The versions have an <code>:if</code> condition and there&#39;re mentions of <code>is_processing_delayed?</code>. This comes from a small module <a href="https://github.com/joeyAghion/">@joeyAghion</a> wrote called <code>DelayedImageProcessing</code>. It&#39;s a much more evolved version designed on top of <a href="http://code.dblock.org/carrierwave-delayjob-processing-of-selected-versions">my earlier idea</a> of delaying some image processing for background jobs.</p>
+<p>The reason we want to delay image processing is because it takes a long time. The Heroku HTTP request limit is only 30 seconds, so image upload would regularly timeout. And some of the large images can take up to ten minutes to process - we don&#39;t want the user to wait that long.</p>
+<p>To use, you will add some code in <code>config/initializers/carrierwave.rb</code> and add <code>DelayedImageProcessing</code> into <code>lib</code>.</p>
+<ul>
+<li><a href="https://gist.github.com/1710609#file_delayed_image_processing.rb">lib/delayed_image_processing.rb</a></li>
+<li><a href="https://gist.github.com/1710609#file_carrierwave.rb">config/initializers/carrierwave.rb</a></li>
+</ul>
+<p>The code above works with Mongoid. You will have to do some work to make this work with other storage.</p>
+<hr>
+<p><em>Editor&#39;s Note: This post has been updated as part of an effort to adopt more inclusive language across Artsy&#39;s
+GitHub repositories and editorial content (<a href="https://github.com/artsy/README/issues/427">RFC</a>).</em></p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/carrierwave">CarrierWave</a>, <a href="/blog/categories/image-processing">Image Processing</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

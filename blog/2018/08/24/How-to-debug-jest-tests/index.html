@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How To Debug Jest Tests - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/08/24/How-to-debug-jest-tests/">
+            <h2 class="entry-title">How To Debug Jest Tests</h2>
+            <time datetime="2018-08-24">Aug 24, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anson Wang</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Hey there! My name is Anson and I work on the Platform team at Artsy. Recently, we faced an issue where a certain
+<a href="https://github.com/airbnb/enzyme">Enzyme</a> test we wrote using mock tracking was failing, but we couldn&#39;t figure
+out why. Luckily, with some help from <a href="/author/orta">Orta</a> and some clever thinking, we figured out what was going
+on.</p>
+<p>We thought it was an issue with the mock testing library we had written. We tried to fix the problem by sprinkling
+<code>console.log</code> calls throughout the test, but it was still hard to figure out what was going on, especially without
+knowing how to peek into the properties of certain objects.</p>
+<p>Instead, <a href="/author/orta">Orta</a> suggested we used the Chrome Node DevTools. Since the Enzyme test is run via
+<code>yarn jest</code>, yarn is acting as a frontend for running the Enzyme test with Node. This means that we can use the
+Chrome Node DevTools as a debugger to run the Enzyme test. This was super useful since the one thing we needed was
+to be able to peek inside certain objects to see what they looked like and how they were failing. It was a much
+faster, more methodical way to approach debugging this test. Here are the steps we took:</p>
+<ul>
+<li>First, insert a new line in your test where you think it might be failing and type <code>debugger</code>. This will serve as
+a break point for the debugger to stop at.</li>
+<li>Open up Chrome and type in the address bar : <code>chrome://inspect</code></li>
+<li>Click on &quot;Open dedicated DevTools for Node&quot;</li>
+<li>In your terminal, instead of typing <code>yarn jest &lt;path_to_test&gt;</code>, type this:</li>
+</ul>
+<pre><code class="language-bash">node --inspect node_modules/.bin/jest --runInBand &lt;path_to_test&gt;
+</code></pre>
+<p>Or you can add it to your <code>package.json</code> as a script:</p>
+<pre><code class="language-diff">  {
+    &quot;scripts&quot; : {
++    &quot;test:debug&quot;: &quot;node --inspect node_modules/.bin/jest --runInBand&quot;,
+    }
+  }
+</code></pre>
+<p>Which you can then run as <code>yarn test:debug &lt;path_to_test&gt;</code>.</p>
+<p>Voila! Your test should now be running in the Chrome debugger. And you get your handy console to poke around all
+sorts of stuff!</p>
+<p>You also have the option of using this with Jest&#39;s <code>--watch</code> mode in order easily re-run tests, after changes to
+app or test code.</p>
+<pre><code class="language-bash">node --inspect node_modules/.bin/jest --watch --runInBand &lt;path_to_test&gt;
+</code></pre>
+<p>Now simply hit Enter in the terminal running your Jest process anytime you want to re-run your currently selected
+specs. You&#39;ll be dropped right back into the Chrome debugger.</p>
+<p>You might be wondering how this fixed our tests. Well, turns out that we missed a <code>jest.unmock()</code> call at the top
+of the test file. <em>Facepalm.</em> To prevent this from biting other developers in the future, <a href="/author/orta">Orta</a>
+whipped up a <a href="https://github.com/artsy/reaction/pull/1174">pull request</a> to add a rule in our TypeScript linter,
+check it out!</p>
+<p>Either way, in the future, this will probably be my first step in debugging non-obvious issues in tests, if only to
+eliminate possible sources of the issues. I&#39;m glad I was able to learn with <a href="/author/orta">Orta</a> about a methodical
+way to debug test failures. Hope this helps, and happy hacking!</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anson Wang</span><span class="fn"><a href="https://github.com/ansor4" target="_blank">GitHub</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/node-js">Node.js</a>, <a href="/blog/categories/jest">Jest</a>, <a href="/blog/categories/testing">testing</a>, <a href="/blog/categories/tooling">tooling</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Depedency Injection in Swift - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2016/06/27/dependency-injection-in-swift/">
+            <h2 class="entry-title">Depedency Injection in Swift</h2>
+            <time datetime="2016-06-27">Jun 27, 2016</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Dependency Injection (DI) is a <a href="http://www.jamesshore.com/Blog/Dependency-Injection-Demystified.html">$25 word for a 5¢ idea</a>, but it&#39;s an idea that has become wholly foundation to how I write software. I want to take a look at some of the ways our team have been using DI in Swift.</p>
+<p>DI users in Swift (and Objective-C) are generally in one of a few camps: </p>
+<ul>
+<li>Use <a href="https://www.natashatherobot.com/unit-testing-swift-dependency-injection/">initializer injection</a> to provide objects with their dependencies.</li>
+<li>Use property injection (<a href="https://ashfurrow.com/blog/lazy-property-setup-in-swift/">with laziness even!</a>).</li>
+<li>Use <a href="https://github.com/Swinject/Swinject">frameworks like Swinject</a> to build dependency graphs at run time.</li>
+</ul>
+<p>If you&#39;ve used storybards or nibs before, you have probably already used property injection via IBOutlets. I actually consider initializer injection and property injection to be roughly the equivalent, just with different timing. </p>
+<p>If I had to pick a favourite, I like the initializer injection because it fits appropriately with the level of dynamism Swift offers. But Swift is still <em>super</em> young and there&#39;re lots of programming techniques to explore, so I&#39;ve been experimenting with something new.</p>
+<p>The idea is similar to initializer injection, where you provide an instance&#39;s dependencies, but instead of providing the dependencies directly, you provide closures that return a dependency. It sounds odd, and is best explained using an example that starts without any DI at all.</p>
+<p>Okay, we&#39;ve got a network layer that communicates with an API. We&#39;re writing the class that takes the parsed data from the <code>NetworkProvider</code> class and turns it into models consumable by the rest of the app. Right now it looks like this. </p>
+<pre><code class="language-swift">class StateManager {
+    let networkProvider: NetworkProvider
+    
+    init() {
+        networkProvider = NetworkProvider(&quot;https://api.wherever.com&quot;)
+    }
+}
+</code></pre>
+<p>There are some limitations to this, specifically around testing it. It would be better to have the <code>networkProvider</code> passed in as an argument to <code>init()</code>. That&#39;s initializer injection, and my opposition to it is that we&#39;ve moved the responsibility for creating the <code>networkProvider</code> up the stack. </p>
+<pre><code class="language-swift">class StateManager {
+    let networkProvider: NetworkProvider
+    
+    init(networkProvider: NetworkProvider) {
+        self.networkProvider = networkProvider
+    }
+}
+
+...
+
+let stateManager = StateManager(
+    networkProvider: NetworkProvider(&quot;https://api.wherever.com&quot;)
+    )
+</code></pre>
+<p>The thing is, now some <em>other</em> object has to know how to do create the <code>NetworkProvider</code>. Hrm. You can repeat this process of injecting dependencies from further up the stack until you have a general-purpose DI framework, and that&#39;s not my bag.</p>
+<p>My approach passes a closure that <em>returns</em> a network provider instead of passing in a <code>networkProvider</code> instance directly. The parameter can be given a default implementation, too.</p>
+<pre><code class="language-swift">class StateManager {
+    let networkProvider: NetworkProvider
+    
+    init(
+        networkProviderCreator: () -&gt; NetworkProvider = StateManager.defaultNetworkCreator()
+        ) {
+        networkProvider = networkProviderCreator()
+    }
+    
+    class func defaultNetworkCreator() -&gt; (() -&gt; NetworkProvider) {
+        return {
+            NetworkProvider(&quot;https://api.wherever.com&quot;)
+        }
+    }
+}
+</code></pre>
+<p>There&#39;s a lot to unpack here, so let&#39;s take it slowly. The initializer has a new <code>networkProviderCreator</code>, a closure that returns a <code>NetworkProvider</code>. In the initializer, we set our property to the return value of the closure. We also have a class method that gives us a default implementation that&#39;s used in production. </p>
+<p>But in tests, we can initialize the <code>StateManager</code> with a stub closure, something like:</p>
+<pre><code class="language-swift">let fakeNetworkProvider = ...
+let testSubject = StateManager({ fakeNetworkProvider })
+</code></pre>
+<p>Now you get the benefits of initializer injection, but the flexibility to only use DI when you need to. </p>
+<p>Note: we should still test the <code>defaultNetworkCreator()</code> function to make sure it works, too. Having code behave differently specifically while being tested is not generally a good idea.</p>
+<p>Applying the advice on using <code>typealias</code> from <a href="http://artsy.github.io/blog/2016/06/24/typealias-for-great-good/">my last post</a>, we can tidy our code up a little bit.</p>
+<pre><code class="language-swift">class StateManager {
+    typealias NetworkCreator: () -&gt; NetworkProvider
+
+    let networkProvider: NetworkProvider
+    
+    init(
+        networkProviderCreator: NetworkCreator = StateManager.defaultNetworkCreator()
+        ) {
+        networkProvider = networkProviderCreator()
+    }
+}
+
+private typealias ClassFunctions = StateManager
+extension ClassFunctions {
+    class func defaultNetworkCreator() -&gt; NetworkCreator {
+        return {
+            NetworkProvider(&quot;https://api.wherever.com&quot;)
+        }
+    }
+}
+</code></pre>
+<h3>But wait, there&#39;s more!</h3>
+<p>The other benefits of passing in a closure instead of an instance is that it lets the initializer customize the dependency based on other data. For example, let&#39;s say the state manager uses an <code>enum</code> to differentiate between staging and production API endpoints (btw, <a href="https://ashfurrow.com/blog/the-wrong-binary/">two-case enums are great at this</a>). How might our initializer change? </p>
+<pre><code class="language-swift">enum APIEnvironment {
+    case Staging, Production
+}
+
+class StateManager {
+    typealias NetworkCreator: (String) -&gt; NetworkProvider
+
+    let networkProvider: NetworkProvider
+    
+    init(
+        environment: APIEnvironment,
+        networkProviderCreator: NetworkCreator = StateManager.defaultNetworkCreator()
+        ) {
+        let baseURLString: String
+        switch environment {
+        case .Staging:
+            baseURLString = &quot;https://staging-api.wherever.com&quot;
+        case .Production:
+            baseURLString = &quot;https://api.wherever.com&quot;
+        }
+        
+        networkProvider = networkProviderCreator(baseURLString)
+    }
+}
+
+private typealias ClassFunctions = StateManager
+extension ClassFunctions {
+    class func defaultNetworkCreator() -&gt; NetworkCreator {
+        return { baseURLString in
+            NetworkProvider(baseURLString)
+        }
+    }
+}
+</code></pre>
+<p>I really dig this. The closure to create the dependency is close to the code that uses it, but is insulated from any specific instance, so we get the benefits of using DI. </p>
+<p>You could argue that picking a base URL for an API shouldn&#39;t belong here, and you could probably convince me. But my point isn&#39;t that this specific example is ideal, it&#39;s that the pattern of using closures for initializer injection is pretty neat. </p>
+<p>The logic to create dependencies has to go <em>somewhere</em>. I think it makes sense to keep it close to the code that actually uses the dependency, but isolated in a <code>class</code> function so no actual instance is involved in its creation. As a result, developers get the benefits of initializer injection and none of the added cognitive overhead when writing your production code.</p>
+<p>It may not be a perfect pattern (what is?) but we&#39;ve been using it on <a href="https://github.com/artsy/eidolon">eidolon</a> and <a href="https://github.com/artsy/eigen">eigen</a> for nearly two years and – combined with generous use of protocols – we&#39;ve been really happy with the results. </p>
+<p>Now that I have more free time to explore the pattern, I want to take it a step further and see where it could be used outside of unit testing. It&#39;s possible that using this approach could make all our types less tightly coupled and provide a more modular codebase.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/mobile">mobile</a>, <a href="/blog/categories/swift">swift</a>, <a href="/blog/categories/eigen">eigen</a>, <a href="/blog/categories/eidolon">eidolon</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

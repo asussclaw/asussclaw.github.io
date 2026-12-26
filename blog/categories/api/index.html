@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>API — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>API</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/07/23/api-open-non-commercial/">
+        <h2 class="entry-title">Artsy API Ready for Production Non-Commercial Use</h2>
+        <time datetime="2017-07-23">Jul 23, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>About 3 years ago, dB. announced that Artsy <a href="/blog/2014/09/12/designing-the-public-artsy-api/">had a public API</a>. </p>
+<blockquote>
+<p>The Artsy API currently provides access to images of historic artwork and related information on <a href="https://artsy.net">artsy.net</a> for educational and other non-commercial purposes. You can try it for playing, testing, and learning, but not yet for production. The scope of the API will expand in the future as it gains some traction.</p>
+</blockquote>
+<p>We&#39;ve wrapped up some legal work around the developer API terms and services, <a href="https://github.com/artsy/doppler/pull/119">the PR is here</a> and I&#39;m happy to announce that the API is ready for non-commercial production use.</p>
+<p>The <strong>TDLR</strong> <a href="https://developers.artsy.net/terms">Terms and Conditions</a> today for using the Artsy API is:</p>
+<ul>
+<li>Non-commercial use only.</li>
+<li>You only get access to public-domain artworks.</li>
+</ul>
+<p>The API:</p>
+<ul>
+<li>Is a <a href="https://robots.thoughtbot.com/writing-a-hypermedia-api-client-in-ruby">Hypermedia</a> API.</li>
+<li>Covers <a href="https://developers.artsy.net/docs/artists">Artists</a>, <a href="https://developers.artsy.net/docs/artworks">Artworks</a>, <a href="https://developers.artsy.net/docs/genes">Genes</a>, <a href="https://developers.artsy.net/docs/shows">Shows</a>, <a href="https://developers.artsy.net/docs/partners">Partners</a> and <a href="https://developers.artsy.net/docs/">more</a>.</li>
+</ul>
+<p>If you have a great idea for an app that can use public-domain data, then the Artsy API is the right place to look: <a href="https://developers.artsy.net/">https://developers.artsy.net</a>.</p>
+
+    <p><a href="/blog/2017/07/23/api-open-non-commercial/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/10/26/jwt-artsy-journey/">
+        <h2 class="entry-title">JSON Web Tokens: Artsy's Journey</h2>
+        <time datetime="2016-10-26">Oct 26, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At Artsy we currently have thousands of client applications hitting our API and requesting authentication. When a user successfully authenticates through one of these clients, we want to embed basic user and application data in the resulting token rather than have to look up a session ID in the database on each request. For that we want to use JWT.</p>
+<p>JWT (JSON Web Token) is a self-contained, secure and standard way of transmitting data between applications and clients as JSON objects. Using JWTs lets us use a standardized technology to cut our authentication workflow down by one round-trip.</p>
+<p>We&#39;ve recently switched our authentication flow to use <a href="https://jwt.io">JWT</a>, and I&#39;m going to cover what they are, how we&#39;ve used them and how we&#39;re handling the transition.</p>
+
+    <p><a href="/blog/2016/10/26/jwt-artsy-journey/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/09/12/designing-the-public-artsy-api/">
+        <h2 class="entry-title">Designing the Public Artsy API</h2>
+        <time datetime="2014-09-12">Sep 12, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Today we are happy to announce that we&#39;re making a new public API generally available, along with over 26,000 artworks from many of our institutional partners.</p>
+<p>The Artsy API currently provides access to images of historic artwork and related information on <a href="https://artsy.net">artsy.net</a> for educational and other non-commercial purposes. You can try it for playing, testing, and learning, but not yet for production. The scope of the API will expand in the future as it gains some traction.</p>
+<p><a href="https://developers.artsy.net"><img loading="lazy" src="/blog/images/2014-09-12-designing-the-public-artsy-api/the-art-world-in-your-app.png" border="0"></a></p>
+<p>If you just want to use the API, you can stop reading here and head to the <a href="https://developers.artsy.net/">developers.artsy.net</a> website. (The developers website itself is a classic Rails + Bootstrap example and is also <a href="https://github.com/artsy/doppler">open-source</a>.)</p>
+<p>In this post we will step back and describe some of the technical decisions made during the development of the new API.</p>
+
+    <p><a href="/blog/2014/09/12/designing-the-public-artsy-api/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2013/01/20/improving-performance-of-mongoid-cached-json/">
+        <h2 class="entry-title">Improving Performance of Mongoid-Cached-Json</h2>
+        <time datetime="2013-01-20">Jan 20, 2013</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Last year, we have open-sourced and made extensive use of two Ruby libraries in our API: <a href="https://github.com/dblock/mongoid-cached-json">mongoid-cached-json</a> and <a href="https://github.com/artsy/garner">garner</a>. Both transform the procedural nightmare of caching and JSON generation into a declarative and easily manageable DSL. It was worth the investment, since our service spends half of its time generating JSON and reading from and writing to Memcached.</p>
+<p>Today we&#39;ve released mongoid-cached-json 1.4 with two interesting performance improvements.</p>
+
+    <p><a href="/blog/2013/01/20/improving-performance-of-mongoid-cached-json/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/05/30/restful-api-caching-with-garner/">
+        <h2 class="entry-title">RESTful API Caching with Garner</h2>
+        <time datetime="2012-05-30">May 30, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Implementing server-side RESTful API caching is hard. In a straightforward API all the expiry decisions can be made automatically based on the URL, but most real world APIs that add requirements around object relationships or user authorization make caching particularly challenging.</p>
+<p>At <a href="http://goruco.com/">GoRuCo</a> we open-sourced <a href="http://github.com/artsy/garner">Garner</a>, a cache implementation of the concepts described in this post. To &quot;garner&quot; means to gather data from various sources and to make it readily available in one place, kind-of like a cache! Garner works today with the <a href="http://github.com/intridea/grape">Grape API framework</a> and the <a href="http://github.com/mongoid/mongoid">Mongoid ODM</a>. We encourage you to fork the project, extend our library to other systems and contribute your code back, if you find it useful.</p>
+<p>Garner implements the Artsy API caching cookbook that has been tried by fire in production.</p>
+
+    <p><a href="/blog/2012/05/30/restful-api-caching-with-garner/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/03/23/simplifying-model-level-json-versioning-with-mongoid-cached-json/">
+        <h2 class="entry-title">Simplifying Model-Level JSON Versioning with Mongoid-Cached-Json</h2>
+        <time datetime="2012-03-23">Mar 23, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Did you know that Netflix has hundreds of API versions, one for each device? Daniel Jacobson&#39;s <a href="http://www.slideshare.net/danieljacobson/techniques-for-scaling-the-netflix-api-qcon-sf">Techniques for Scaling the Netflix API</a> at QConSF 2011 explained why they chose this model. And while we don&#39;t all build distributed services that supply custom-tailored data to thousands of heterogeneous TVs and set-top boxes, we do have to pay close attention to API versioning from day one.</p>
+<p>Versioning is hard. Your data models evolve, but you must maintain backward-compatibility for your public interfaces. While many strategies exist to deal with this problem, we&#39;d like to propose one that requires very little programming effort and that is more declarative in nature.</p>
+<p>At Artsy we use <a href="http://github.com/intridea/grape">Grape</a> and implement the &quot;path&quot; versioning strategy from the <a href="http://github.com/intridea/grape/tree/frontier">frontier</a> branch. Our initial v1 API is consumed by our own website and services and lives at <a href="https://artsyapi.com/api/v1">https://artsyapi.com/api/v1</a>. We&#39;ve also prototyped v2 and by the time v1 is frozen, it should already be in production.</p>
+<p>Grape takes care of version-based routing and has a system that lets you split version-based presentation of a model from the model implementation. I find that separation forcefully induced by unnecessary implementation complexity around wanting to return different JSON depending on the API version requested. What if implementing versioning in <code>as_json</code> were super simple?</p>
+<p>Consider a Person model returned from a v1 API.</p>
+<pre><code class="language-ruby">class API &lt; Grape::API
+  prefix :api
+  version :v1
+  namespace :person
+    get &quot;:id&quot;
+      Person.find(params[:id]).as_json
+    end
+  end
+end
+</code></pre>
+<pre><code class="language-ruby">class Person
+  include Mongoid::Document
+
+  field :name
+
+  def as_json
+    {
+      name: name
+    }
+  end
+
+end
+</code></pre>
+<p>In v2 the model split <code>:name</code> into a <code>:first</code> and <code>:last</code> name and in v3 <code>:name</code> has finally been deprecated. A version v3 Person model would look as follows.</p>
+<pre><code class="language-ruby">class Person
+  include Mongoid::Document
+
+  field :first
+  field :last
+
+  def as_json
+    {
+      first: first,
+      last: last
+    }
+  end
+
+end
+</code></pre>
+<p>How can we combine these two implementations and write <code>Person.find(params[:id]).as_json({ :version =&gt; ? })</code>?</p>
+<p>In <a href="http://github.com/dblock/mongoid-cached-json">mongoid-cached-json</a> we&#39;ve introduced a declarative way of versioning JSON. Here&#39;s the code for Person v3.</p>
+<pre><code class="language-ruby">class Person
+  include Mongoid::Document
+  include Mongoid::CachedJson
+
+  field :first
+  field :last
+
+  def name
+    [ first, last ].join(&quot; &quot;)
+  end
+
+  json_fields \
+    name: { :versions =&gt; [ :v1, :v2 ] },
+    first: { :versions =&gt; [ :v2, :v3 ] },
+    last: { :versions =&gt; [ :v2, :v3 ] }
+
+end
+</code></pre>
+<p>With the <a href="http://github.com/dblock/mongoid-cached-json">mongoid-cached-json</a> gem you also get caching that respects JSON versioning, for free. Read about it <a href="http://artsy.github.com/blog/2012/02/20/caching-model-json-with-mongoid-cached-json/">here</a>.</p>
+
+    <p><a href="/blog/2012/03/23/simplifying-model-level-json-versioning-with-mongoid-cached-json/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/02/24/10x-rack-and-rails-output-compression-with-rack-deflater/">
+        <h2 class="entry-title">10x Rack and Rails Output Compression with Rack::Deflater</h2>
+        <time datetime="2012-02-24">Feb 24, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>You can quickly reduce the amount of data transferred from your Rack or Rails application with <a href="https://github.com/rack/rack/blob/master/lib/rack/deflater.rb">Rack::Deflater</a>. Anecdotal evidence shows a reduction from a 50Kb JSON response into about 6Kb. It may be a huge deal for your mobile clients.</p>
+<p>For a Rails application, modify config/application.rb or config/environment.rb.</p>
+<pre><code class="language-ruby">Acme::Application.configure do
+  config.middleware.use Rack::Deflater
+end
+</code></pre>
+<p>For a Rack application, add the middleware in config.ru.</p>
+<pre><code class="language-ruby">use Rack::Deflater
+run Acme::Instance
+</code></pre>
+
+    <p><a href="/blog/2012/02/24/10x-rack-and-rails-output-compression-with-rack-deflater/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/02/20/caching-model-json-with-mongoid-cached-json/">
+        <h2 class="entry-title">Caching Model JSON with Mongoid-Cached-Json</h2>
+        <time datetime="2012-02-20">Feb 20, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Consider the following two <a href="http://mongoid.org">Mongoid</a> domain models, <em>Widget</em> and <em>Gadget</em>.</p>
+<pre><code class="language-ruby">class Widget
+  include Mongoid::Document
+
+  field :name
+  has_many :gadgets
+end
+</code></pre>
+<pre><code class="language-ruby">class Gadget
+  include Mongoid::Document
+
+  field :name
+  field :extras
+
+  belongs_to :widget
+end
+</code></pre>
+<p>And an API call that returns a collection of widgets.</p>
+<pre><code class="language-ruby">get &#39;widgets&#39; do
+  Widget.all.as_json
+end
+</code></pre>
+<p>Given many widgets, the API makes a subquery to fetch the corresponding gadgets for each widget.</p>
+<p>Introducing <a href="https://github.com/dblock/mongoid-cached-json">mongoid-cached-json</a>. This library mitigates several frequent problems with such code.</p>
+<ul>
+<li>Adds a declarative way of specifying a subset of fields to be returned part of <em>as_json</em>.</li>
+<li>Avoids a large amount of subqueries by caching document JSONs participating in the parent-child relationship.</li>
+<li>Provides a consistent strategy for restricting child documents&#39; fields from being returned via the parent JSON.</li>
+</ul>
+<p>Using <em>Mongoid::CachedJson</em> we were able to cut our JSON API average response time by about a factor of 10. Find it <a href="https://github.com/dblock/mongoid-cached-json">on Github</a>.</p>
+
+    <p><a href="/blog/2012/02/20/caching-model-json-with-mongoid-cached-json/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

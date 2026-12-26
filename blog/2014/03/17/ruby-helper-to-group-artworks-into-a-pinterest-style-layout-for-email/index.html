@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ruby Helper to Group Artworks into a Pinterest-style Layout for Email - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2014/03/17/ruby-helper-to-group-artworks-into-a-pinterest-style-layout-for-email/">
+            <h2 class="entry-title">Ruby Helper to Group Artworks into a Pinterest-style Layout for Email</h2>
+            <time datetime="2014-03-17">Mar 17, 2014</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt Zikherman</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p><img loading="lazy" src="/blog/images/2014-03-17-ruby-helper-to-group-artworks-into-a-pinterest-style-layout-for-email/two-column-layout.png" alt="Example of two column layout"></p>
+<p>Something we&#39;d like to do is email our users some suggested artworks as part of their personalized emails. The layout of those suggestions should look something like our newly re-designed <a href="https://artsy.net/browse/artworks?price_range=-1%3A1000000000000">Browse</a> page, with a &#39;salon&#39; style layout. Here&#39;s some simple Ruby code that can group artworks into columns for you, that can then be directly rendered in an email (via <a href="http://haml.info/">Haml</a>, <a href="http://mustache.github.io/">Mustache</a>, <a href="http://jade-lang.com/">Jade</a>, or your templating language of choice.)</p>
+<h2>The code</h2>
+<p>First let&#39;s look at the code, and then I&#39;ll describe it:</p>
+<pre><code class="language-ruby">module ArtworkColumns
+  # Return an array of artworks grouped together in sub arrays by being added to the shortest &#39;column&#39;
+  # based on a fixed width and aspect ratios.
+  #
+  # @param {Array} artworks The array of artworks to group into columns
+  # @param {Number} num_columns The number of columns to group them into
+  # @param {Number} width The width the images will be displayed at
+  #
+  # @return {Array} An array of artworks grouped into sub arrays by being added to the shortest one.
+  def self.artwork_columns(artworks, num_columns, width)
+    artwork_cols = []
+
+    # Initialize columns
+    num_columns.times do
+      artwork_cols &lt;&lt; []
+    end
+
+    artworks.each do |artwork|
+      add_to_shortest_column!(artwork_cols, artwork, width)
+    end
+
+    artwork_cols
+  end
+
+  private
+
+  # Adds artwork to shortest column
+  def self.add_to_shortest_column!(artwork_cols, artwork, width)
+    min_height = column_height(artwork_cols[0], width)
+    min_column_idx = 0
+
+    artwork_cols.each_with_index do |column, idx|
+      height = column_height(column, width)
+      if height &lt; min_height
+        min_height = height
+        min_column_idx = idx
+      end
+    end
+
+    artwork_cols[min_column_idx] &lt;&lt; artwork
+  end
+
+  # Calculate sum of heights of artworks in column
+  def self.column_height(artwork_col, width)
+    height = 0
+    artwork_col.each do |artwork|
+      if (aspect_ratio = artwork.default_image.aspect_ratio)
+        height += (width / aspect_ratio).floor
+      else
+        height += width
+      end
+    end
+    height
+  end
+</code></pre>
+<p>The algorithm is quite simple (original JS idea and implementation courtesy of Artsy&#39;s <a href="https://github.com/gib">Gib</a>). The inputs are fairly obvious, an array of artworks to be grouped, the number of columns to group them into, and the width of each column.</p>
+<p>We then simply iterate over all our artworks, and add them to whichever column is shortest. This way we end up with several columns that are for the most part equally sized in height, and as they all have different aspect ratios, when they are rendered in a table, you wind up with a nice looking &#39;dynamic&#39; layout. The height of each column is calculated as the sum of the heights of the artworks in each column. The heights are derived from the inputted widths and aspect ratios of the images.</p>
+<p>Here&#39;s how you might iterate over the returned column groupings and render a layout similar to the above:</p>
+<pre><code class="language-haml">- artwork_suggestions.each_with_index do |artwork_arr, idx|
+  %td{ id: &#39;artwork-column&#39;, style: &quot;width: 290px;padding-top:20px;text-align:left;&quot; }
+    - artwork_array.each do |artwork|
+      %a{ href: &quot;#{canonical_url}/artwork/#{artwork.slug}?#{@utm_params}&quot; }&lt;
+        %img{ id: &#39;artwork&#39;, src: &quot;#{artwork.default_image.image_url(:large)}&quot;, style: &quot;width: 290px;&quot; }
+      %br
+      &lt;!-- additional artwork details, title, artist, etc. --&gt;
+</code></pre>
+<p>These few lines of Ruby code have allowed us to move logic out of Haml (yuck!) and into Ruby (yay!) and allow <a href="http://haml.info/">Haml</a> to just focus on rendering the objects passed in (certainly via loops and conditionals, etc.)</p>
+<p>That&#39;s all for now! In my next post I&#39;ll talk about how I use the Presenter pattern and memoization to move even more logic out of templates (and save some database calls while we&#39;re at it!)</p>
+<p>Thanks again! Post any comments or tips of your own here, and <a href="https://github.com/artsy">follow us on Github</a>!</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt Zikherman</span><span class="fn"><a href="https://github.com/mzikherman" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/mzikherman" target="_blank">@mzikherman</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/email">Email</a>, <a href="/blog/categories/css">CSS</a>, <a href="/blog/categories/ruby">Ruby</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

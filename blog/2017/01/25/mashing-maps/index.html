@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mashing Data, Making Maps - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2017/01/25/mashing-maps/">
+            <h2 class="entry-title">Mashing Data, Making Maps</h2>
+            <time datetime="2017-01-25">Jan 25, 2017</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>We have a lot of really awesome data. Things worth exploring, and visualizing. We have an entire team devoted to it, <a href="https://www.artsy.net/article/artsy-jobs-data-analyst">looks like they&#39;re hiring too</a>. Not all of the output of the data comes from that team though, 2 years ago our Director of Product Engineering, <a href="https://github.com/craigspaeth">Craig Spaeth</a> created a <a href="https://github.com/artsy/partner-map">static-site generator</a> that mapped our partners around the globe. Last week I&#39;ve been improving it.</p>
+<p><img loading="lazy" src="/blog/images/mappings/preview.gif" alt="An animated map of galleries"></p>
+<p>Projects like these happen in most companies, quick hacks for one offs that are opened 2 years later by someone completely different to build on top of it. In trying to follow <a href="http://programmer.97things.oreilly.com/wiki/index.php/The_Boy_Scout_Rule">the Boy Scout rule</a>, I&#39;ve cleaned it up and consolidated some other similar projects. This post is a rough road-map of what making <a href="https://github.com/artsy/partner-map/pull/3">this PR</a> looked like.</p>
+<p>The aim was to visualise data we had created on when galleries were founded. Then to be able to see how that corresponds with our artwork inquiry data.</p>
+<h2>Coming back to an npm app 2 years later</h2>
+<p>Straight off the bat, nothing worked :D</p>
+<p>This isn&#39;t too surprising, I&#39;m pretty sure we&#39;d have the same problem with an iOS project too. This was mainly due to dependencies switching between major versions due to zero locking on any of the versions.</p>
+<pre><code class="language-json">{
+  ...
+  &quot;dependencies&quot;: {
+    &quot;async&quot;: &quot;*&quot;,
+    &quot;browserify&quot;: &quot;*&quot;,
+    &quot;coffee-script&quot;: &quot;*&quot;,
+    &quot;coffeeify&quot;: &quot;*&quot;,
+    &quot;d3&quot;: &quot;*&quot;,
+    &quot;datamaps&quot;: &quot;git://github.com/markmarkoh/datamaps.git&quot;,
+    &quot;mongojs&quot;: &quot;*&quot;,
+    &quot;topojson&quot;: &quot;*&quot;,
+    &quot;watchify&quot;: &quot;*&quot;
+  }
+}
+</code></pre>
+<p><a href="/blog/2016/11/14/JS-Glossary/#yarn">Switching to Yarn</a> fixed this by introducing a lock file, this means that the next time someone else comes along they&#39;ll get the exact same setup that I&#39;ve been working against.</p>
+<h2>CoffeeScript</h2>
+<p>I have zero experience with <a href="http://coffeescript.org">CoffeeScript</a>. My high-level JavaScript experience only comes from the last 6 months, and it&#39;s a different world at the minute. Two years ago CoffeeScript was in it&#39;s prime, as the first of the JavaScript transpilers - if this is new to you, I&#39;d strongly recommend watching this talk:</p>
+<iframe width="640" height="360" src="https://www.youtube.com/embed/DspYurD75Ns" frameborder="0" allowfullscreen></iframe><p>&nbsp;</p>
+<p>We have a lot of CoffeeScript in production, here&#39;s a few key parts of Artsy&#39;s infrastructure:</p>
+<ul>
+<li><a href="https://github.com/artsy/force">artsy/force</a> - our website</li>
+<li><a href="https://github.com/artsy/microgravity">artsy/microgravity</a> - our mobile website</li>
+<li><a href="https://github.com/artsy/positron">artsy/positron</a> - our editorial staff&#39;s CMS</li>
+</ul>
+<p><a href="https://github.com/artsy?language=coffeescript">..and there&#39;s more</a>. Thus having an understanding of it is pretty essential to writing code across all of Artsy&#39;s businesses. The TLDR for CoffeeScript is that it applies a lot of the elegance in Ruby to JavaScript. You should feel comfortable with JavaScript before using it, as it requires understanding what the language facade is doing.</p>
+<p>A lot of the best ideas from CoffeeScript have been migrated into <a href="/blog/2016/11/14/JS-Glossary/#es6">modern JavaScript</a>. My favourite is ease in how functions can be created:</p>
+<pre><code class="language-coffee">random = (min, max) -&gt; Math.round(Math.random() * (max - min) + min)
+</code></pre>
+<p>It also supports my favourite part of <a href="http://danger.systems/guides/a_quick_ruby_overview.html#variables-and-keyword-syntax">Ruby&#39;s handling of code-flow</a> using single-line reverse ifs:</p>
+<pre><code class="language-coffee">pgClient.connect (err) -&gt; 
+  console.error(err) if err
+</code></pre>
+<p>Which gets to the crux of CoffeeScript&#39;s ideology, I would often start with writing it in JavaScript in my head, then slowly remove syntax. When I got stuck I visited <a href="http://js2.coffee">js.coffee</a> to see how something I know what I want to write would look.</p>
+<h2>Databases</h2>
+<p>You want to convert all data your companies data into something useful? You better get that data available locally or you&#39;re going to spend a long time iterating. As a side-effect of Artsy converting <a href="/blog/2014/05/12/continuous-integration-for-service-oriented-architectures/">to microservices</a> I needed three separate databases to connect all the data I needed. It covers over two types of databases: MongoDB and Postgres.</p>
+<h3>MongoDB</h3>
+<p>MongoDB is a NoSQL document store database, this means it has no formal data-structure. It feels very JavaScript-y because of this. I host it <a href="http://gcollazo.github.io/mongodbapp/">inside an app</a>, and I <a href="https://robomongo.org">use RoboMongo</a> to inspect it.</p>
+<p>{% expanded_img /images/mappings/robomongo.png %}</p>
+<p>This works out nicely, I needed to make a local copy of the databases, so I used the answers from this <a href="http://stackoverflow.com/questions/23652402/how-to-copy-a-collection-from-one-mongodb-to-another">stack overflow</a></p>
+<pre><code class="language-sh"># You&#39;ll need to figure out how to connect to your database
+mongoexport -d gravity_staging -c artworks -o artworks_collection.json
+
+# Then into merge it into your development machine
+mongoimport -d gravity_development -c artworks --file artworks_collection.json
+</code></pre>
+<p>Doing this for the specific collections you&#39;re interested in will help get you set up.</p>
+<h3>Postgres</h3>
+<p>Other databases I needed access to were Postgres databases, I don&#39;t know much about databases but Postgres seems to be <a href="https://blog.heroku.com/postgres-essentials">Heroku&#39;s favourite database</a> so I&#39;ll take that endorsement as gold. It&#39;s an SQL database, which you can do <a href="https://github.com/calebmer/postgraphql">amazing things with</a>. I host it <a href="http://postgresapp.com">inside an app</a> and use <a href="https://eggerapps.at/postico/">Postico</a> to inspect it.</p>
+<p>{% expanded_img /images/mappings/postico.png %}</p>
+<p>I grabbed a <a href="https://devcenter.heroku.com/articles/heroku-postgres-backups">backup</a> of our databases, they come down as a <a href="https://www.commandprompt.com/blog/a_better_backup_with_postgresql_using_pg_dump/">pg_dump file</a> file which you can replicate locally in your postgres using a command like:</p>
+<pre><code class="language-sh">pg_restore --verbose --clean --no-acl --no-owner -h localhost -U [your_name] -d [db_name] [filepath]
+</code></pre>
+<h3>Database as CSV</h3>
+<p>This almost gave me all the data necessary to start work. The other part is a good chunk of new data we wanted mapping was not in a database, it was in a collection of spreadsheet files and occasionally hosted on google docs. Meaning it&#39;s time to reach for a good parser. Whenever this happens I reach for Ruby, which ships with a great CSV parser/writer. I also open the CSV inside <a href="http://www.apple.com/numbers/">Numbers</a> from Apple, which does a great job of providing visibility ( and letting you make quick changes.)</p>
+<p>I have a bunch of scripts like this, one which generate more CSV files - I&#39;m keeping the filenames intact to give you a real sense of how much of a quick hack these are:</p>
+<pre><code class="language-ruby"># Create a new CSV file
+CSV.open(&quot;/Users/orta/Downloads/end-result.csv&quot;, &quot;wb&quot;) do |csv|
+  # Loop through both derived tables
+  tables = [&quot;Partners-Table 1.csv&quot;, &quot;Non-Partners-Table 1.csv&quot;]
+  tables.each do |t| 
+    CSV.foreach(&quot;/Users/orta/Documents/Gallery\ Date\ Research/&quot; + t) do |row|
+      next unless row[0] # bad data
+      next unless row[1] # no dates
+
+      # don&#39;t trust the CSV
+      query = Regexp.new(row[0], Regexp::IGNORECASE)
+      partner = Partner.where(given_name: query).first
+      partner ||= Partner.where(display_name: query).first
+
+      start_date = row[1]
+
+      # did we find a partner &amp; a location?
+      if partner and partner.location_coordinates and partner.location_coordinates.first
+        loc = partner.location_coordinates.first
+        csv &lt;&lt; [partner.name, start_date, loc[:lat], loc[:lon]]
+      else
+        csv &lt;&lt; [row[0], start_date, nil, nil]
+        # look up org in burden inside postgres
+        # go from org -&gt; lat, long via location&#39;s organization_id
+      end
+    end
+  end
+end
+</code></pre>
+<p>Once this was ready I created a new script to pull things from another databasea, in theory this code could have gone inside the previous script, but it felt like a good time to get up and make a tea during a pairing session.</p>
+<pre><code class="language-ruby">require &#39;CSV&#39;
+conn = PG.connect(host: &quot;localhost&quot;, dbname: &#39;burden&#39;)
+
+# Write to another end-results
+CSV.open(&quot;/Users/orta/Downloads/end-result-2.csv&quot;, &quot;wb&quot;) do |csv|
+  CSV.foreach(&quot;/Users/orta/Downloads/end-result.csv&quot;) do |row|
+    # gravity lookups passed, don&#39;t need to do anything
+    if row &amp;&amp; row[2]
+      # put in the normal row
+      csv &lt;&lt; row
+      next
+    end
+    
+    # Galleries  have &#39; in their names, breaking SQL
+    name = row[0].gsub(/&#39;/, &quot;\\&#39;&quot;)
+    result = conn.exec( &quot;SELECT latitude, longitude FROM locations WHERE organization_id in (SELECT id FROM organizations WHERE name = &#39;#{name}&#39;) &quot; )
+
+    # If we&#39;ve found something, set it
+    if result.cmd_tuples &gt; 0 and result[0]
+      row[2] = result[0][&quot;latitude&quot;]
+      row[3] = result[0][&quot;longitude&quot;]
+    end
+    result.clear
+    
+    csv &lt;&lt; row
+  end
+end
+</code></pre>
+<p>Then finally with a fully fleshed out CSV, I could convert that into something that&#39;s useful for this project, JSON:</p>
+<pre><code class="language-ruby">require &#39;CSV&#39;
+require &#39;JSON&#39;
+
+data = []
+CSV.foreach(&quot;/Users/orta/Downloads/end-result-2.csv&quot;) do |row|
+  created_at = row[1]
+  if row[1] &amp;&amp; created_at.strip.length &gt; 0 &amp;&amp; row[2] and row[3]
+    data &lt;&lt; { name: row[0], radius: 4, created_at: created_at.to_i, latitude: row[2].to_f, longitude: row[3].to_f }
+  end
+end
+
+File.open(&quot;/Users/orta/dev/js/sites/partner-map/data/jsons/galleries-subset.json&quot;,&quot;w&quot;) { |f| f.write( data.sort_by { |h| h[:created_at] }.to_json) }
+</code></pre>
+<p>And that gives me the raw data that I can now use with our mapping system.</p>
+<h2>D3 + Datamaps</h2>
+<p>There are concepts that you can just pick up, because they are simple evolutions of something you know. <a href="https://d3js.org">D3 is not one of these</a>. D3 is a system for making data-based graphical documents. Learning how to do D3 properly takes time and a perspective change. Luckily we had a Lunch &amp; Learn <a href="https://twitter.com/orta/status/809451441882628096">2 weeks ago on D3</a> and now I am a total domain expert. </p>
+<p>I jest. However, the talk was definitely enough to do the majority of what I wanted to do. Which was take some static data, and animate it over time. In these cases I get out the trusty <code>setTimeout</code> API call in JavaScript which gets the ball rolling. </p>
+<p>I had a few thousand datapoints with a <code>date_created</code> attribute, so it was pretty simple to pull that out and  group them according to a time interval. I wanted the freedom to decide how long each animation should last, there probably is a D3 API for this kind of thing but I never spent the time researching. Maybe the next developer can do that.</p>
+<p>We use the <em>amazing</em> library <a href="http://datamaps.github.io">Datamaps</a> to show the globe and handle a lot of the lat/long -&gt; pixel mathematics. It is built in a D3 mindset, so with each interval of the animation, I added all of the locations or arcs to it and D3/Datamaps will derive the difference between what it has and what is new and animate those. This makes thinking about the animation simple.</p>
+<h2>Too much data</h2>
+<p>One problem I kept hitting against was that we were working with a dataset that couldn&#39;t fit into memory. Initially a direct port of our algorithm to get all of Artsy&#39;s partners and locations would crash node due to memory pressure. Originally we were working with a much smaller data-set, now it&#39;s multiple orders of magnitude bigger. These were pretty easy to fix with a bit of understanding about all the asynchronous callbacks and by finding the <code>async.eachOfLimit</code> <a href="http://caolan.github.io/async/docs.html#eachOfLimit">function</a>.</p>
+<p>Another issue with the amount of data came through trying to visualise them. It would bring down my computer, in the end after trying a few ideas (looking for averages, grouping similar data-points) I found the simplest option to be the one worth shipping. <code>rand(x, y)</code>.</p>
+<pre><code class="language-coffee">#
+# Take a set of arcs, and pick a random 1 in x
+# yarn run coffee -- data/inquiries/inquiry-random-subsets.coffee
+#
+
+fs = require &#39;fs&#39;
+
+# Random number between min, max
+random = (min, max) -&gt; Math.round(Math.random() * (max - min) + min)
+
+# Take an array or arcs, and reduce it to one in amount, then save to path
+derive = (amount, arcs, path) -&gt;
+  luckyOnes = arcs.filter (arc) -&gt; random(0, amount) == 23
+  console.log &quot;There are #{luckyOnes.length} arcs from #{arcs.length} in #{path}&quot;
+  fs.writeFileSync __dirname + &#39;/&#39; + path, JSON.stringify luckyOnes
+
+all_arcs = require &#39;../jsons/every-inquiry-arcs.json&#39;
+derive(1500, all_arcs, &quot;../jsons/all-inquiries-random-subset.json&quot;)
+</code></pre>
+<p>This ended up creating a pretty useful representation of the whole data-set, in a way that is actually renderable without killing the browser&#39;s process.</p>
+<h2>Code Cleanup + Docs</h2>
+<p>I spent most of my time inside <a href="https://github.com/artsy/partner-map">artsy/partner-map</a> but we had another repo with very similar code, <a href="https://github.com/artsy/inquiry-map">partner/inquiry-map</a>. So I took the time to merge the two of them, officially deprecating inquiry-map. Now those maps can be generated by partner-map, and there&#39;s space for more expansion.</p>
+<p>Other than that, I took the time to improve the repo and to do this write-up, so that the next person who comes along can have an idea of some of the scripts and how they all fit together.</p>
+<h2>Going solo</h2>
+<p>For a project like this, I did no code review, no testing or other staples of engineering culture at Artsy. This is fine for a project of this scope and pace. </p>
+<p>However, I think it&#39;s always worth throwing in an extra 2-3 hours at the end of a hack project to write up some of the tricky parts and cleaning up the codebase for the next person. If you don&#39;t write some tests, then writing some docs or do a <a href="http://artsy.github.io/blog/2015/11/05/Emergence-Code-Review/">quick video</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/mongo">mongo</a>, <a href="/blog/categories/postgres">postgres</a>, <a href="/blog/categories/coffeescript">coffeescript</a>, <a href="/blog/categories/node">node</a>, <a href="/blog/categories/analytics">analytics</a>, <a href="/blog/categories/geospatial">geospatial</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

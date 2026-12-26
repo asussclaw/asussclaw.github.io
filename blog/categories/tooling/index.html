@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>tooling — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>tooling</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2021/04/15/accessing-the-relay-store/">
+        <h2 class="entry-title">Accessing the Relay Store Without a Mutation</h2>
+        <time datetime="2021-04-15">Apr 15, 2021</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anna Carey</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>I recently encountered a problem where client-side data (returned from a Relay query) became out of sync after a
+user interaction. How can we make sure our data is consistent while maintaining a single source of truth? This post
+explores why a developer might want to update client-side data locally, the basics of Relay and its store, and how
+to delete records in the store when you&#39;re not using a mutation.</p>
+<h2>Relay x Artsy x Me</h2>
+<p><a href="https://relay.dev/">Relay</a> is a GraphQL client library maintained by Facebook engineers and enables rapid client-side data
+fetching in React applications. <a href="https://artsy.github.io/blog/2019/04/10/omakase-relay/">Artsy&#39;s adoption of Relay</a> coincided with our move
+toward using React Native for our mobile work around 2016. I joined Artsy as an engineer in November of 2020 (after
+<a href="https://medium.com/swlh/how-losing-my-job-helped-me-find-my-way-back-8c8f86552acc">transitioning to engineering from a non-technical role at the
+company</a>.) When I joined, I was about a year into React development
+and completely new to Relay.</p>
+
+    <p><a href="/blog/2021/04/15/accessing-the-relay-store/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/09/29/becoming-mobile-first-at-artsy/">
+        <h2 class="entry-title">Becoming Mobile First</h2>
+        <time datetime="2020-09-29">Sep 29, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>It was a Wednesday, mid-summer 2019. I don&#39;t know which Wednesday specifically, but I know that it was <em>a</em>
+Wednesday because I was attending Artsy&#39;s weekly all-hands meeting. Two hundred colleagues were also there (many
+dialing in remotely) and we were all listening to
+<a href="https://files.artsy.net/documents/artsy-names-new-ceo.pdf">Artsy&#39;s new CEO</a> talk about the company&#39;s direction.
+Mike Steib had only been around for a few months at that point, getting to know the business. He was talking about
+the product direction, and I was listening intently.</p>
+<p>With Artsy&#39;s iOS app, I knew there were only really two directions we could go. As I listened, I reflected on how
+we had gotten here.</p>
+
+    <p><a href="/blog/2020/09/29/becoming-mobile-first-at-artsy/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/30/why-we-run-our-blog/">
+        <h2 class="entry-title">Why We Run Our Own Blog</h2>
+        <time datetime="2019-01-30">Jan 30, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This blog just passed the 7 year mark from our initial <a href="/blog/2012/01/05/hello-world/">&quot;Hello World&quot;</a> post. We&#39;ve always built and hosted our
+own blog, initially <a href="/blog/2012/01/18/octopress-and-jekyll/">using OctoPress</a> but eventually migrating to just plain old Jekyll.</p>
+<p>Artsy uses 3 separate editorial platforms now, we built our own for <a href="https://www.artsy.net/articles">Artsy Magazine</a>, use Medium for our <a href="https://www.artsy.net/life-at-artsy">Life
+at Artsy blog</a> and Jekyll for the engineering blog. There was a healthy debate about whether we would migrate
+to one, or two systems, but I had pretty strong opinions on migrating the engineering blog to Medium and nipped
+that in the bud pretty quickly.</p>
+<p>With <a href="https://m.signalvnoise.com/signal-v-noise-exits-medium/">Signal vs Noise</a> being a high profile of a example of migrating to Medium and back again, I thought it&#39;s
+worth taking the time to examine our reasoning for doing it ourselves.</p>
+
+    <p><a href="/blog/2019/01/30/why-we-run-our-blog/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/08/24/How-to-debug-jest-tests/">
+        <h2 class="entry-title">How To Debug Jest Tests</h2>
+        <time datetime="2018-08-24">Aug 24, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anson Wang</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Hey there! My name is Anson and I work on the Platform team at Artsy. Recently, we faced an issue where a certain
+<a href="https://github.com/airbnb/enzyme">Enzyme</a> test we wrote using mock tracking was failing, but we couldn&#39;t figure
+out why. Luckily, with some help from <a href="/author/orta">Orta</a> and some clever thinking, we figured out what was going
+on.</p>
+
+    <p><a href="/blog/2018/08/24/How-to-debug-jest-tests/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/08/10/On-Context-Switching/">
+        <h2 class="entry-title">Context Switching</h2>
+        <time datetime="2018-08-10">Aug 10, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Programming generally requires getting into a good <a href="https://en.wikipedia.org/wiki/Flow_(psychology)">flow state</a> and working on a tricky problem for some time.
+In the last 2 years, most of my work at Artsy (and in the OSS world) has been less about longer-term building of
+hard things, but working on many smaller tasks across a lot of different areas.</p>
+<p>Somehow, during this period I managed to end up in the top of &quot;most active&quot; <a href="https://gist.github.com/paulmillr/2657075">GitHub members</a>, I feel like a
+lot of this is due to doing <a href="http://artsy.github.io/series/open-source-by-default/">Open Source by Default</a> at Artsy and second to being good at context switching. I
+want to try and talk though some of my techniques for handling context switching, as well as a bit of philosophy
+around adopting and owning your tools.</p>
+
+    <p><a href="/blog/2018/08/10/On-Context-Switching/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/08/24/On-Emission/">
+        <h2 class="entry-title">On our implementation of React Native</h2>
+        <time datetime="2016-08-24">Aug 24, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <center>
+ <img loading="lazy" src="/blog/images/emission/emission-logo-artsy.svg" style="height:300px;margin-bottom: 60px;">
+</center><p>I arrived fashionably late to the <a href="/blog/2016/08/15/React-Native-at-Artsy/">React Native party</a> in Artsy. I had been a part of our <a href="/blog/2016/08/09/the-tech-behind-live-auction-integration/">Auctions Team</a>, where we worked in Swift with <a href="https://cocoapods.org/pods/Interstellar">some light-FRP</a>. We were not affected by the 4 months of simultaneous work on moving to React Native, at all.</p>
+<p>It was a quiet revolution. I did not have to install <code>npm</code>, I made zero changes to the code for auctions and the whole app&#39;s infrastructure barely changed. Yet we moved to making all new code inside our 3 year old iOS app use React Native. What gives? </p>
+<p>Well, first up we weren&#39;t planning a re-write, we don&#39;t have that kind of luxury and the scope of our app is too big compared to the team working on it. Second, we reused existing dependency infrastructure to support JavaScript based apps. Read on to find out what that looks like.</p>
+
+    <p><a href="/blog/2016/08/24/On-Emission/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/08/15/vscode/">
+        <h2 class="entry-title">Using VS Code for JavaScript</h2>
+        <time datetime="2016-08-15">Aug 15, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <center>
+ <img loading="lazy" src="/blog/images/vscode/vscode_logo_artsy.svg" style="width:300px;">
+</center><p>I&#39;m an old school TextMate user, who has also been using Xcode for the last decade. These two sit at a very
+opposite ends of an &quot;editor&quot; spectrum.</p>
+<p>TextMate is extremely bare bones at the core, but introduced the idea of bundles as plugins. Making it really easy
+for others to build their own plugins for their own contexts. Xcode on the other-hand includes a 3D scene editor,
+the best interface builder I&#39;ve seen, super rich debugging tools and close to zero support for improving it
+yourself.</p>
+<p>As we agreed on moving to React Native, we needed to decide what the team should use for <a href="https://github.com/artsy/emission/blob/master/docs/vscode.md">working in that
+environment</a>. After experimentation with many editors, we decided on Microsoft&#39;s <a href="https://code.visualstudio.com/">Visual
+Studio Code</a>.</p>
+<p>We wanted to keep a lot of the best features from Xcode, while working in a completely JavaScript environment. For
+example: debuggers, inline errors, auto-complete, symbol mapping and to ideally have them all inside a single
+editor.</p>
+<p>Let&#39;s dig into the principals of how Visual Studio Code works, what makes it a better option for us, and what parts
+of it really shine.</p>
+
+    <p><a href="/blog/2016/08/15/vscode/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/06/29/code-spelunking-injection/">
+        <h2 class="entry-title">Code Spelunking: Injection for Xcode Plugin</h2>
+        <time datetime="2016-06-29">Jun 29, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>It was only three months ago that I came to the conclusion of just how much time I had wasted <a href="http://artsy.github.io/blog/2016/03/05/iOS-Code-Injection/">on code compilation cycles</a>, once I started to play with <a href="https://github.com/johnno1962/injectionforxcode">Injection for Xcode</a>. I still feel guilt about the time I wasted. However, I&#39;m trying to turn that into something constructive. In order to do that, I need to have a solid understanding of the fundamentals on how Injection For Xcode works.</p>
+<p><a href="https://ashfurrow.com/">Ash</a> says one of the best ways to <a href="https://ashfurrow.com/blog/teaching-learning/">learn is to teach</a>. So I&#39;m going to try take you through a guided tour of the code-base. You need some pretty reasonable Objective-C chops to get this, but anyone with an app or two under their belt should be able to <a href="https://en.wikipedia.org/wiki/Grok">grok</a> it. </p>
+
+    <p><a href="/blog/2016/06/29/code-spelunking-injection/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/24/server-rendering-responsively/">
+        <h2 class="entry-title">Server-Rendering Responsively</h2>
+        <time datetime="2019-05-24">May 24, 2019</time>
+        <p class="meta-author"><span class="fn">steve-hicks</span><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We use server-side rendering (SSR) to deliver every page you hit on <a href="https://artsy.net">artsy.net</a>. We decided on
+using SSR for many reasons, amongst them performance.
+<a href="https://artsy.github.io/blog/2013/11/30/rendering-on-the-server-and-client-in-node-dot-js/">We wrote about this all the way back in 2013</a>!</p>
+<p>We&#39;ve also built our site using responsive design, so you get a browsing experience optimized for your device.</p>
+<p>Combining SSR and responsive design is a non-trivial problem. There are many concerns to manage, and they are
+sometimes in conflict with each other. We server render for performance reasons, but we also want to be sure our
+app is performant when your browser takes over, all while optimizing for accessibility and SEO.</p>
+<p>This article describes the tools we use on <a href="https://artsy.net">artsy.net</a> to combine SSR and responsive design.</p>
+
+    <p><a href="/blog/2019/05/24/server-rendering-responsively/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/10/why-projects-need-codenames/">
+        <h2 class="entry-title">Why Projects Need Code Names</h2>
+        <time datetime="2019-05-10">May 10, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Before I joined Artsy, I worked at companies where software projects tended to have meaningful, predictable names. If we were building a system for flagging media uploads, it might be called <code>media-review</code>. In many cases, our code repositories&#39; names matched the main product&#39;s branding or even the company&#39;s name. Life was simple and there was no risk of ambiguity.</p>
+<p>At Artsy, our systems have peculiar code names like <em>Gravity</em>, <em>Pulse</em>, and <em>Vortex</em>. There&#39;s a persistent learning curve as you contribute to different repositories or as new services get created. Numerous times, I&#39;ve wondered: are code names worth the trouble?</p>
+
+    <p><a href="/blog/2019/05/10/why-projects-need-codenames/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/09/rosalind/">
+        <h2 class="entry-title">Rosalind and The Art Genome Project</h2>
+        <time datetime="2019-05-09">May 9, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Roop</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We recently bade a fond farewell to two <a href="https://code.dblock.org">of</a> <a href="http://orta.io">the</a> champions of our “open source by default” ethos, but
+this spirit lives on at Artsy.</p>
+<p>Today we open-source one of our key metadata apps, and explain how it fits into Artsy’s ecosystem.</p>
+
+    <p><a href="/blog/2019/05/09/rosalind/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/06/technical-writing-for-teams/">
+        <h2 class="entry-title">Artsy Writing Office Hours</h2>
+        <time datetime="2019-05-06">May 6, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Welcome back to my series on writing for engineers. In the last post, we discussed <a href="https://ashfurrow.com/blog/technical-writing-on-the-web/">technical writing on the
+web</a> from an individual&#39;s perspective: how do you get started? how do you leverage the web? how do you
+improve? In today&#39;s post, I want to change directions; instead of focusing on how <em>individuals</em> write, we&#39;ll
+discuss how <em>teams</em> write.</p>
+
+    <p><a href="/blog/2019/05/06/technical-writing-for-teams/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/03/ortas-best-of/">
+        <h2 class="entry-title">Orta's best of</h2>
+        <time datetime="2019-05-03">May 3, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Today is my last day at Artsy, it&#39;s been 8 years and I figured a nice way to book-end my time here is to make a
+post that tries to talk over <a href="https://artsy.github.io/author/orta/">the last ~90 blog posts I&#39;ve shipped</a>. My posts
+tell the story of a junior-ish engineering solving problems on successive larger scales, until their decisions
+impact whole industries.</p>
+<p>These posts cover so many topics that the right way to give them justice is to try group them in terms of general
+themes and provide a larger context about why they were written.</p>
+
+    <p><a href="/blog/2019/05/03/ortas-best-of/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/29/how-did-artsy-become-oss-by-default/">
+        <h2 class="entry-title">How did Artsy become OSS by Default?</h2>
+        <time datetime="2019-04-29">Apr 29, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>One of the defining cultural features of the Artsy Engineering team is that we strive to be Open Source by Default.
+This didn&#39;t happen over-night and was a multi-year effort from many people to push Artsy&#39;s engineering culture to
+the point where it was acceptable and living up to the ideals still requires on-going effort today.</p>
+<p>I think to understand this, we need to dive into the archives of some of member&#39;s older posts to grok their
+intentions and ideas. Yes, this is a re-cap episode. Let&#39;s go.</p>
+
+    <p><a href="/blog/2019/04/29/how-did-artsy-become-oss-by-default/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/19/having-a-coffee-with-every-engineer/">
+        <h2 class="entry-title">What I Learned Having a Coffee with Every Engineer</h2>
+        <time datetime="2019-04-19">Apr 19, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In early 2018, I was set to begin my fifth year working at Artsy. Something about my imminent Artsyversary had me
+thinking about my role within the Engineering team. Not my role as an engineer <em>per se</em>, but my role as a
+<em>colleague</em>. This is the longest I&#39;ve ever worked for one company, and as Artsy started growing the team last year,
+I wanted to <a href="https://github.com/artsy/README/blob/master/culture/engineering-principles.md#leverage-your-impact">leverage my impact</a> as a longtime colleague to help scale its culture.</p>
+<p>Artsy collects quarterly, anonymous, company-wide surveys through <a href="https://www.cultureamp.com">Culture Amp</a> to determine how everyone is
+doing. These are great for answering quantitative questions about the team, like &quot;how engaged are we on average?&quot;,
+and I always check out the breakdown of answers in the Engineering team. But there&#39;s something unsatisfying about
+these reports – they&#39;re super-valuable, but they feel impersonal to me.</p>
+<p>If I wanted to leverage my impact, I needed to play to my strengths and interests. I&#39;m keenly interested in people
+– as individuals – so I decided that the best way for me to contribute to the team was to get to know everyone as
+individuals. To become someone the team could talk to. Someone outside the typical manager/employee structure, who
+could use their history at Artsy to answer questions (or at least point them in the right direction).</p>
+<p>So, I set off on a project to meet with every member of Artsy&#39;s Engineering team for a one-on-one. With no explicit
+goals or expectations, but in line with Artsy&#39;s <a href="https://github.com/artsy/README/blob/master/culture/what-is-artsy.md#people-are-paramount">People are Paramount</a> value, I got to know my colleagues
+better.</p>
+
+    <p><a href="/blog/2019/04/19/having-a-coffee-with-every-engineer/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/11/on-an-rfcs-process/">
+        <h2 class="entry-title">Why we added an RFC process to Artsy</h2>
+        <time datetime="2019-04-11">Apr 11, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Growth is tricky. Whether in terms of raw headcount or people&#39;s evolving career stages. As a team you want to
+provide ways in which members can experiment with new ideas, and provide tools to help them offer new perspectives.
+One of our greatest tools for instituting change at Artsy is our RFC process.</p>
+<p>An RFC is a Request For Comments, and it is a structured document (in the form of GitHub issue normally) which
+offers a change to something. The format is used in large open source projects like: React
+(<a href="https://github.com/reactjs/rfcs/blob/master/README.md">Overview</a>,
+<a href="https://github.com/reactjs/rfcs/blob/master/0000-template.md">Template</a>), Swift
+(<a href="https://github.com/apple/swift-evolution/blob/master/process.md#how-to-propose-a-change">Overview</a>,
+<a href="https://github.com/apple/swift-evolution/blob/master/0000-template.md">Template</a>) and Rust
+(<a href="https://github.com/rust-lang/rfcs#rust-rfcs">Overview</a>,
+<a href="https://github.com/rust-lang/rfcs/blob/master/0000-template.md">Template</a>). To give core &amp; non-core contributors a
+chance to propose an idea to everyone before implementing a change.</p>
+<p>We <a href="https://github.com/artsy/README/blob/master/culture/engineering-principles.md#own-your-dependencies">took</a> this idea and applied to the process of making any cultural change in the company. Read on to find out
+why we needed it, how we refined it, some of the tooling we built around it, and what other options are available.</p>
+
+    <p><a href="/blog/2019/04/11/on-an-rfcs-process/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/10/omakase-relay/">
+        <h2 class="entry-title">Why does Artsy use Relay?</h2>
+        <time datetime="2019-04-10">Apr 10, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When the mobile team at Artsy considered <a href="/blog/2016/08/15/React-Native-at-Artsy/">moving to React Native</a> back in 2016, one of the most compelling
+cases for making that jump was Relay. This, it seems, is a dependency that is rarely used in the JS community and
+we often find ourselves re-explaining this decision to new engineers during onboarding, and to the public at large.</p>
+<p>Which makes this a perfect blog post topic, so let&#39;s have a deep dive into what makes Relay compelling for Artsy&#39;s
+engineering team.</p>
+
+    <p><a href="/blog/2019/04/10/omakase-relay/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/05/omakase-typescript/">
+        <h2 class="entry-title">What is TypeScript?</h2>
+        <time datetime="2019-04-05">Apr 5, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>TypeScript is a language from Microsoft which builds on JavaScript. This post is a non-technical overview of what
+JavaScript is, how TypeScript extends JavaScript and why we choose to adopt TypeScript at Artsy.</p>
+
+    <p><a href="/blog/2019/04/05/omakase-typescript/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/4/" class="previous">Newer</a>
+    <span class="page_number">Page: 5 of 28</span>
+    <a href="/blog/6/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

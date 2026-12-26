@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Parallelizing Jest and Cypress.io Tests on CircleCI - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2022/09/07/quick-tips-to-speed-up-ci/">
+            <h2 class="entry-title">Parallelizing Jest and Cypress.io Tests on CircleCI</h2>
+            <time datetime="2022-09-07">Sep 7, 2022</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>At Artsy, exploring ways to improve the developer experience is part of our
+makeup. Whether it&#39;s implementing <a href="https://github.com/artsy/express-reloadable">hot-swapping</a> for Express.js or
+integrating the Rust-based <a href="https://github.com/artsy/force/pull/10598">SWC compiler</a> into our front-end build
+pipeline, we&#39;re always trying to reduce the amount of time it takes for a code
+cycle to take place. CI is no exception. When a developer opens a PR, we want to
+ensure they get timely feedback. Do their unit tests pass? Does the app build
+correctly? And how about smoke tests? Each of these jobs are complex processes
+that take time, and the more one can parallelize said tasks the less devs will
+need to wait. Scaled out to a whole engineering org, minor improvements to CI
+can be radical.</p>
+<p>In this regard, two things came across our radar recently that we&#39;d like to
+share: sharding via Jest, and a (free) way to parallelize Cypress.io integration
+tests via CircleCI&#39;s <code>split</code> command.</p>
+<h2>Sharding in Jest</h2>
+<p>&quot;What is sharding?&quot; Good question! In short, it means &quot;a small part of a whole&quot;.
+The database community has employed sharding techniques for decades, where a
+large database is split up into smaller, more manageable chunks, usually to
+improve performance at scale. The same idea can be applied to any process or
+task involving a lot of data, including tests.</p>
+<p>Think about it like this. Imagine an app that has thousands of tests. One can
+open up their terminal and run <code>yarn test</code> and execute all of the tests at once
+in a single process, or one can open two terminal tabs and run
+<code>yarn test src/utils</code> and <code>yarn test src/routes</code>, and have both processes
+allocate a pool of memory to complete each (smaller) subset of tasks. Because
+each process has its own memory pool the performance characteristics are
+generally better, and thus the overall time required to run our tests is reduced
+/ decreased. Running each of these commands scoped to a particular folder is
+easy enough, but in a CI environment this is somewhat cumbersome; we&#39;d need to
+define two new jobs and then the conditions in which they run, increasing the
+scope and complexity of our configuration file.</p>
+<p>This is where <a href="https://jestjs.io/blog/2022/04/25/jest-28#sharding-of-test-run">Jest&#39;s new sharding feature</a> comes into play, which
+taps nicely into most modern CI runners. Using a hypothetical app containing 100
+tests, here&#39;s a quick example of how it works:</p>
+<pre><code class="language-bash">$ yarn jest --shard 1/5
+</code></pre>
+<p>What this says is: take the total number of tests (100), divide them into five
+buckets (containing 20 tests each), and execute the test runner against the
+first bucket (the first 20 tests). Continuing:</p>
+<pre><code class="language-bash">$ yarn jest --shard 2/5
+</code></pre>
+<p>Now take the second bucket and execute the next 20 tests -- and so on. Simple
+enough.</p>
+<p>Taking this further, we could turn this into a bash loop, including an <code>&amp;</code>
+symbol to run things in parallel and automating some of the redundancy away:</p>
+<pre><code class="language-bash">BUCKETS=5
+
+for i in {1..${BUCKETS}}
+do
+   yarn jest --shard $i/$BUCKETS &amp;
+done
+</code></pre>
+<p>For many the above snippet should be sufficient to speed up your test suite, but
+who wants to write bash loops? Thankfully, most modern CI task runners contain
+the ability to split jobs into separate processes programatically and so this
+kind of logic is unnecessary.</p>
+<p>Here&#39;s how to do this in Circle CI:</p>
+<pre><code class="language-yaml">test:
+  parallelism: 5
+  steps:
+    - run: yarn test --shard=$(expr $CIRCLE_NODE_INDEX + 1)/$CIRCLE_NODE_TOTAL
+</code></pre>
+<p>Set a <code>parallelism</code> value, and drop the <code>jest</code> command into a cool one-liner.
+The variable <code>CIRCLE_NODE_INDEX</code> refers to which container index the job is
+running on, and <code>CIRCLE_NODE_TOTAL</code> points to the value of <code>parallelism</code>.</p>
+<p>On Artsy.net, we&#39;ve been able to reduce the average time it takes to run our
+unit tests from around ~10 minutes per PR to just above 2m. A 4-5x performance
+improvement.</p>
+<h2>Parallelizing Cypress.io Integration Tests (For Free)</h2>
+<p>For those who want robust integration test coverage, <a href="https://www.cypress.io">Cypress.io</a> has
+been a game-changer due to its reliability and ease of use. Here at Artsy we use
+it in a number of apps, most notably
+<a href="https://github.com/artsy/integrity">Integrity</a>. One complaint, however, is just
+how <em>slow</em> it is. This is reasonable; Cypress is simulating a user browsing your
+website and sometimes a user needs to do <code>x</code> and <code>y</code> (such as logging in) before
+they can do <code>z</code>. At scale this can really slow things down and lead to
+bottlenecks, especially if deploys are dependent on all of your integration
+tests passing.</p>
+<p>The Cypress.io team has recognized this bottleneck and released the
+<a href="https://docs.cypress.io/guides/dashboard/introduction">Cypress Dashboard</a>, a
+paid product which includes the ability to unlock parallelized tests on your CI.
+For those willing to pay for another SAAS product this will get the job done
+well, but for those with leaner budgets there&#39;s another way to accomplish this
+for free, and on CircleCI it&#39;s very easy to setup via the
+<a href="https://circleci.com/docs/parallelism-faster-jobs#using-the-circleci-cli-to-split-tests">CircleCI CLI command <code>split</code></a>.</p>
+<p>You can check out the
+<a href="https://github.com/artsy/force/blob/main/.circleci/config.yml#L219-L235">full example here</a>,
+but in short:</p>
+<pre><code class="language-yaml">integration:
+  parallelism: 5
+  run: |
+    TESTS=$(circleci tests glob &quot;cypress/integration&quot; | circleci tests split | paste -sd &#39;,&#39;)
+    cypress run --spec $TESTS
+</code></pre>
+<p>We use the <code>circleci tests glob</code> command to gather all of our tests, and then
+pipe that into the <code>circleci tests split</code> which will divide our tests into
+buckets, similar to how Jest&#39;s <code>--shard</code> command works up above. We then assign
+that to a <code>$TESTS</code> variable and pass it into <code>cypress run --spec $TESTS</code>.
+CircleCI sees the <code>parallelism</code> prop in the config and automatically divides our
+tests into 5 separate containers, each running a small subset of our integration
+tests in parallel.</p>
+<p>On Artsy.net, our smoke tests times have gone from around ~7m on average down to
+~3m. A huge reduction for only a few lines of config!</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span><span class="fn"><a href="https://github.com/damassi" target="_blank">GitHub</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/circleci">CircleCI</a>, <a href="/blog/categories/ci">CI</a>, <a href="/blog/categories/tests">Tests</a>, <a href="/blog/categories/jest">Jest</a>, <a href="/blog/categories/cypress">Cypress</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

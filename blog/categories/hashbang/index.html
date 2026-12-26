@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hashbang — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>Hashbang</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/06/25/replacing-hashbang-routes-with-pushstate/">
+        <h2 class="entry-title">Replacing #! Routes with PushState Using Backbone.js</h2>
+        <time datetime="2012-06-25">Jun 25, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Gilbert Reimschüssel (gib)</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <blockquote>
+<p>The only constant is change, continuing change, inevitable change, that is the dominant factor in society
+[and web apps!] today. No sensible decision can be made any longer without taking into account not only
+the world as it is, but the world as it will be.</p>
+<p>&ndash; Isaac Asimov</p>
+</blockquote>
+<h2>R.I.P #!</h2>
+<p>It did not take us long to discover we shared the concerns of Twitter&#39;s
+<a href="http://danwebb.net/2011/5/28/it-is-about-the-hashbangs">Dan Webb on hashbang routes</a>,
+but it was almost a year before we were able to remove them from Artsy. Here&#39;s how it went down.</p>
+<p>Artsy relies on the <a href="http://documentcloud.github.com/backbone/">Backbone.js</a> framework for our client application
+which offers a solid pushState routing scheme. This includes a seamless hashtag fallback for
+<a href="http://caniuse.com/#feat=history">browsers that don&#39;t support the HTML5 History API</a> (looking at you IE 9).</p>
+<p>The pushState routing is optional, but <em>&quot;the world as it should be&quot;</em> suggests we say &quot;Yes!&quot; (or true) to pushState.</p>
+<pre><code class="language-coffeescript">Backbone.history.start({ pushState: true })
+</code></pre>
+
+    <p><a href="/blog/2012/06/25/replacing-hashbang-routes-with-pushstate/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

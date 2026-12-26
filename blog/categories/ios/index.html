@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>iOS — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>iOS</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/07/06/how-to-write-unit-tests-like-a-brood-parasite/">
+        <h2 class="entry-title">How To Write Unit Tests Like a Brood Parasite</h2>
+        <time datetime="2015-07-06">Jul 6, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Sarah Scott</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>To a beginner, <a href="http://ocmock.org/">OCMock</a> looks scary. The syntax is strange, the idea of stubbing seems complicated, and skirting around the need to use it at all times kind of works out for a while.</p>
+<pre><code class="language-objc">[[[mock stub] // three brackets!!
+
+[OCMockObject niceMockForClass:UINavigationItem.class]; // it has to be told to be nice?
+</code></pre>
+<p>All of this can be overwhelming for someone who just wants to write simple unit tests for a particular view controller.</p>
+<p>Once you look into the specifics of OCMock, however, things get less terrifying really quickly. It is helpful to compare OCMock’s approach to stubbing to the <a href="https://vimeo.com/60553870">behaviors of certain bird species</a>. As always, the soothing voice of David Attenborough brings clarity and joy to even the most mundane puzzles of life’s journey.</p>
+
+    <p><a href="/blog/2015/07/06/how-to-write-unit-tests-like-a-brood-parasite/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/06/04/an-eigenstate-of-mind/">
+        <h2 class="entry-title">An Eigenstate of Mind</h2>
+        <time datetime="2015-06-04">Jun 4, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Sarah Scott</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Prior to starting at Artsy, I followed a few online tutorials on iOS development. But a simple application demonstrating how to <a href="http://www.raywenderlich.com/85578/first-core-data-app-using-swift">build a todo list</a> didn&#39;t illustrate the nuances of a production codebase. Tutorials are an important learning tool for beginners, but can&#39;t possibly prepare you for everything you would encounter within an application like Artsy&#39;s.</p>
+<p>I was lucky to have a mentor at Artsy to help me get started, and I wrote this post to pass along the lessons I learned. This is meant to be a guide for iOS beginners to get to know an open source production codebase. I&#39;ll cover the Xcode project organization and where to find things.</p>
+
+    <p><a href="/blog/2015/06/04/an-eigenstate-of-mind/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/01/21/cocoapods-keys-and-CI/">
+        <h2 class="entry-title">CocoaPods-Keys and CI</h2>
+        <time datetime="2015-01-21">Jan 21, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We built CocoaPods-Keys as a way to remove API keys and secrets from our source code. We use it to open up our code to the public, without leaking private details. One of the cool things about doing it this way was that we could all use different API keys stashed away in each developers Keychain.</p>
+<p>To ensure we could run CI on our apps we came up with two different ways to use keys on CI. This post explains them both.</p>
+
+    <p><a href="/blog/2015/01/21/cocoapods-keys-and-CI/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/01/04/cocoapods-and-frameworks/">
+        <h2 class="entry-title">CocoaPods and Frameworks</h2>
+        <time datetime="2015-01-04">Jan 4, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>As I mentioned in my <a href="https://artsy.github.io/blog/2014/11/13/eidolon-retrospective/">retrospective on Eidolon</a>, Artsy iOS codebases are often used as testbeds for new CocoaPods features. With Eidolon, we had the opportunity to try out CocoaPods&#39; support for frameworks and Swift. This post is a look back at the month of using dependencies as dynamic frameworks instead of static libraries.</p>
+
+    <p><a href="/blog/2015/01/04/cocoapods-and-frameworks/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/11/18/debugging-our-hardware-problem/">
+        <h2 class="entry-title">Close to the Metal: Debugging Our Hardware Problem</h2>
+        <time datetime="2014-11-18">Nov 18, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>For the past few months, Artsy’s mobile team has been working on <a href="https://github.com/artsy/eidolon">Eidolon</a>, a bidding kiosk for Artsy’s auctions platform. While we’ve written a <a href="http://artsy.github.io/blog/2014/11/13/eidolon-retrospective/">retrospective</a> on the process of making Eidolon from the software side of things, we didn’t really touch on how our software is being used.</p>
+
+    <p><a href="/blog/2014/11/18/debugging-our-hardware-problem/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/11/13/eidolon-retrospective/">
+        <h2 class="entry-title">Developing a Bidding Kiosk for iOS in Swift</h2>
+        <time datetime="2014-11-13">Nov 13, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In the Summer of 2014, we began developing a bidding kiosk for the Artsy auctions platform (code-named <a href="https://github.com/artsy/eidolon">Eidolon</a>). Typically, the iOS team here at Artsy worked on two main apps: a <a href="http://iphone.artsy.net">consumer-facing iPhone app</a> and an iPad app used by art galleries. For Eidolon, we followed <a href="https://artsy.github.io/blog/2012/01/29/how-art-dot-sy-uses-github-to-build-art-dot-sy/">Artsy’s standard practices</a> for building our software and use GitHub issues as our canonical source for bug reports and feature requests. Many of the components used in our apps are <a href="https://github.com/artsy">open source</a>, but the codebases themselves remain in private repositories.</p>
+<p>Initial planning for Eidolon began over the Summer. Our designer <a href="http://twitter.com/katarinabatina">Katarina</a> had the main features sketched out. I was scheduled to work on it at first, with <a href="http://twitter.com/orta">Orta</a> and <a href="http://twitter.com/1aurabrown">Laura</a> joining me near the end of the project. We had a rough scope: the app would be able to list artworks at an auction and allow prospective bidders to learn more about these artworks. The user would be able to register to bid and place bids using the Kiosk, including credit card processing for identity-checking.</p>
+
+    <p><a href="/blog/2014/11/13/eidolon-retrospective/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/09/22/transparent-prerequisite-network-requests/">
+        <h2 class="entry-title">Transparent Prerequisite Network Requests with Swift and ReactiveCocoa</h2>
+        <time datetime="2014-09-22">Sep 22, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Artsy&#39;s <a href="http://developers.artsy.net">API</a> requires something called an <a href="https://developers.artsy.net/docs/authentication">XApp
+token</a> in order to perform
+requests. The token comes back with an expiry date, after which the token will
+no longer work. A new token will have to be fetched.</p>
+<pre><code class="language-json">{
+	&quot;xapp_token&quot;: &quot;SOME_TOKEN&quot;,
+	&quot;expires_in&quot;:&quot;2014-09-19T12:22:21.570Z&quot;
+}
+</code></pre>
+<p>In our previous iOS apps, tragically written in Objective-C, we have a lot of
+code that looks like the following. <code>getXappTokenWithCompletion:</code> checks to
+make sure that there is a valid token. If there is, it invokes the completion
+block immediately. Otherwise, it fetches a token, sets it in a static variable,
+and then invokes the completion block.</p>
+<pre><code class="language-objc">[ArtsyAPI getXappTokenWithCompletion:^(NSString *xappToken, NSDate *expirationDate) {
+    [ArtsyAPI getSomething:^(NSDictionary *results) {
+       // do something
+    } failure:^(NSError *error) {
+        // handle herror
+    }];
+}];
+</code></pre>
+<p>That&#39;s kind of ugly. A better approach might be to embed the token-requesting
+logic within the <code>getSomething:</code> method. But that kind of sucks, since we&#39;d have
+to reproduce that logic for <em>every</em> network-accessing method. If we have ten
+methods, that&#39;s ten times we need to duplicate that logic.</p>
+<p>With our <a href="https://github.com/artsy/eidolon">new app</a> (written in Swift), we&#39;re
+using a network abstraction layer we&#39;ve created called <a href="https://github.com/AshFurrow/Moya">Moya</a>.
+Moya sits on top of <a href="https://github.com/Alamofire/Alamofire">Alamofire</a> and
+provides an abstraction for API endpoints. Instead of having ten different
+network-accessing methods, there is only <em>one</em> method to which you pass one of
+the ten different possible <code>enum</code> values. This means you have compile-time
+safety in your networking code, but that&#39;s not really what we&#39;re here to talk
+about.</p>
+
+    <p><a href="/blog/2014/09/22/transparent-prerequisite-network-requests/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/08/08/CocoaPods-Caching/">
+        <h2 class="entry-title">Using CocoaPods Caching with Travis CI</h2>
+        <time datetime="2014-08-08">Aug 8, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>As <a href="http://artsy.github.io/blog/2014/08/07/taking-a-snapshot-with-second-curtain/">Ash said earlier</a> we like using Continuous Integration. Today I spent a large amount of time migrating us to use the new CocoaPods caching system in Travis CI. To make up for my lost time I&#39;m passing on what I&#39;ve learned and also showing how we do CI at Artsy with Objective-C apps. If you&#39;re interested in how we do it in Swift, you can just check <a href="https://github.com/artsy/eidolon">Eidolon</a>.</p>
+
+    <p><a href="/blog/2014/08/08/CocoaPods-Caching/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/08/07/taking-a-snapshot-with-second-curtain/">
+        <h2 class="entry-title">Taking a Snapshot with Second Curtain</h2>
+        <time datetime="2014-08-07">Aug 7, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At Artsy, we try hard to <a href="https://speakerdeck.com/orta/getting-eigen-out?slide=35">test</a>
+our iOS applications to ensure that we avoid regressions and have a clearly
+defined spec of how our apps should look and behave. One of the core pieces of
+our testing setup is <a href="https://github.com/facebook/ios-snapshot-test-case">FBSnapshotTestCase</a>,
+a library written by Facebook to compare views at runtime with images of those
+views that are known to be correct. If the images differ, the test fails. We
+also use <a href="https://travis-ci.org">Travis</a> for continuous integration.</p>
+<p>Lately, we&#39;ve been noticing a friction between the developers on the iOS team
+and the tools we&#39;re using to test our apps: while Travis allows us to easily
+access the logs of test runs, it can only indicate that a snapshot test failed,
+not why it failed. That&#39;s because the images that are compared are locked on
+Travis&#39; machine – we cannot access those images, so we can&#39;t see the
+differences. This is <em>really</em> promblematic when the tests pass locally but fail
+only on Travis.</p>
+
+    <p><a href="/blog/2014/08/07/taking-a-snapshot-with-second-curtain/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/08/04/aspect-oriented-programming-and-aranalytics/">
+        <h2 class="entry-title">Aspect-Oriented Programming and ARAnalytics</h2>
+        <time datetime="2014-08-04">Aug 4, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Analytics are common in iOS applications. They help inform our decisions
+about products. Since analytics are so common, Artsy developed a library called
+<a href="https://github.com/orta/ARAnalytics">ARAnalytics</a>. This library provides a
+single interface to many different backend analytics providers, freeing
+developers from having to write code for each of the providers that they&#39;re
+using.</p>
+<p>Let&#39;s consider a typical view controller on iOS. View controllers on iOS
+represent the glue code between models and views. When a model changes, the view
+controller updates the appearance of the UI. Similarly, when the UI is
+interacted with by the user, the view controller updates the model. This is the
+core of any standard iOS application.</p>
+<p>So let&#39;s say that a button is pressed. We&#39;ll handle that interaction in a
+method called <code>buttonWasPressed:</code>. We&#39;ll want to update our model, but also to
+track the analytics event.</p>
+<pre><code class="language-objc">- (void)buttonWasPressed:(id)sender
+{
+	self.model.hearted = YES;
+
+	[ARAnalytics event:@&quot;hearted&quot;];
+}
+</code></pre>
+<p>Simple enough, but consider that the analytics tracking code doesn&#39;t fall within
+our definition of a view controller – the button handler just happens to be a
+convenient place to put the tracking code. Also consider that <em>every single</em>
+button handler is going to have to have similar code implemented.</p>
+<h2>There has to be a better way.</h2>
+
+    <p><a href="/blog/2014/08/04/aspect-oriented-programming-and-aranalytics/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/06/20/artsys-first-closed-source-pod/">
+        <h2 class="entry-title">Artsy's first closed source Pod</h2>
+        <time datetime="2014-06-20">Jun 20, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When I joined Artsy, <a href="http://code.dblock.org">dB</a> pitched me this idea: <em>Open source as default.</em></p>
+<p>I took this to heart. I genuinely believe the idea behind the philosophy. It&#39;s cool that our real product isn&#39;t our implementations on the web or native but the data which powers it - <a href="https://artsy.net/theartgenomeproject">the Art Genome Project</a>. Similarly, I spend a bunch of time <a href="https://github.com/AshFurrow/ARCollectionViewMasonryLayout">on</a> <a href="https://github.com/dblock/ARASCIISwizzle">open</a> <a href="https://github.com/dblock/ios-snapshot-test-case-expecta">sourcing</a> <a href="https://github.com/dblock/ARTiledImageView">solid</a> <a href="https://github.com/dstnbrkr/DRBOperationTree">abstractions</a> <a href="https://github.com/orta/ORSimulatorKeyboardAccessor">from</a> <a href="https://github.com/orta/ORStackView">our</a> <a href="https://github.com/orta/ARAnalytics">apps</a>, always taking the opinion if something is used in more than one place, it should be open sourced.</p>
+<p>This week I pushed some libraries that were a bit different, read on to find out why.</p>
+
+    <p><a href="/blog/2014/06/20/artsys-first-closed-source-pod/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/06/17/building-the-xcode-plugin-snapshots/">
+        <h2 class="entry-title">Building the Xcode Plugin Snapshots</h2>
+        <time datetime="2014-06-17">Jun 17, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>I&#39;m the kind of guy who thinks better tooling means better outcomes. But when good tooling isn&#39;t available, it&#39;s time to build it yourself. It&#39;s this attitude that lead to my work on <a href="http://cocoadocs.org">CocoaDocs.org</a>, and then to <a href="http://cocoapods.org">CocoaPods.org</a> &amp; its documentation.</p>
+<p>We&#39;ve been trying to apply this to testing, and in order to pull this off I&#39;ve had to extend Xcode to show off the results of failing tests in a more visual way. To that end, I&#39;ve extended Xcode to show the results of failing <a href="https://github.com/facebook/ios-snapshot-test-case">view tests</a> in a more visual way by building <a href="https://github.com/orta/snapshots">Snapshots for Xcode</a>.  Let&#39;s go through the process of building an Xcode plugin so you can do this too. Screw stability.</p>
+
+    <p><a href="/blog/2014/06/17/building-the-xcode-plugin-snapshots/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2014/06/11/testing-core-data-migrations/">
+        <h2 class="entry-title">Testing Core Data Migrations</h2>
+        <time datetime="2014-06-11">Jun 11, 2014</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The first time I released a patch release for <a href="http://orta.github.io/#folio-header-unit">Artsy Folio</a> it crashed instantly, on every install. Turns out I didn&#39;t understand Core Data migrations, now a few years on I grok it better but I&#39;ve still lived with the memories of that dark dark day. Because of this I&#39;ve had an informal rule of testing migrations with all the old build of Folio <a href="http://artsy.github.io/blog/2013/03/29/musical-chairs/">using chairs</a> the day before submitting to the app store.</p>
+<p>This time round, I&#39;ve made vast changes to the Core Data models but skipped the manual work. Here&#39;s how:</p>
+
+    <p><a href="/blog/2014/06/11/testing-core-data-migrations/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2013/04/10/aranalytics/">
+        <h2 class="entry-title">ARAnalytics - Analytics for iOS Apps</h2>
+        <time datetime="2013-04-10">Apr 10, 2013</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In both my <a href="http://orta.github.com">personal apps</a> and Artsy Folio, I&#39;m always after a deeper understanding of how people use the app. There&#39;s three ways to do this: ask users, watch users and track usage. I&#39;d like to talk about the third of these.</p>
+<p>We&#39;ve experimented with quite a lot of analytics tools for the Artsy website, and it seemed fitting to do the same for our mobile app. We wanted the freedom to change the analytics tool without having to change the code, and so <a href="http://github.com/orta/ARAnalytics">ARAnalytics</a> was born.</p>
+
+    <p><a href="/blog/2013/04/10/aranalytics/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2013/03/29/musical-chairs/">
+        <h2 class="entry-title">Musical Chairs</h2>
+        <time datetime="2013-03-29">Mar 29, 2013</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At Artsy we make Artsy Folio. Folio is an awesome portfolio app that shows our gallery and museum partners their artworks in one place, allows them to easily get information about their inventory and to send works by email to their contacts.</p>
+<p>Folio has to deal with large multi-gigabyte syncs in order to operate offline. That makes for a great user experience, but for the developer working on the sync, it&#39;s not as pleasant. Combined with our use of Core Data, the app’s maturity, and dealing with data store migrations, things can get hairy. We needed a tool that could freeze and restore app data at will, obviating the need for constant syncing and resyncing.</p>
+<p>That&#39;s why I built <a href="https://github.com/orta/chairs">chairs</a>...</p>
+<!--more--><p>Chairs is a gem you can install via <code>gem install chairs</code>. It allows you to stash and replace your current iOS simulator application state. It will grab everything related to the app ( including the current <code>NSUserDefaults</code>) and store it in a named subfolder in your current working directory. No black magic, just lots of copying files.</p>
+<p>The command line interface is based on git, so to bring in the current state you run <code>chairs pull [name]</code> and to replace the state you use <code>chairs push [name]</code>. The name is just a label so you can remember which version corresponds to that musical chair. You can get a list of these by doing <code>chairs list</code>, and delete them with <code>chairs rm [name]</code>.</p>
+<p>Besides the core functionality, chairs has a little bit of sugar to help you with related tasks. My personal favourite is <code>chairs open</code>; this will just open the folder of the most recently used app so you can go and have a snoop around. Amazing for making sure files are where they say they are or for opening your sqlite database in <a href="http://menial.co.uk/base/">Base</a>.</p>
+<p>So <code>gem install chairs</code> or check out the <a href="https://github.com/orta/chairs">README</a> for some more information.</p>
+
+    <p><a href="/blog/2013/03/29/musical-chairs/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/10/18/the-perils-of-ios-user-agent-sniffing/">
+        <h2 class="entry-title">The perils of iOS user agent strings</h2>
+        <time datetime="2012-10-18">Oct 18, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Brennan Moore</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>There is a great deal of misinformation on the web about detecting an
+iPad or an iPhone in JavaScript. The
+<a href="http://stackoverflow.com/a/4617648">top answer on stackoverflow</a> -
+and many <a href="http://www.sitepoint.com/identify-apple-iphone-ipod-ipad-visitors/">blog posts</a> using <a href="http://www.askdavetaylor.com/detect_apple_iphone_user_web_site_server.html">this technique</a> - are all incorrect.</p>
+<p>The conventional wisdom is that iOS devices have a user agent for
+Safari and a user agent for the UIWebView. This assumption is
+incorrect as iOS apps can and do
+<a href="http://stackoverflow.com/a/8666438">customize their user agent</a>. The
+main offender here is Facebook, whose iOS app alone accounts for about
+1-3% of Artsy&#39;s daily traffic.</p>
+<p>Compare these user agent strings from iOS devices:</p>
+<pre><code># iOS Safari
+iPad: Mozilla/5.0 (iPad; CPU OS 5_1 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3
+iPhone: Mozilla/5.0 (iPhone; CPU iPhone OS 5_0 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9A334 Safari/7534.48.3
+
+# UIWebView
+iPad: Mozilla/5.0 (iPad; CPU OS 5_1 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Mobile/98176
+iPhone: Mozilla/5.0 (iPhone; U; CPU iPhone OS 4_1 like Mac OS X; en-us) AppleWebKit/532.9 (KHTML, like Gecko) Mobile/8B117
+
+# Facebook UIWebView
+iPad: Mozilla/5.0 (iPad; U; CPU iPhone OS 5_1_1 like Mac OS X; en_US) AppleWebKit (KHTML, like Gecko) Mobile [FBAN/FBForIPhone;FBAV/4.1.1;FBBV/4110.0;FBDV/iPad2,1;FBMD/iPad;FBSN/iPhone OS;FBSV/5.1.1;FBSS/1; FBCR/;FBID/tablet;FBLC/en_US;FBSF/1.0]
+iPhone: Mozilla/5.0 (iPhone; U; CPU iPhone OS 5_1_1 like Mac OS X; ru_RU) AppleWebKit (KHTML, like Gecko) Mobile [FBAN/FBForIPhone;FBAV/4.1;FBBV/4100.0;FBDV/iPhone3,1;FBMD/iPhone;FBSN/iPhone OS;FBSV/5.1.1;FBSS/2; tablet;FBLC/en_US]
+</code></pre>
+
+    <p><a href="/blog/2012/10/18/the-perils-of-ios-user-agent-sniffing/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/09/13/on-grid-thumbnails/">
+        <h2 class="entry-title">On Grid Thumbnails</h2>
+        <time datetime="2012-09-13">Sep 13, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <img loading="lazy" src="/blog/images/2012-09-13-on-grid-thumbnails/grid.jpg"><p>Artsy Folio, our free iPad app for Gallery Partners, had been in the App Store for a couple of weeks before the iPad with a Retina display was announced. This had been something we expected internally and felt the application would be ready. We had all our image assets available in <em>@2x</em> versions and an image pipeline that would take scaling into account. With that in mind, we changed our artwork grid view to show a double resolution image. Finally, once we were happy that it worked fine on the simulator, we sent the build off to Apple for review.</p>
+<p>The app passed review, and was Retina-ready before the actual release. But within hours of getting our hands on a real Retina iPad, we had to pull the app. This post will explain why, and what we did to work it out.</p>
+<!--more--><p>Scrolling the grid view was slow. Extremely slow. The reason why wasn&#39;t obvious initially, but thanks to digging around using <a href="http://developer.apple.com/library/mac/#documentation/DeveloperTools/Conceptual/InstrumentsUserGuide/Introduction/Introduction.html">Instruments</a>, we saw that a great deal of time was spent in Apple&#39;s image processing libraries. This was a strong hint that the problem involved taking the file and getting it to the screen.</p>
+<p>In our naiveté, Folio was originally using <code>UIImage</code>&#39;s <code>initWithContentsOfFile:</code> to load (without caching) a jpg from the file system. Once the file was loaded into memory, we displayed it onscreen in an <code>UIImageView.</code> This was fast enough to deal with our small thumbnails of <em>240x240</em> but the moment that you start asking it to pull 3 or 4 <em>480x480</em> jpg files off the filesystem, decompress them and then put them on the screen, you&#39;re not going to have a smooth scroll.</p>
+<img loading="lazy" src="/blog/images/2012-09-13-on-grid-thumbnails/thumbnails.jpg"><p>As we knew that we were looking at an issue with getting images from a file, it made sense to start looking at ways to move image processing off the main thread. This Stack Overflow thread on <a href="http://stackoverflow.com/questions/1815476/cgimage-uiimage-lazily-loading-on-ui-thread-causes-stutter">UIImage lazy loading</a> proved to be an essential start to dealing with our issue. We needed a thread-safe way to get the contents of a file and to pass them through once the images had been decoded. What we needed was <a href="https://gist.github.com/3715588">initImmediateLoadWithContentsOfFile</a>, a thread-safe way to go from a filepath to a <code>UIImage</code>.</p>
+<p>Now that we had a way to get an image that was safe to go on a background thread, we gave our grid an <code>NSOperationQueue</code> and created a method to kick off a <code>NSInvocationOperation</code> with our the cell we&#39;re looking at and the address it needs to load the thumbnail.</p>
+<pre><code class="language-objc">- (void)setImageAsyncAtPath:(NSString *)imageAddress forGridCell:(ARImageGridViewCell *)cell {
+    NSDictionary *operationOptions = @{@&quot;address&quot;: imageAddress, @&quot;cell&quot;: cell};
+    NSInvocationOperation *operation = [[NSInvocationOperation alloc] initWithTarget:self selector:@selector(asyncLoadImage:) object:operationOptions];
+
+    [_operationQueue addOperation:operation];
+}
+</code></pre>
+<p>When we had the simplest implementation of <code>asyncLoadImage</code> we found that scrolling would sometimes result in grid cells displaying the wrong image. It turned out that in the time it took to decode the jpg,  the cell had already been reused for a different artwork. This one totally caught us off guard!</p>
+<pre><code class="language-objc">- (void)asyncLoadImage:(NSDictionary *)options {
+    @autoreleasepool {
+        NSString *address = options[@&quot;address&quot;];
+        ARImageGridViewCell *cell = options[@&quot;cell&quot;];
+
+        // don&#39;t load if it&#39;s on a different cell
+        if ([cell.imagePath isEqualToString:address]) {
+            UIImage *thumbnail = [[UIImage alloc] initImmediateLoadWithContentsOfFile:address];
+
+            // double check that during the decoding the cell&#39;s not been re-used
+            if ([cell.imagePath isEqualToString:address] &amp;&amp; thumbnail) {
+                [cell performSelectorOnMainThread:@selector(setImage:) withObject:thumbnail waitUntilDone:NO];
+            }
+        }
+    }
+}
+</code></pre>
+<p>This meant we could have our UI thread dealing with scrolling, whilst <a href="https://developer.apple.com/technologies/mac/core.html">Grand Central Dispatch</a> would deal with ensuring the image processing was done asynchronously and as fast as possible.However, this still wasn&#39;t enough. We were finding if you scrolled fast enough, you could still see images pop in after the grid cell was visible. For this, we actually went back to the beginning, and made our image pipeline create a <em>120x120</em> thumbnail for each artwork that we use <code>initImmediateLoadWithContentsOfFile</code> to load on the UI thread. This is fast enough to smoothly scroll, and is replaced by the higher resolution image practically instantly.</p>
+<img loading="lazy" src="/blog/images/2012-09-13-on-grid-thumbnails/hover-thumbnails.jpg"><p>The rest of the story is pretty straightforward. We wrapped all this up within a few days and got out a version of Folio for the Retina iPad, I ended up doing a talk about the issues involved in doing this in <a href="http://lsx.co/lsxcafe/">Leeds LSxCafé</a>, and you got a blog post out of it.</p>
+
+    <p><a href="/blog/2012/09/13/on-grid-thumbnails/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/08/14/on-objective-c-code-standards/">
+        <h2 class="entry-title">On Our Objective-C Code Standards</h2>
+        <time datetime="2012-08-14">Aug 14, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>With the release of Xcode 4.4 I&#39;ve taken a look back at our existing code standards and tried to come up with something that is cleaner and more elegant. Here are a few of the ideas I&#39;ve been using to modernize the codebase.</p>
+<h3>Remove private method declarations and use class extensions to add ivars.</h3>
+<p>First to get chopped by the deletion button are private method declarations. After Xcode 4.2 came out we took to using the class extension feature to add private method declarations at the top of implementation files. This was a nice way of keeping private methods out of the header files. Now that the compiler will check for pre-existing method signatures within the same object there&#39;s no need to define their interfaces.</p>
+<!--more--><p>Occasionally it&#39;s necessary for subclass to know about private methods defined by its superclass, so we use a shared category to let them know what they respond to. Like Apple, we also quit using <code>@private</code> in header files.</p>
+<p>Ivars now should go in class extensions, and be prefixed by an underscore. Apple advises that you don&#39;t use method names with underscores but encourage underscored variable names. This also can free up method parameters from having ugly names such as anArtwork or aString.</p>
+<h3>Use object literals when possible.</h3>
+<p>Object literals are ways of adding syntacitcal sugar to the Objective-C language, they let you access keys and values easily on <code>NSDictionary</code>s and objects in <code>NSArray</code>s. There&#39;s no reason to not be using them if you&#39;re supporting iOS 4 and above. It&#39;s simple a matter of <code>_artworks[2]</code> vs <code>[_artworks objectAtIndex:2]</code>.</p>
+<h3>Dot syntax is OK for non-properties.</h3>
+<p>OK so, I admit it. I whined when properties came out. It was back in 2007 and the Objective-C was ranked 40th in the world, it&#39;s now ranked <a href="http://www.tiobe.com/index.php/paperinfo/tpci/Objective-C.html">3nd most popular programming language.</a> Within timeframe, my opinion on the subject of properties changed also.</p>
+<p>Originally when properties came out they exclusively were given the right to use dot notation on objects. This makes sense as they were created to provide public access to ivars which normally you can only access internally using the dot notation. With Xcode 4.3, that also changed. Now, if a method doesn&#39;t have any arguments it can be called using dot notation. I&#39;m in favour of using this. For me a good rule of thumb has been if a method returns something, dot notation is OK. For example, <code>_artworksArray.count</code> is fine whilst <code>_parsingOperation.stop</code> isn&#39;t.</p>
+<h3>Keep external code out of your project.</h3>
+<p>External, or vendored code should be kept out of the main body of your code. You can use CocoaPods to keep all that code in check and up-to-date. CocoaPods is a project that aims to be what bundler does for ruby projects, or npm for node. It will deal with your dependancies whilst you can concentrate on your own code. It will create a seperate Xcode project that handles all you dependancies leaving your project only as your own code.</p>
+<h3>Use umbrella imports.</h3>
+<p>To try and keep the amount of noise we have at the top of our implementation files we have started to reduce the number of <code>#import &quot;ARModel.h&quot;</code> lines we use. By creating a <code>Models.h</code> file and having that include all the models it means we can still have a look through the <code>#imports</code> at the top to get an idea of the connections between the objects as that will only show the important imports. These can optionally be moved into your precompiled header files.</p>
+<h3>Keep your code clean.</h3>
+<p>Whitespace can and does slowly accumulate at the line-endings of your code. You should make sure that the new preference for automatically trimming whitespace is turned on in the text editing section of Xcode&#39;s preferences.</p>
+<h3>IBOutlets should probably go in your class extensions.</h3>
+<p>With modern versions of Xcode, it doesn&#39;t matter that your IBOutlets are defined in places other than in headers. As Objective-C developers, we&#39;ve come a long way from having to repeatedly drag a .h from Xcode to Interface Builder, so maybe it&#39;s time to rethink the idea that our interface outlets should be publicly accessible. My opinion is that a controller&#39;s views are for the most part a private affair and that if you want to expose their functionality you do it through custom methods in the controller. There are some downsides to this, in that  initially you have to change to the implementation file when using hybrid view when connecting them.   </p>
+<p>These decisions have come from internal discussions and from watching many WWDC sessions on the topic. We highly recommend watching the following <a href="https://developer.apple.com/wwdc/">WWDC sessions</a>.</p>
+<p><a href="https://developer.apple.com/videos/wwdc/2011/">WWDC 2011</a>: 105 Polishing Your App, 112 Writing Easy To Change Code and 322 - Objective-C Advancements in Depth.</p>
+<p><a href="https://developer.apple.com/videos/wwdc/2012/">WWDC 2012</a>: 405 Modern Objective-C and 413 Migrating to Modern Objective-C</p>
+
+    <p><a href="/blog/2012/08/14/on-objective-c-code-standards/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/05/11/on-making-it-personal-in-iOS-with-searchbars/">
+        <h2 class="entry-title">On Making It Personal in iOS with Searchbars</h2>
+        <time datetime="2012-05-11">May 11, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We make Folio, a pretty kick-ass iPad app that we give away to our partners to showcase their inventory at art fairs. Whilst making it we tried to ensure that all of the application fits in with the <a href="http://artsy.net">Artsy</a> website aesthetic, and recently the last natively styled control fell to our mighty code hammers. That was the <code>UISearchBar</code>.</p>
+<p><img loading="lazy" src="http://ortastuff.s3.amazonaws.com/images/custom_searchbar_example.jpg" alt="Screenshot of Artsy Folio"></p>
+<p>When displaying only search results in a table it makes a lot of sense to use Apple&#39;s <code>UISearchDisplayController</code> as it handles a lot of edge cases for you. However the downside is that you lose some control over how the views interact.</p>
+<p>The search bar was the only native control that actually made it into the version 1 release. This was mainly due to it requiring a bit of black magic in order to get it to work the way we wanted. So lets go through the code and rip it to pieces.</p>
+<!--more--><p>First up, you&#39;re going to want to make yourself a subclass of the <code>UISearchBar</code>, I&#39;m going to be calling ours <code>ARSearchBar</code>. Here&#39;s our public header.</p>
+<pre><code class="language-objc">@interface ARSearchBar : UISearchBar
+
+// Called from The SearchDisplayController Delegate
+- (void)showCancelButton:(BOOL)show;
+- (void)cancelSearchField;
+@end
+</code></pre>
+<p>Inside the implementation file we declare private instance variables for keeping track of the textfield and the Cancel button. This is so we can avoid finding them in the view hierarchy when we want to change the frame it during resizing.</p>
+<pre><code class="language-objc">@interface ARSearchBar (){
+    UITextField *foundSearchTextField;
+    UIButton *overlayCancelButton;
+}
+</code></pre>
+<p>So, to look at setting the size we&#39;ve found it easiest to deal with that in an overrode <code>setFrame</code> and setting the height of the new frame before it goes to the super class. As the search bar doesn&#39;t change its height between state changes like text insertion it shouldn&#39;t pose a problem to have it hardcoded.</p>
+<pre><code class="language-objc">- (void)setFrame:(CGRect)frame {
+    frame.size.height = ARSearchBarHeight;
+    [super setFrame:frame];
+}
+</code></pre>
+<p>What does pose a problem though is making sure that the subviews inside the search bar are positioned correctly with respect to the new height, this is amended in <code>layoutSubviews</code>. In our case the textfield should take up almost all of the search bar.</p>
+<pre><code class="language-objc">- (void)layoutSubviews {
+    [super layoutSubviews];
+
+    // resize textfield
+    CGRect frame = foundSearchTextField.frame;
+    frame.size.height = ViewHeight;
+    frame.origin.y = ViewMargin;
+    frame.origin.x = ViewMargin;
+    frame.size.width -= ViewMargin / 2;
+    foundSearchTextField.frame = frame;
+}
+</code></pre>
+<p>Next up is that we can&#39;t access our <code>foundSearchField</code> because it&#39;s not been found yet! Personally,  I&#39;m a big fan of using nibs for everything ( and pretty pumped about Storyboards too ) so we do our searching in <code>awakeFromNib</code> .</p>
+<pre><code class="language-objc">- (void)awakeFromNib {
+    [super awakeFromNib];
+
+    // find textfield in subviews
+    for (int i = [self.subviews count] - 1; i &gt;= 0; i--) {
+        UIView *subview = [self.subviews objectAtIndex:i];                
+        if ([subview.class isSubclassOfClass:[UITextField class]]) {
+            foundSearchTextField = (UITextField *)subview;
+        }
+    }
+}
+</code></pre>
+<p>This gives us a textfield, next up we want to stylize it. The perfect place for this is just after finding the textfield that you use to search in.</p>
+<pre><code class="language-objc">- (void)stylizeSearchTextField {
+    // Sets the background to a static black by removing the gradient view
+    for (int i = [self.subviews count] - 1; i &gt;= 0; i--) {
+        UIView *subview = [self.subviews objectAtIndex:i];                
+
+        // This is the gradient behind the textfield
+        if ([subview.description hasPrefix:@&quot;&lt;UISearchBarBackground&quot;]) {
+            [subview removeFromSuperview];
+        }
+    }
+
+    // now change the search textfield itself
+    foundSearchTextField.borderStyle = UITextBorderStyleNone;
+    foundSearchTextField.backgroundColor = [UIColor whiteColor];
+    foundSearchTextField.background = nil;
+    foundSearchTextField.text = @&quot;&quot;;
+    foundSearchTextField.clearButtonMode = UITextFieldViewModeNever;
+    foundSearchTextField.leftView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, TextfieldLeftMargin, 0)];
+    foundSearchTextField.placeholder = @&quot;&quot;;
+    foundSearchTextField.font = [UIFont serifFontWithSize:ARFontSansLarge];
+}
+</code></pre>
+<p>You might be wondering why we removed the placeholder text? We needed more control over the style and positioning of the placeholder text and the search icon. These are easily controlled by the UISearchDisplayController subclass rather than inside the custom search bar. This is also the place that we can deal with having our custom Cancel button.</p>
+<pre><code class="language-objc">- (void) searchDisplayControllerWillBeginSearch:(UISearchDisplayController *)controller {
+    [searchBar showCancelButton:YES];
+    [UIView animateWithDuration:0.2 animations:^{
+        searchPlaceholderLabel.alpha = 0;
+    }];
+}
+
+- (void) searchDisplayControllerWillEndSearch:(UISearchDisplayController *)controller {
+    [searchBar showCancelButton:NO];
+    [UIView animateWithDuration:0.2 animations:^{
+        searchPlaceholderLabel.alpha = 1;
+    }];
+}
+</code></pre>
+<p>The corresponding code for showing and hiding the Cancel button is here. We just animate it in and out by a distance of 80.</p>
+<pre><code class="language-objc">- (void)showCancelButton:(BOOL)show {
+    CGFloat distance = show? -CancelAnimationDistance : CancelAnimationDistance;
+    [UIView animateWithDuration:0.25 animations:^{
+        overlayCancelButton.frame = CGRectOffset(overlayCancelButton.frame, distance, 0);
+    }];
+}
+</code></pre>
+<p>The original Cancel button is something that we choose to keep around, rather than removing it form the view hierarchy, that&#39;s so we can have our overlay Cancel button call its method instead of trying to replicate the cancel functionality ourselves.</p>
+<p>To keep track of the Cancel button we need to know when its meant to appear, and when its meant to disappear. Because the Cancel button is created at runtime every time a search is started we need to
+know when thats happening so we can hide it, we can do that by registering for <code>UITextFieldTextDidBeginEditingNotification</code> on the textfield once it&#39;s been found. We do this in <code>awakeFromNib</code>.</p>
+<pre><code class="language-objc">[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(removeOriginalCancel) name:UITextFieldTextDidBeginEditingNotification object:foundSearchTextField];
+
+
+- (void)removeOriginalCancel {
+    // remove the original button
+    for (int i = [self.subviews count] - 1; i &gt;= 0; i--) {
+        UIView *subview = [self.subviews objectAtIndex:i];                
+        if ([subview.class isSubclassOfClass:[UIButton class]]) {
+        	// This is called every time a search is began,
+        	// so make sure to get the right button!
+            if (subview.frame.size.height != ViewHeight) {
+                subview.hidden = YES;
+            }
+        }
+    }
+}
+</code></pre>
+<p>Finally we have the styling of the button. I&#39;ve summed it up here as a lot of it is very application specific.</p>
+<pre><code class="language-objc">- (void)createButton {
+    ARFlatButton *cancelButton = [ARFlatButton buttonWithType:UIButtonTypeCustom];
+    [[cancelButton titleLabel] setFont:[UIFont sansSerifFontWithSize:ARFontSansSmall]];
+
+    NSString *title = [@&quot;Cancel&quot; uppercaseString];
+    [cancelButton setTitle:title forState:UIControlStateNormal];
+    [cancelButton setTitle:title forState:UIControlStateHighlighted];
+
+    CGRect buttonFrame = cancelButton.frame;
+    buttonFrame.origin.y = ViewMargin;
+    buttonFrame.size.height = ViewHeight;
+    buttonFrame.size.width = 66;
+    buttonFrame.origin.x = self.frame.size.width - buttonFrame.size.width - ViewMargin + CancelAnimationDistance;
+    cancelButton.frame = buttonFrame;
+    [cancelButton addTarget:self action:@selector(cancelSearchField) forControlEvents:UIControlEventTouchUpInside];
+
+    overlayCancelButton = cancelButton;
+    [self addSubview:overlayCancelButton];
+    [self bringSubviewToFront:overlayCancelButton];
+}
+
+- (void)cancelSearchField {
+    // tap the original button!
+    for (int i = [self.subviews count] - 1; i &gt;= 0; i--) {
+        UIView *subview = [self.subviews objectAtIndex:i];                
+        if ([subview.class isSubclassOfClass:[UIButton class]]) {
+            if (subview.frame.size.height != ViewHeight) {
+                UIButton *realCancel = (UIButton *)subview;
+                [realCancel sendActionsForControlEvents: UIControlEventTouchUpInside];
+            }
+        }
+    }    
+}
+</code></pre>
+<p>The complete code is available <a href="https://gist.github.com/2667766">as a gist</a> under the MIT license.</p>
+
+    <p><a href="/blog/2012/05/11/on-making-it-personal-in-iOS-with-searchbars/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

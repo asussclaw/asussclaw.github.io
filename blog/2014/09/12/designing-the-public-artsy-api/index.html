@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Designing the Public Artsy API - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2014/09/12/designing-the-public-artsy-api/">
+            <h2 class="entry-title">Designing the Public Artsy API</h2>
+            <time datetime="2014-09-12">Sep 12, 2014</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Today we are happy to announce that we&#39;re making a new public API generally available, along with over 26,000 artworks from many of our institutional partners.</p>
+<p>The Artsy API currently provides access to images of historic artwork and related information on <a href="https://artsy.net">artsy.net</a> for educational and other non-commercial purposes. You can try it for playing, testing, and learning, but not yet for production. The scope of the API will expand in the future as it gains some traction.</p>
+<p><a href="https://developers.artsy.net"><img loading="lazy" src="/blog/images/2014-09-12-designing-the-public-artsy-api/the-art-world-in-your-app.png" border="0"></a></p>
+<p>If you just want to use the API, you can stop reading here and head to the <a href="https://developers.artsy.net/">developers.artsy.net</a> website. (The developers website itself is a classic Rails + Bootstrap example and is also <a href="https://github.com/artsy/doppler">open-source</a>.)</p>
+<p>In this post we will step back and describe some of the technical decisions made during the development of the new API.</p>
+<h2>First, Make All The Mistakes</h2>
+<p>Artsy has been developing a homegrown API over the last four years, consisting of almost 400 endpoints and exposing over 100 domain models. It&#39;s probably one of the largest <a href="https://github.com/intridea/grape">Ruby Grape</a> implementations and it has been battlefield-tested by the dozens of services that we have built around it, starting with our <a href="https://github.com/artsy/force">recently open-sourced artsy.net website</a>. The core API project itself is unfortunately not public.</p>
+<p>As with all legacy code with many client dependencies, our API has accumulated a staggering number of architectural faults, which have become impossible to work ourselves out of without a major rewrite. When thinking about a public API we went back to the drawing board with a more pragmatic approach.</p>
+<h2>Use Hypermedia</h2>
+<p>One of the common problems of being an API client is figuring out which routes an API provides or what data is available. For example, what can I do with this specific artwork? Documentation helps, but it often lacks such context. Furthermore, URLs are long and cumbersome to reference, parse and use. How can we make the API more developer-friendly and discoverable? Our answer was to settle on a well-known Hypermedia format. We chose <a href="http://stateless.co/hal_specification.html">HAL+JSON</a> because it is disciplined and very complete. Let me illustrate by example.</p>
+<p>The <a href="https://api.artsy.net/api">API root</a> lists all the API routes within &quot;_links&quot;, such as &quot;artists&quot;.</p>
+<pre><code class="language-json">{
+  _links: {
+    artists: {
+      href: &quot;https://api.artsy.net/api/artists&quot;
+    },
+    ...
+  }
+}
+</code></pre>
+<p>If you fetch artists from the above URL, they will be returned in the same JSON+HAL format. Each artist will include a number of links, notably to the artist&#39;s artworks. This is a perfect example of &quot;context&quot;.</p>
+<pre><code class="language-json">{
+  _embedded: {
+    artists: [
+      {
+        id: 123,
+        _links: {
+          artworks: {
+            href: &quot;https://api.artsy.net/api/artworks?artist_id=123&quot;
+          }
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>This is very powerful and makes it possible to write a generic API client that consumes any HAL+JSON API with just a bit of meta-programming. For Ruby, we provide examples using <a href="https://github.com/codegram/hyperclient">hyperclient</a>. Here&#39;s a more complete example that retrieves a well-known artist, <a href="https://artsy.net/artist/gustav-klimt">Gustav Klimt</a>, and a few of his works.</p>
+<pre><code class="language-ruby">require &#39;hyperclient&#39;
+
+api = Hyperclient.new(&#39;https://api.artsy.net/api&#39;).tap do |api|
+  api.headers.update(&#39;Accept&#39; =&gt; &#39;application/vnd.artsy-v2+json&#39;)
+  api.headers.update(&#39;X-Xapp-Token&#39; =&gt; ...)
+end
+
+artist = api.links.artist.expand(id: &#39;4d8b92b64eb68a1b2c000414&#39;) # Gustav Klimt
+puts &quot;#{artist.attributes.name} was born in #{artist.attributes.birthday} in #{artist.attributes.hometown}&quot;
+
+artist.links.artworks.embedded.artworks.each do |artwork|
+  puts artwork.attributes.title
+end
+</code></pre>
+<h2>Provide Canonical URLs for Resources</h2>
+<p>In the past we returned different JSON payloads for a resource when it appeared within a collection vs. when it was retrieved individually. We have also developed solutions such as <a href="https://github.com/dblock/mongoid-cached-json">mongoid-cached-json</a> to deal with this in a declarative way. However, clients were burdened to merge data. For example, our iOS application had to deal with the fact that different data existed in the local store for the same artwork depending on how a user navigated to it in the app.</p>
+<p>With the new API each resource has a canonical, uniquely identifying, &quot;self&quot; link which is used to reference it from other resources. When a client encounters such a link and has already downloaded the resource, it can just swap the data without making an HTTP request. This is only possible because every single URL maps 1:1 with a specific JSON response - there&#39;re no two data responses possible for the same URL. The retrieval of such data can be solved by a generic crawler - get a resource, fetch dependent resource links, iterate until you run out of links. Storage is even simpler and doesn&#39;t have to know anything about our domain model since it just maps URLs to JSON bodies.</p>
+<h2>Partition Data and Perform Access Controls at API Level</h2>
+<p>Because we decided not to return two different types of responses for a given model, we needed to partition data at the model level. For example, we introduced publicly available <a href="https://developers.artsy.net/docs/users">Users</a> and private <a href="https://developers.artsy.net/docs/user_details">User Details</a>. Access controls are now done exclusively at the API level.</p>
+<p>The API developer must simply answer the question of whether a client is authorized to retrieve a resource or not. The API will return a 403 or 404 otherwise and it&#39;s not necessary to customize the response for different types of access.</p>
+<h2>Be Disciplined About Data Access and NxM Queries</h2>
+<p>The performance of APIs that return collections of objects has been a constant struggle. The initial API design attempted to help clients make the least amount of HTTP requests possible, often requiring many NxM server-side queries. This actually had a profoundly negative impact on overall performance and user experience than we have ever anticipated. Servers had to allocate a lot more memory to parse, render and cache very large JSON payloads, also causing larger garbage collection cycles. Web applications seemed slower because a lot of data had to be retrieved to render anything on initial page load. Mobile clients spend a lot more time parsing huge JSON payloads, requiring a lot of CPU and yielding rarely. This created a very sluggish user experience and much longer delays waiting for background processing to finish. To mitigate this and keep our API response times low on the server we had to leverage complicated caching schemes with <a href="https://github.com/artsy/garner">garner</a> and had to fine-tune Mongoid&#39;s eager-loading endpoint by endpoint.</p>
+<p>For the new API we decided to never return relational data for a given model and refactor relations at the API model level when necessary. For example, we do not return artist information with a given artwork, but we do return a collection of artist links (an artwork can be created by a group of artists).</p>
+<pre><code class="language-json">_embedded: {
+    artist_links: [
+      {
+        id: &quot;4fe8862daa12fb00010017b9&quot;,
+        _links: {
+          artist: {
+            href: &quot;https://api.artsy.net/api/artists/4fe8862daa12fb00010017b9&quot;
+          }
+        }
+      }
+    ],
+  }
+}
+</code></pre>
+<p>We can still leverage the fact that we do have embedded objects in MongoDB and the fact that HAL supports embedded data. For example, we always return editions embedded within an artwork. Being disciplined about this allows the server to make one database query for one API request.</p>
+<p>Furthermore, creating such rigid rules forces us to never optimize for a specific client&#39;s scenario. That said, we still want to make life easy for developers that need bulk loading of various resources. We plan to implement a <a href="http://techblog.netflix.com/2012/07/embracing-differences-inside-netflix.html">Netflix API</a>-style middleware, where you can supply a set of URLs and get back a single, full JSON response with many different embedded resources. HAL+JSON&#39;s disciplined structure makes mixing data very easy.</p>
+<h2>Use Media Types and Accept Headers for Versioning</h2>
+<p>Our initial API lives under a versioned URL which includes &quot;v1&quot;. For the new API we decided to adopt a different model and use an &quot;Accept&quot; header which currently takes an optional &quot;application/vnd.artsy-v2+json&quot; media type.</p>
+<pre><code>$ curl &#39;http://api.artsy.net/api&#39; -H &#39;Accept:application/vnd.artsy-v2+json&#39;
+</code></pre>
+<p>Accept headers in the API context can be used to indicate that the request is specifically limited to an API version. Our API will serve a backward compatible format by default. However, when we decide change the format of a resource we will increment the API version and require a newer value in the header to retrieve it. The new version can become the default only after the old version has been fully deprecated.</p>
+<h2>Create a Flat API Structure and Leverage 302 Redirects</h2>
+<p>Our old API served all artworks from &quot;/artworks&quot; and artworks belonging to a partner from &quot;/partner/:id/artworks&quot;. This was convenient, but made obsolete by a Hypermedia API. API URL structure no longer matters, because you no longer have to build URLs yourself, but follow links instead.</p>
+<p>We decided to expose all models at the root and to use query string parameters for filtering. The API uses a plural for all routes, so you can query both &quot;/artworks&quot; and &quot;/artworks/:artwork_id&quot;. At the Hypermedia API root level those differences are expressed in a declarative way in the shape of link templates with a singular (an artwork) or a plural (artworks) key, and all possible parameters.</p>
+<pre><code class="language-json">{
+  _links: {
+    artworks: {
+      href: &quot;https://api.artsy.net/api/artworks{?public,artist_id}&quot;,
+      templated: true
+    },
+    artwork: {
+      href: &quot;https://api.artsy.net/api/artworks/{id}&quot;,
+      templated: true
+    }
+  }
+}
+</code></pre>
+<p>We leverage 302 redirects extensively. For example, querying &quot;/current_user&quot; redirects to &quot;/users/:user_id&quot; with a 302 status code (we cannot serve different content per user at the root of the API, as explained in a section above). Another good example is that the current API only provides access to public domain artworks, so if you navigate to &quot;/artworks&quot;, you will currently be redirected to &quot;/artworks?public=true&quot;, making this scheme future-proof.</p>
+<h2>Do Not Paginate with Pages and Offsets</h2>
+<p>Our original API accepted &quot;page&quot; or &quot;offset&quot; parameters. This was rather problematic for changing collections. Consider what happens when you are on page 5 and an item is inserted on page 4. Your next set of results for page 6 will include a duplicate that has just moved from page 5 onto page 6. Similarly, if an item was removed from page 4, a request to page 6 will skip an item that now appears on page 5.</p>
+<p>Our new API returns subsets of collections with &quot;next&quot; links and optional counts. To fetch a subsequent page, follow the &quot;next&quot; link, which accepts an opaque &quot;cursor&quot; (internally we use the <a href="https://github.com/dblock/mongoid-scroll">mongoid-scroll</a> Ruby gem). The cursor retains position in a collection, including when an item has been deleted.</p>
+<pre><code class="language-json">{
+  total_count: 26074,
+  _links: {
+    self: {
+      href: &quot;https://api.artsy.net/api/artworks?public=true&quot;
+    },
+    next: {
+      href: &quot;https://api.artsy.net/api/artworks?cursor=...&amp;public=true&quot;
+    }
+  }
+}
+</code></pre>
+<p>We also wanted to solve the problem of querying different page sizes as we often wanted to retrieve just a couple of items quickly on an initial page load, then make larger requests for subsequent pages as the user scrolled, or vice-versa. You can now supply &quot;size&quot; to all collection APIs and a cursored approach makes it possible to vary the number on every request.</p>
+<p>To get the &quot;total_count&quot;, we decided to require clients to append &quot;?total_count=true&quot; to the query string. It&#39;s not necessary to do all that counting work on the server side if you&#39;re not going to use the data.</p>
+<h2>Standardize Error Format</h2>
+<p>We use HTTP error codes, however we also use JSON data that comes with those errors for additional, often humanly readable descriptions. We settled on a standard error format that includes a &quot;type&quot; and a &quot;message&quot;. For example, a 401 Unauthorized response will also carry the following payload.</p>
+<pre><code class="language-json">{
+  type: &quot;auth_error&quot;,
+  message: &quot;The access token is invalid or has expired.&quot;
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p>We tried to stay pragmatic with our approach and still have time and room for improvements. We would love to hear from you on our <a href="http://groups.google.com/group/artsy-api-developers/subscribe">API developers mailing list</a> and hope you&#39;ll give our new API a try at <a href="https://developers.artsy.net/">developers.artsy.net</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/api">API</a>, <a href="/blog/categories/open-source">Open-Source</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

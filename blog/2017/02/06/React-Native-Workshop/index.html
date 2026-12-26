@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Workshop: React Native - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2017/02/06/React-Native-Workshop/">
+            <h2 class="entry-title">Workshop: React Native</h2>
+            <time datetime="2017-02-06">Feb 6, 2017</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Hey there, so you&#39;ve decided to take a look at React Native? Well, last week I ran a workshop inside Artsy on <a href="https://facebook.github.io/react-native/">React Native</a> and <a href="https://facebook.github.io/relay/">Relay</a>. </p>
+<p>The video takes you from <code>react-native init</code> to having the initial structure of a View Controller based on Relay with a real working API request. The video is about 45 minutes, with inline questions.</p>
+<p>If you wanted to just run through the notes, you could probably get it working in about 10 minutes.</p>
+<p>Jump <a href="https://www.youtube.com/watch?v=PYC47YKnK4k">to YouTube</a> for the video, or click more for a smaller inline preview, as well as all of the speakers notes to copy &amp; paste from. There is also a full copy of the end-result at <a href="https://github.com/orta/Relay-Artist-Example">orta/Relay-Artist-Example</a>.</p>
+<iframe width="100%" height="400" src="https://www.youtube.com/embed/PYC47YKnK4k" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><p>Beautiful right?</p>
+<img loading="lazy" src="https://github.com/orta/Relay-Artist-Example/blob/master/screenshots/workshop.png?raw=true"><p>Below are the notes so you can follow along</p>
+<hr>
+<h1>Setup</h1>
+<ul>
+<li>Install <a href="https://yarnpkg.com">Yarn</a></li>
+<li>Install React Native - <a href="https://facebook.github.io/react-native/docs/getting-started.html">https://facebook.github.io/react-native/docs/getting-started.html</a></li>
+<li>Create a new project via <code>react-native init ArtistExample</code></li>
+</ul>
+<h1>Verifying your install</h1>
+<ul>
+<li><code>cd ArtistExample</code></li>
+<li>Run <code>yarn run jest</code> to verify specs</li>
+</ul>
+<h1>Starting out</h1>
+<ul>
+<li>Run <code>yarn start</code> - this loads the packager.</li>
+</ul>
+<p>The packager is the part of React Native which compiles your JavaScript. This JavaScript creates a virtual DOM, which React Native uses to create an equivilent view heirarchy. </p>
+<ul>
+<li>Run <code>react-native run-ios</code> to launch the project in a sim.</li>
+</ul>
+<h3>Tada - it&#39;s your 1st RN app</h3>
+<p>That&#39;s it. Let&#39;s look at some real code. Browse the source code.</p>
+<h3>Relay</h3>
+<p>We&#39;re using Relay, this will take a bit of setup. <a href="https://github.com/artsy/emission/commit/c6660fe505f38491f4a1d23dc7f41a2baec5657d">Here is @alloy setting up Relay in Emission</a></p>
+<p>Add <code>relay</code> and <code>babel-relay-plugin</code> - we <a href="https://github.com/facebook/relay/issues/1061">use a fork</a></p>
+<pre><code class="language-sh">yarn add react-relay@https://github.com/alloy/relay/releases/download/v0.9.3/react-relay-0.9.3.tgz
+yarn add babel-relay-plugin@https://github.com/alloy/relay/releases/download/v0.9.3/babel-relay-plugin-0.9.3.tgz
+</code></pre>
+<p>Then the schema into a data folder:</p>
+<pre><code class="language-sh">mkdir data
+curl https://raw.githubusercontent.com/artsy/emission/master/data/schema.graphql &gt; data/schema.graphql
+curl https://raw.githubusercontent.com/artsy/emission/master/data/schema.js &gt; data/schema.js
+curl https://raw.githubusercontent.com/artsy/emission/master/data/schema.json &gt; data/schema.json
+</code></pre>
+<p>Then hook up the plugin:</p>
+<ul>
+<li>Add <code>&quot;plugins&quot;: [&quot;./data/schema&quot;],</code> to <code>.babelrc</code>.</li>
+</ul>
+<h3>First edit</h3>
+<ul>
+<li>Turn on Live Reloading and HMR with <code>cmd + d</code></li>
+<li>Turn BG white. Awesome.</li>
+</ul>
+<p>Magic, it does it in real-time.</p>
+<h3>Making components</h3>
+<ul>
+<li>Make <code>lib</code>, <code>lib/artists</code> and <code>lib/artists/artist.js</code></li>
+<li>Move <code>ArtistExample</code> Component from <code>index.ios.js</code> to <code>lib/artists/artist.js</code></li>
+<li>Change the class to <code>Artist</code>, and edit the title to reflect a different component</li>
+<li>Go back and nuke most of the <code>index.ios.js</code> make it just refer to `Artist``</li>
+</ul>
+<pre><code class="language-js">import Artist from &quot;./lib/artist/artist&quot;
+
+export default class ArtistExample extends Component {
+  render() {
+    return (
+      &lt;Artist /&gt;
+    );
+  }
+}
+</code></pre>
+<h3>Relay Setup</h3>
+<p>Explain there are three useful bits <a href="https://sgwilym.github.io/relay-visual-learners/">parts of Relay</a>:</p>
+<ul>
+<li>Routes</li>
+<li>RootContainer</li>
+<li>Relay.Container</li>
+</ul>
+<p>We will talk about them as we go on, but first we need to tell Relay where Metaphysics is. So we need to set up a network layer:</p>
+<pre><code class="language-js">import Relay from &#39;react-relay&#39;
+
+const metaphysicsURL = &#39;https://metaphysics-staging.artsy.net&#39;
+
+Relay.injectNetworkLayer(
+  new Relay.DefaultNetworkLayer(metaphysicsURL, {
+    headers: {
+      &#39;X-XAPP-Token&#39;: &quot;[go to staging.artsy.net and do `sd.ARTSY_XAPP_TOKEN` in console]&quot;,
+    }
+  })
+)
+</code></pre>
+<p>Next we need to create a Relay Route, this <em>doesnt</em> directly represent a URL representation, but it often can/does. 
+E.g. in our case this will represent <code>/artist/:artistID</code>.</p>
+<ul>
+<li>create <code>lib/artist/route.js</code> add</li>
+</ul>
+<pre><code class="language-js">import Relay from &#39;react-relay&#39;
+
+export default  class ArtistRoute extends Relay.Route {
+  static queries = {
+    artist: (component, params) =&gt; Relay.QL`
+      query {
+        artist(id: $artistID) {
+          ${component.getFragment(&#39;artist&#39;, params)}
+        }
+      }
+    `,
+  };
+
+  static paramDefinitions = {
+    artistID: { required: true },
+  };
+
+  static routeName = &#39;ArtistRoute&#39;;
+}
+</code></pre>
+<ul>
+<li>Hook this up inside <code>index.ios.js</code>, add an import, and create instance of Route:</li>
+</ul>
+<pre><code class="language-js">import ArtistRoute from &quot;./lib/artist/route&quot;
+
+const glennRoute = new ArtistRoute({
+  artistID: &quot;glenn-brown&quot;
+})
+</code></pre>
+<p>Then change the components render function:</p>
+<pre><code class="language-js">export default class ArtistExample extends Component {
+    render = () =&gt; &lt;Relay.RootContainer Component={Artist} route={glennRoute} /&gt;
+}
+</code></pre>
+<p>See error, that means it&#39;s trying to access a Relay Component, and we have a React component. Let&#39;s make it a Relay Component:</p>
+<ul>
+<li><p>Remove the <code>export default</code> from the <code>Artist</code> class in <code>lib/artist/artist.js</code></p>
+</li>
+<li><p>Add Relay fragment at the bottom</p>
+</li>
+</ul>
+<pre><code class="language-js">export default Relay.createContainer(Artist, {
+  fragments: {
+    artist: () =&gt; Relay.QL`
+      fragment on Artist {
+        _id
+        id
+        name
+      }
+    `,
+  }
+})
+</code></pre>
+<pre><code class="language-js">class Artist extends Component {
+  render() {
+    const title = `Hello, I am ${this.props.artist.name}`
+    return (
+      &lt;View style={styles.container}&gt;
+        &lt;Text style={styles.welcome}&gt;{title}&lt;/Text&gt;
+      &lt;/View&gt;
+    );
+  }
+}
+</code></pre>
+<hr>
+<p>Prove the Relay concept by adding <code>years</code> to GraphQL and add this to the render function:</p>
+<pre><code class="language-js">class Artist extends Component {
+  render() {
+    const title = `Hey ${this.props.artist.name}`
+    return (
+      &lt;View style={styles.container}&gt;
+        &lt;Text style={styles.welcome}&gt;{title}&lt;/Text&gt;
+        &lt;Text style={styles.welcome}&gt;{this.props.artist.years}&lt;/Text&gt;
+      &lt;/View&gt;
+    );
+  }
+}
+</code></pre>
+<p>Tada! You&#39;ve made a working relay component. Just start making more of these now, and you have an app!</p>
+<h3>Looking Stylish!</h3>
+<p>OK, we now have the minimum we need - we got API data coming in as props. Now we want to make it look pretty.</p>
+<ul>
+<li>Add <code>mkdir assets</code>, and <code>mkdir assets/fonts</code></li>
+</ul>
+<pre><code class="language-sh">curl -L https://github.com/artsy/Artsy-OSSUIFonts/raw/master/Pod/Assets/EBGaramond12-Italic.ttf &gt; assets/EBGaramond12-Italic.ttf
+curl -L https://github.com/artsy/Artsy-OSSUIFonts/raw/master/Pod/Assets/EBGaramond12-Regular.ttf &gt; assets/EBGaramond12-Regular.ttf
+curl -L https://github.com/artsy/Artsy-OSSUIFonts/raw/master/Pod/Assets/texgyreadventor-bold.ttf &gt; assets/texgyreadventor-bold.ttf
+</code></pre>
+<ul>
+<li>edit <code>package.json</code></li>
+</ul>
+<pre><code> &quot;rnpm&quot;: {
+    &quot;assets&quot;: [&quot;./assets&quot;]
+  }
+</code></pre>
+<ul>
+<li><p>run <code>react-native link</code>, restart iOS app, by killing it. </p>
+</li>
+<li><p>run <code>react-native run-ios</code></p>
+</li>
+<li><p>Add custom styles to the two bits of info on screen:</p>
+</li>
+</ul>
+<pre><code class="language-js">&lt;Text style={styles.title}&gt;{this.props.artist.name.toUpperCase()}&lt;/Text&gt;
+&lt;Text style={styles.subtitle}&gt;{this.props.artist.years}&lt;/Text&gt;
+</code></pre>
+<pre><code class="language-js">const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    marginTop: 20,
+    alignItems: &#39;center&#39;,
+    backgroundColor: &#39;white&#39;,
+  },
+  title: {
+    fontSize: 20,
+    textAlign: &#39;center&#39;,
+    margin: 10,
+    fontFamily: &quot;TeXGyreAdventor-Regular&quot;
+  },
+  subtitle: {
+    textAlign: &#39;center&#39;,
+    color: &#39;#333333&#39;,
+    fontFamily: &#39;EBGaramond12-Regular&#39;,
+    marginBottom: 5,
+  },
+});
+</code></pre>
+<p>And that is our styles. Covering all of the major use cases of React Native for us.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/swift">swift</a>, <a href="/blog/categories/javascript">javascript</a>, <a href="/blog/categories/reactnative">reactnative</a>, <a href="/blog/categories/objectivec">objectivec</a>, <a href="/blog/categories/relay">relay</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

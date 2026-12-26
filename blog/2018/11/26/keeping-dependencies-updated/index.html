@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keeping Artsy's dependencies up to date - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/11/26/keeping-dependencies-updated/">
+            <h2 class="entry-title">Keeping Artsy's dependencies up to date</h2>
+            <time datetime="2018-11-26">Nov 26, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Hey everyone! I&#39;m Justin, a senior engineer here at Artsy. I&#39;ve been here for about 6 months and I&#39;m a bit overdue
+on my first blog post. This will be one of a series of posts I&#39;m dubbing <em>roads and bridges</em> (<a href="https://www.fordfoundation.org/about/library/reports-and-studies/roads-and-bridges-the-unseen-labor-behind-our-digital-infrastructure/">thanks Orta</a>)
+describing infrastructure and tooling work here at Artsy.</p>
+<h3>Backstory</h3>
+<p>Here at Artsy we have a lot of internal dependencies. Keeping these dependencies up to date across all of our
+projects can be a bit of a headache. For example, there&#39;s <a href="https://github.com/artsy/palette">Palette</a> (our <a href="https://www.uxpin.com/studio/blog/design-systems-vs-pattern-libraries-vs-style-guides-whats-difference/">design system</a>)
+which is consumed by <a href="https://github.com/artsy/reaction">Reaction</a> (our react component/app library), <a href="https://github.com/artsy/emission">Emission</a> (our React Native
+application), <a href="https://github.com/artsy/force">Force</a> (our main site), and <a href="https://github.com/artsy/positron">Positron</a> (our editorial creation tool). That&#39;s not
+even an exhaustive list. As you can imagine, after making an update to <a href="https://github.com/artsy/palette">Palette</a> we have to make a lot of
+Pull Requests to get everything synced up across our many projects. And that&#39;s just <em>one</em> dependency.</p>
+<h3>Evaluating the problem</h3>
+<p>There are a few services out there that connect to GitHub and helps you keep your dependencies up to date. I&#39;d
+personally used <a href="https://greenkeeper.io/">Greenkeeper</a> in the past and it seemed to work fairly well for my uses. I&#39;d also
+heard about <a href="https://renovatebot.com/">Renovate</a> which is another option that actually supports more package managers than just
+yarn/npm. Great! Plenty to evaluate here. Anytime I&#39;m evaluating a new service there are a few questions I ask
+myself upfront to help a good decision:</p>
+<ol>
+<li>What are my exact needs</li>
+<li>Can this solution scale to meet future needs</li>
+</ol>
+<p>The first point is straight-forward, but there&#39;s a little twist. We have a <em>lot</em> of dependencies. If we got PRs for
+all of them we&#39;d be pretty much unable to do anything. In this case we wanted to specifically limit it to packages
+that are published by Artsy (on the <code>@artsy</code> npm namespace).</p>
+<p>The second you have to be a bit careful with. Don&#39;t try to project too far or you&#39;ll end up choosing a solution far
+too complex for your current needs. In this case, I wanted something that we could selectively extend in the future
+to cover other dependencies. Things like <code>react</code> and <code>react-dom</code> or <code>typescript</code>. Incremental increases without a
+ton of noise.</p>
+<h3>Picking a solution</h3>
+<p>First things first... we have to have a solution that can update only Artsy&#39;s dependencies. I started digging
+through <a href="https://greenkeeper.io/">Greenkeeper</a>&#39;s docs and found a reference to an <a href="https://greenkeeper.io/docs.html#ignoring-dependencies">ignore</a> option.
+Essentially any package that you don&#39;t want <a href="https://greenkeeper.io/">GreenKeeper</a> to automatically update you can put in this
+ignore list. That&#39;s not really doable in our usecase because we want to ignore everything but a small subset of
+packages.</p>
+<p>Checking out <a href="https://renovatebot.com/">Renovate</a>&#39;s docs I found a more promising option:
+<a href="https://renovatebot.com/docs/configuration-options/#excludepackagepatterns">excludePackagePatterns</a>. All I really want to do is include Artsy packages, but this sounded
+like I could do the inverse by excluding all non-Artsy packages. Being as it had that option, supported more
+package managers, and had a more friendly pricing scheme than <a href="https://greenkeeper.io/">Greenkeeper</a> I decided to give
+<a href="https://renovatebot.com/">Renovate</a> a shot.</p>
+<h3>Making it happen</h3>
+<p>I began by enabling <a href="https://renovatebot.com/">Renovate</a> on <a href="https://github.com/artsy/force">Force</a>. You can see the PR <a href="https://github.com/artsy/force/pull/3086">here</a>.
+<a href="https://renovatebot.com/">Renovate</a> has a <em>really</em> excellent on-boarding experience. It first creates a PR that adds its own
+configuration. It shows you what packages will be updated based on that configuration. As you update the config,
+Renovate will update the PR body to show you the results of your changes. This gives you the opportunity to update
+the configuration before it officially activates. If you click the edited dropdown on the PR body you&#39;ll see all
+the changes Renovate made to the issue while I was trying to figure out the configuration.</p>
+<p><img loading="lazy" src="/blog/images/2018-11-26-keeping-dependencies-updated/issue-history.png" alt="GitHub PR edit history"></p>
+<p>It took me a while to figure everything out, just take a look at the <a href="https://github.com/artsy/force/pull/3086/commits">commit history</a>. I&#39;m going to
+work through the final setup just to give you an idea of our setup.</p>
+<p>First, I extended <a href="https://renovatebot.com/">Renovate</a>&#39;s base config.</p>
+<pre><code>{
+  &quot;extends&quot;: [
+    &quot;config:base&quot;
+  ],
+  ...
+}
+</code></pre>
+<p>If you&#39;ve worked with <a href="https://eslint.org">eslint</a>, <a href="https://babeljs.io/docs/en/options#extends">babel</a>, or other tools in the js ecosystem, you&#39;ve probably
+seen this type of configuration extension. It essentially allows us to use their best practices out of the box.
+Check out their <a href="https://github.com/renovatebot/presets/blob/ef6a6e2e6d3e6ba25239d57d808b0e4dc64f32a3/packages/renovate-config-config/package.json#L19-L34">presets repo</a> if you want to know what it adds specifically.</p>
+<p>Next, I set the <a href="https://help.github.com/articles/assigning-issues-and-pull-requests-to-other-github-users/">assignees</a>. When <a href="https://renovatebot.com/">Renovate</a> opens a new PR, it&#39;ll assign it to these people
+so that the PR doesn&#39;t get missed.</p>
+<p>The actual meat of the change is the <code>packageRules</code> setup.</p>
+<pre><code>{
+  ...
+  &quot;packageRules&quot;: [{
+    &quot;packagePatterns&quot;: [&quot;*&quot;],
+    &quot;excludePackagePatterns&quot;: [&quot;^@artsy&quot;],
+    &quot;enabled&quot;: false
+  }],
+  ...
+}
+</code></pre>
+<p><a href="https://renovatebot.com/">Renovate</a> allows you to set up multiple different <code>packageRules</code> and there&#39;s a lot of configuration for
+them. I&#39;m not going to go through more than I did, but feel free to read more in their
+<a href="https://renovatebot.com/docs/configuration-options/#packagerules">docs</a>. In the <code>packageRule</code> that I setup, I specified <code>packagePatterns</code> with an
+asterisk to select all dependencies. Then using <code>excludePackagePatteners</code> I excluded anything that started with
+<code>@artsy</code>. Finally (and most importantly), I set <code>enabled</code> to <code>false</code> to disable the dependencies matching those
+combinations of rules. That last part took me a while to figure out. When you&#39;re building package rules in
+<a href="https://renovatebot.com/">Renovate</a>, think of it as building out a list of operations to perform.</p>
+<p>The last few pieces of config are a little more straight-forward and you can read about those in the docs. The one
+thing that I&#39;ll mention is that <a href="https://renovatebot.com/docs/configuration-options/#vulnerabilityalerts">vulnerabilityAlerts</a> <em>ignores</em> <code>packageRules</code> and
+triggers update PRs for anything that&#39;s reported to have a vulnerability. You&#39;ll have to explicitly disable it if
+you only want reports on certain packages. Though, having it on probably isn&#39;t a bad idea...</p>
+<h3>Wrapping up</h3>
+<p>So, that&#39;s how we configured <a href="https://renovatebot.com/">Renovate</a> to automatically update npm dependencies in Artsy&#39;s namespace.
+It&#39;s been extremely useful already. I also went ahead and pulled our configuration out into a <a href="https://github.com/artsy/renovate-config">shared
+repo</a> so that we didn&#39;t have to copy these configurations across all of our projects. That&#39;s
+a blog post for another day.</p>
+<p>Be well friends.</p>
+<!-- prettier-ignore -->
+<!-- prettier-ignore -->
+<!-- prettier-ignore -->
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span><span class="fn"><a href="https://github.com/zephraph" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/zephraph" target="_blank">@zephraph</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/best-practices">best practices</a>, <a href="/blog/categories/dependencies">dependencies</a>, <a href="/blog/categories/javascript">javascript</a>, <a href="/blog/categories/node">node</a>, <a href="/blog/categories/roads-and-bridges">roads and bridges</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

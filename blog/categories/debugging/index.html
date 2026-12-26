@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>debugging — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>debugging</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2023/02/10/mongo-geospatial-queries/">
+        <h2 class="entry-title">Are you using the right Mongo geospatial query?</h2>
+        <time datetime="2023-02-10">Feb 10, 2023</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Roop</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We recently got a report from one of our galleries in the Los Angeles area that
+they weren&#39;t showing up on our
+<a href="https://www.artsy.net/shows/los-angeles-ca-usa">Los Angeles exhibition listings</a>.</p>
+<p>I fielded the report and right away confirmed: when we asked our core API for
+<code>/shows?near=&lt;los angeles coordinates&gt;</code>, sure enough this gallery partner didn&#39;t
+make the cut.</p>
+<p>Turns out they are based in Santa Monica, a separate and neighboring
+municipality. They must not be within the 25km radius that we use by default for
+these sorts of queries.</p>
+<p><em>Case closed</em>. Or so I thought.</p>
+
+    <p><a href="/blog/2023/02/10/mongo-geospatial-queries/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/11/05/Using-OCR-To-Fix-A-Hilarious-Bug/">
+        <h2 class="entry-title">Using OCR To Fix a Hilarious Bug</h2>
+        <time datetime="2015-11-05">Nov 5, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt Zikherman</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>For a little while, we would get very strange bug reports. People would complain that artist thumbnails (viewed in several different contexts across the web and our iOS apps) would not be an image of the artist&#39;s work, but rather text, which had inexplicably become an actual JPG. This wasn&#39;t just text appearing in a <code>div</code> that should contain an <code>img</code> or something like that, these were actual JPG&#39;s that were pictures of text.</p>
+<p>We would fix these as they came up, chalking the strangeness up to some relic of an old image processing pipeline, data being migrated, etc.</p>
+<p>However, the reports kept coming in. This blog post is about how we diagnosed this actual bug, and how we used a simple Ruby script and OCR to help us detect and fix the existing images.</p>
+
+    <p><a href="/blog/2015/11/05/Using-OCR-To-Fix-A-Hilarious-Bug/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/07/30/Notorious-BUG-Part-1/">
+        <h2 class="entry-title">Notorious BUG – The Unbugged Sessions Part 1</h2>
+        <time datetime="2015-07-30">Jul 30, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When the odds are stacked against you, your mind is overflowing, and you are ready to just pop, there’s always practical
+debugging tips to help you through a cloudy day.</p>
+<p>In this post I’ll take you through a debugging session where I reproduce a crash, for which we were receiving a bunch of
+crash reports, but I was unable to reproduce by just using the application.</p>
+<p>It will cover the following topics:</p>
+<ul>
+<li>Narrow down the breakpoint to the method invocation where the crash occurs.</li>
+<li>Locate the exact instruction that causes the crash.</li>
+<li>Look at the implementation of the method where the crash occurs.</li>
+<li>Simulate the crash.</li>
+</ul>
+
+    <p><a href="/blog/2015/07/30/Notorious-BUG-Part-1/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

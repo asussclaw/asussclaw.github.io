@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Upgrading to Mongoid 4.x - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2013/11/07/upgrading-to-mongoid4/">
+            <h2 class="entry-title">Upgrading to Mongoid 4.x</h2>
+            <time datetime="2013-11-07">Nov 7, 2013</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>I recently went through an exercise of upgrading one of Artsy&#39;s largest web projects to the current HEAD of Mongoid 4.x. This is going to be a major release with numerous changes and I wanted to flush out bugs before the final version of the ODM is released. All Mongoid changes currently live on <a href="https://github.com/mongoid/mongoid">master</a>.</p>
+<pre><code class="language-ruby">gem &#39;mongoid&#39;, github: &#39;mongoid/mongoid&#39;
+</code></pre>
+<p>In the process I&#39;ve worked on making a few gems compatible with Mongoid 4 and learned a couple of things that should help you make this process smooth for your own applications.</p>
+<h2>Moped::BSON::ObjectId</h2>
+<p>Moped&#39;s BSON implementation has been removed in favor of the MongoDB bson gem 2.0 and higher. All <code>Moped::BSON</code> references must change to <code>BSON</code>. This is rather annoying and forces many libraries to have to fork behavior at runtime.</p>
+<pre><code class="language-ruby">module Mongoid
+  def self.mongoid3?
+    ::Mongoid.const_defined? :Observer # deprecated in Mongoid 4.x
+  end
+
+  def self.mongoid2?
+    ::Mongoid.const_defined? :Contexts # deprecated in Mongoid 3.x
+  end
+end
+</code></pre>
+<p>The <code>mongoid2?</code> implementation is borrowed from <a href="https://github.com/pyromaniac/mongoid_orderable">mongoid_orderable</a> and I wrote the <code>mongoid3?</code> version by parsing the CHANGELOG - observers are deprecated in 4.0.</p>
+<p>Now, instead of calling <code>Moped::BSON::ObjectId.legal?(id)</code>, you have to do something like this:</p>
+<pre><code class="language-ruby">if Mongoid.mongoid3?
+  Moped::BSON::ObjectId.legal? id
+else
+  BSON::ObjectId.legal? id
+end
+</code></pre>
+<p>Furthermore, you can no longer convert a string into a <code>Moped::BSON::ObjectId(id)</code>, you must explicitly call <code>from_string</code>:</p>
+<pre><code class="language-ruby">if Mongoid.mongoid3?
+  Moped::BSON::ObjectId(id)
+else
+  BSON::ObjectId.from_string(id)
+end
+</code></pre>
+<p>Libraries should then adjust their dependencies on Mongoid and specify <code>&gt;= 3.0</code>, and maybe <code>&lt; 5.0</code>.</p>
+<h2>Testing Against Multiple Mongoid Versions</h2>
+<p>The <a href="https://github.com/pyromaniac/mongoid_orderable">mongoid-orderable</a> gem has a neat system for testing against all versions of Mongoid with <a href="https://travis-ci.org/">Travis CI</a>. First, the <em>.travis.yml</em> file declares a test matrix that sets <code>MONGOID_VERSION</code>. Note that Mongoid 3.x or newer doesn&#39;t run with Ruby 1.8.x or 1.9.2.</p>
+<pre><code class="language-ruby">rvm:
+  - 1.8.7
+  - 1.9.2
+  - 1.9.3
+  - ruby-head
+
+env:
+  - MONGOID_VERSION=2
+  - MONGOID_VERSION=3
+  - MONGOID_VERSION=4
+
+matrix:
+  exclude:
+    - rvm: 1.8.7
+      env: MONGOID_VERSION=3
+    - rvm: 1.8.7
+      env: MONGOID_VERSION=4
+    - rvm: 1.9.2
+      env: MONGOID_VERSION=3
+    - rvm: 1.9.2
+      env: MONGOID_VERSION=4
+
+services: mongodb
+</code></pre>
+<p>The library&#39;s <em>Gemfile</em> locks a different version depending on the environment variable, defaulting to 3.x. You can also test against a very specific version, if you must.</p>
+<pre><code class="language-ruby">source &quot;http://rubygems.org&quot;
+
+gemspec
+
+case version = ENV[&#39;MONGOID_VERSION&#39;] || &quot;~&gt; 3.1&quot;
+when /4/
+  gem &quot;mongoid&quot;, :github =&gt; &#39;mongoid/mongoid&#39;
+when /3/
+  gem &quot;mongoid&quot;, &quot;~&gt; 3.1&quot;
+when /2/
+  gem &quot;mongoid&quot;, &quot;~&gt; 2.8&quot;
+else
+  gem &quot;mongoid&quot;, version
+end
+</code></pre>
+<h2>Upgraded Gems</h2>
+<p>I used the above method to make a few gems Mongoid 4.x compatible, via the following pull requests.</p>
+<ul>
+<li><a href="https://github.com/digitalplaywright/mongoid-slug/pull/146">mongoid-slug</a></li>
+<li><a href="https://github.com/dblock/mongoid-scroll/commit/b67e2867b133cd6bd1b8361ea51409f80ae91ffd">mongoid-scroll</a></li>
+<li><a href="https://github.com/pyromaniac/mongoid_orderable/pull/18">mongoid_orderable</a></li>
+<li><a href="https://github.com/aq1018/mongoid-history/pull/83">mongoid-history</a></li>
+<li><a href="https://github.com/aaw/mongoid_collection_snapshot/pull/5">mongoid_collection_snapshot</a></li>
+<li><a href="https://github.com/joeyAghion/delayed_job_shallow_mongoid/pull/6">delayed_job_shallow_mongoid</a></li>
+</ul>
+<h2>Upgrading a Rails Project</h2>
+<p>If you&#39;re using Rails, you&#39;re in for upgrading both Mongoid 4.x and Rails to 4.x. This means you will suffer a lot of pain trying to find compatible versions of various interdependent gems. I suggest locking Rails, Mongoid and ActiveSupport to begin with.</p>
+<pre><code class="language-ruby">gem &#39;rails&#39;, &#39;4.0.1&#39;
+gem &#39;activesupport&#39;, &#39;4.0.1&#39;
+gem &#39;mongoid&#39;, github: &#39;mongoid/mongoid&#39;
+</code></pre>
+<p>Bulk search &amp; replace <code>Moped::BSON::ObjectId</code> references.</p>
+<p>Calls to <code>inc</code>, <code>set</code> and <code>add_to_set</code> now take hashes, eg. <code>artist.inc(likes_count: 1)</code>.</p>
+<p>If you&#39;re converting Mongoid objects to JSON and seeing data such as <code>{ &quot;$oid&quot; =&gt; &quot;...&quot; }</code> instead of an ID, monkey-patch <code>BSON::ObjectId.as_json</code>. See <a href="https://groups.google.com/forum/#!msg/mongoid/MaXFVw7D_4s/T3sl6Flg428J">this discussion thread</a>.</p>
+<pre><code class="language-ruby">module BSON
+  class ObjectId
+    def as_json(options = {})
+      to_s
+    end
+  end
+end
+</code></pre>
+<p>If you&#39;re using Warden (including via Devise) and/or rely on session cookies that may contain a user ID, add an implementation for the deprecated <code>Moped::BSON::Document</code>. This will prevent all old cookies from causing a serialization error and logging all those users out.</p>
+<pre><code class="language-ruby">module Moped
+  module BSON
+    ObjectId = ::BSON::ObjectId
+
+    class Document &lt; Hash
+      class &lt;&lt; self
+        def deserialize(io, document = new)
+          __bson_load__(io, document)
+        end
+
+        def serialize(document, io = &quot;&quot;)
+          document.__bson_dump__(io)
+        end
+      end
+    end
+  end
+end
+</code></pre>
+<h2>Updates</h2>
+<p>Please post your updates below and questions to the <a href="https://groups.google.com/forum/#!forum/mongoid">mongoid mailing list</a>. I&#39;ll update this post up until Mongoid 4.x ships.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/mongodb">MongoDB</a>, <a href="/blog/categories/mongoid">Mongoid</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

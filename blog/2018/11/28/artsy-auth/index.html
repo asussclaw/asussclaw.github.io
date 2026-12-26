@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Everything You Ever Wanted To Know About Authentication at Artsy (But Didn't Know How To Ask) - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/11/28/artsy-auth/">
+            <h2 class="entry-title">Everything You Ever Wanted To Know About Authentication at Artsy (But Didn't Know How To Ask)</h2>
+            <time datetime="2018-11-28">Nov 28, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Mykola Bilokonsky</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Hi! Let&#39;s talk a little bit about user authentication. We&#39;ll discuss it through the context of authentication
+within Artsy&#39;s ecosystem of applications, but ideally the same concepts will translate into other systems as well.
+The goal here is to build an understanding of (1) what exactly authentication is, (2) how it works, and (3) how to
+use artsy&#39;s specific infrastructure to delegate authentication for a new application to the existing ecosystem.</p>
+<p>There are two primary authentication flows that we use at Artsy. We support <em>user authentication</em> through
+<a href="https://oauth.net/2/">OAuth</a> to allow users to log into our applications by delegating authentication to Gravity,
+our primarily application API. Alternately, we support <em>app authentication</em> for those cases where an application
+will only be called by other applications. We don&#39;t care about user authentication in this context, there&#39;s no need
+to redirect to a login screen etc - we just need to establish permissions between services. In both cases you&#39;ll be
+working with <a href="https://jwt.io/introduction/">JSON Web Tokens (JWTs)</a>, and the difference is how the token you&#39;re
+looking at is generated.</p>
+<p>User authentication happens at login - when the user provides their credentials to our server, our server confirms
+that they are who they claim to be and then generates a cryptographically signed token that encodes a few facts
+about that user.</p>
+<p>App authentication, by contrast, all gets done in advance. We create the token manually, and share it with whatever
+application we want to grant access to.</p>
+<p>In this document we&#39;ll first develop an understanding of what OAuth is and how it works. Then we&#39;ll examine the
+tokens we&#39;re using to get a better sense of what kind of information we have to work with. Finally, we&#39;ll go into
+how to set up authentication for users and for applications, building on the knowledge we&#39;ve established.</p>
+<h3>OAuth</h3>
+<p>OAuth is a paradigm that allows one service to delegate authentication to another one. You&#39;ve probably used this
+before, even if you don&#39;t realize it. Whenever you use your
+<a href="https://developer.twitter.com/en/docs/basics/authentication/overview/oauth.html">Twitter account to log in to Medium</a>,
+or your <a href="https://developers.facebook.com/docs/facebook-login/web/">Facebook account to log in to Tinder</a>, or
+whatever, you&#39;re relying on delegated authentication. Medium doesn&#39;t have to know much about who you are as long as
+they can trust Twitter to tell them, etc.</p>
+<p>We use a similar approach here at Artsy. We&#39;ve got dozens of applications, some outward-facing, some internal only.
+If every single application had to handle its own authentication then we&#39;d have user objects stored all over the
+place and we&#39;d be constantly trying to figure out if User 123 on service A is the same person as User 321 on
+service B, etc, right? So instead we delegate authentication to a single core service which we call Gravity.
+Gravity is Artsy&#39;s core API, and therefore is the canonical source of truth for user information.</p>
+<p>So at a high level, OAuth works like this:</p>
+<ol>
+<li>An HTTP request is sent to your server.</li>
+<li>Your server checks for the presence of an <code>Authorization</code> HTTP header.</li>
+<li>If it cannot find one, your server redirects the request to login through Gravity.</li>
+<li>If the user logs in through Gravity, Gravity gathers a bunch of information about that user, cryptographically
+signs it, and gives it to the user to give your server by adding the token string to the user&#39;s <code>Authorization</code>
+header.</li>
+<li>The user is then redirected back to your server, this time with the header that represents your access token.</li>
+<li>Our access tokens are JWTs (they don&#39;t have to be - OAuth works with a simpler payload if you want - but by
+using JWTs we are able to include additional information in the payload.) so we can verify the key by decrypting
+the signature in the JWT using a key that your server shares with Gravity.</li>
+<li>If that private key works and the header is decrypted, you can trust the information inside the JWT</li>
+</ol>
+<p>There&#39;s a slight difference in authenticating a <em>user</em> and authenticating a <em>trusted application</em>, as discussed
+above. If our incoming request was generated by another Artsy service then we don&#39;t redirect anyone to gravity for
+login - rather, we manually create the token in advance, and store it. Once this is set up, the above process exits
+after step 2. But for now, let&#39;s continue looking at how user authentication works, because it&#39;s important to
+understand the whole system. We&#39;ll circle back to app authentication at the end.</p>
+<p>So!</p>
+<p>Think about it this way: when the user is redirected to Gravity for login, Gravity gathers up a bunch of
+information about who this user is. What&#39;s their user ID? What roles has their account been assigned? It lumps
+these together to create a JWT, which is a short statement of identity verification. It sticks this JWT into the
+user&#39;s headers - conceptually, think of this as a legal document or a letter of introduction - &quot;The bearer of this
+document is User 123. Sincerely, Gravity.&quot;</p>
+<p>In fact, with OAuth the full header looks like this: <code>Authorization: Bearer &lt;Signed JWT&gt;</code></p>
+<p>So, what&#39;s in that JWT? That&#39;s a great question! First, let&#39;s talk briefly about how encryption works just to make
+sure we&#39;re all on the same page about how we sign JWTs. Then we&#39;ll dig into our JWTs and how to use them to
+provision access to parts of our applications.</p>
+<h4>Shared Secret</h4>
+<p>This document is not a guide to encryption, but a basic understanding of private key encryption is helpful to
+understand how this stuff works. Let&#39;s say you have some message <code>MSG</code> and you want to encrypt it. You can use some
+random secret key, let&#39;s call it <code>ABC</code>, to encrypt your message. There are a number of ways to do this, let&#39;s not
+worry about the implementation - assume that you have access to a function called <code>encrypt(message, secret)</code>. So if
+we want to encrypt our message, we can say <code>encrypt(MSG, ABC)</code> and we&#39;ll get back a string of meaningless
+characters, let&#39;s call it <code>ENC</code>. The key here is that there also exists a function <code>decrypt(encrypted, secret)</code>,
+such that as long as the secret is the same will convert your encrypted string back into its original state.
+<code>decrypt(ENC, ABC) === MSG</code></p>
+<p>This is basically how security works on much of the internet, with various twists that optimize for different
+things depending on what exactly is being secured and from whom. If you want to send a message out into the world
+but you only want a specific person to be able to read it, you can encrypt it with your secret and then share the
+secret with only those people that you want to allow to read your message.</p>
+<p>This is what&#39;s going on with our <code>Authorization</code> token. Gravity generates a JWT which encodes some facts about the
+user or application under discussion. It then signs that JWT using a secret key, and attaches the signed token to
+the HTTP request using the <code>Authorization</code> header. You&#39;ve got that same secret key in your application. This allows
+your app to verify the signature of the <code>Authorization</code> token and get at the JWT that it contains.</p>
+<p>Note: the JWT itself is not encrypted. Anyone can copy the JWT string and drop it into a <a href="https://jwt.io">decoder</a>.
+Do not put anything sensitive into your JWT. Just put basic facts about the user. The encryption is just used to
+sign it - you create an encrypted signature that can only be read by someone else who has the same private key.
+This allows them to verify that the token was created by a trusted source - but the token payload is always
+visible.</p>
+<p>Let&#39;s dig a little bit deeper into what exactly JWTs are and how they work.</p>
+<h3>JWT Details</h3>
+<p>A JWT (or JSON Web Token) has three components. Each is a base-64 encoded string containing some information. The
+first part is the header - when you decode this back into a standard string you&#39;ll see that it just describes the
+mechanisms whereby the token was generated, which allows a reader to decode it. The second is a small JSON object
+that stores information about some subject. It has a small set of pre-defined fields, some of which we use, as well
+as support for arbitrary custom fields. The third part is the signature - anyone who has the secret key can decode
+the signature, which allows them to know for sure that the JWT was created by someone else who had that same secret
+key.</p>
+<p>Parts 1 and 3 are infrastructure - they tell a reader how to decode and verify the authenticity of a token. Part 2
+is the actual payload, where relevant information gets stored. We don&#39;t really have to worry too much about 1 and
+3 - those parts get handled for us through the libraries we&#39;re using. But let&#39;s look a little closer at part 2.</p>
+<p>When Gravity generates a JWT for a user it
+<a href="https://github.com/artsy/gravity/blob/master/app/models/util/user_trust.rb#L29-L34">specifies four fields 🔒</a>:</p>
+<ol>
+<li><code>sub</code> is part of the JWT spec and is short for <code>subject</code> - this encodes the subject of the token, in other words
+the user on whose behalf it&#39;s been generated.</li>
+<li><code>salt_hash</code> is a unique identifier for the given user with the given password within the gravity context.</li>
+<li><code>roles</code> is a string representing a comma-delimited list of the roles that the user has within the Artsy
+authentication structure.</li>
+<li><code>partner_ids</code> holds references to any Partner objects to which the user has access.</li>
+</ol>
+<p>When Gravity generates a JWT for an application, on the other hand, it
+<a href="https://github.com/artsy/gravity/blob/master/app/models/util/application_trust.rb#L14">only specifies roles 🔒</a>.
+There is no subject - the fact that it was encoded using a secret relevant to our application is sufficient grounds
+to know that it&#39;s about our application. Does that make sense? We don&#39;t need to specify a subject because if it was
+generated for any other application we&#39;d never be able to decrypt it. So we just need to know what roles this
+application has been granted.</p>
+<p>So when we decode the JWT in our application we get either a token that represents a trusted user or a token that
+represents a trusted application. We need to know what to do with this JWT next, but before we do that we need to
+set up our shared secrets so that our new app can verify the authenticity of decoded tokens.</p>
+<p>Again, to reiterate: a JWT is not encrypted. It&#39;s publicly readable. Do not put anything too sensitive into your
+JWTs.</p>
+<p>If you&#39;d like to learn more about how Artsy thinks about and uses JWTs you can read
+<a href="http://artsy.github.io/blog/2016/10/26/jwt-artsy-journey/">this blog post</a></p>
+<h3>Generating Secret Keys</h3>
+<p>So now we understand that our application is going to receive cryptographically signed JWTs from Gravity, and we
+know that in theory as long as we have the same secret string that Gravity is using we should be able to verify
+that these JWTs are trusted. But how do we share that secret?</p>
+<p>Through brute force banality: we copy the secret from Gravity into an environment variable in our application.
+First let&#39;s talk about how to generate the secret string on the gravity side, then we&#39;ll talk about how to set up
+the application to use it. Note that we can allow Users to access our application via the first step here, but if
+we want to allow access to trusted applications we need to use a second step, below.</p>
+<h4>Create a ClientApplication</h4>
+<p>The first thing we need to do is gain access to a Gravity console so that we can create a <code>ClientApplication</code>
+instance. Gravity keeps track of every application for which it handles authentication, and it models them as
+instances of the <code>ClientApplication</code> model. So if we&#39;re creating something called fooapp, we would have to do
+something like this (this part of this essay is specific to Artsy&#39;s implementation details):</p>
+<pre><code class="language-ruby">  $ hokusai staging run --tty &#39;rails c&#39;
+  gravity:staging&gt; ca = ClientApplication.create!(name: &#39;fooapp&#39;, access_granted: true, roles: [&#39;artsy&#39;], redirect_urls: [&#39;http://localhost:5000&#39;,&#39;https://fooapp-staging.artsy.net&#39;])
+  =&gt; #&lt;ClientApplication _id: 5bcf482dc95e4c0007bffeb7, created_at: 2018-10-23 16:11:25 UTC, updated_at: 2018-10-23 16:11:25 UTC, name: &quot;fooapp&quot;, api_version: nil, app_id: &quot;02a971b9401a317bf815&quot;, app_secret: &quot;8b7d9b597428254f9305544b8cd4d710&quot;, internal_secret: &quot;a111805fdfe2bb63b077ff65b71ebcd9&quot;, access_granted: true, redirect_urls: [&quot;https://mydomain.artsy.net&quot;], published_artworks_access_granted: false, roles: [&quot;artsy&quot;], user_id: nil&gt;
+</code></pre>
+<p>Real quick, we passed a few important arguments into that <code>create!</code> method - we named our ClientApplication, we
+specified that we want to enable access to it, we gave it a role and we set a few redirect_urls - these are OAuth
+specific arguments that allow Gravity to redirect the user back to our app after they&#39;ve authenticated (step 5
+above).</p>
+<p>(note we allow redirects to two urls, our staging instance and a local instance. A common workflow is to do local
+dev while pointing at the staging gravity instance - by allowing redirects to localhost in our ClientApplication
+we&#39;re allowing Gravity to support developers running their application locally in development.)</p>
+<p>Once this client application has been created it&#39;s going to be used to generate a secret. There are two fields in
+the ClientApplication that we&#39;re going to need - <code>app_id</code> and <code>app_secret</code>. These combine to create the secret key
+that Gravity is going to use to sign our JWT, so we need to make sure that our app has access to these two values.</p>
+<p>Go back to your app, open <code>_config.rb</code> and add the following:</p>
+<pre><code class="language-ruby">  config.app_id=ENV[&#39;APP_ID&#39;]
+  config.app_secret=ENV[&#39;APP_SECRET&#39;]
+  config.gravity_url=ENV[&#39;GRAVITY_URL&#39;]
+</code></pre>
+<p>Then in your <code>.env</code> file (or however you&#39;re managing environment variables) go ahead and set
+<code>APP_ID=02a971b9401a317bf815</code>, <code>APP_SECRET=8b7d9b597428254f9305544b8cd4d710</code> and
+<code>GRAVITY_URL=https://staging-api.artsy.net</code>. These values can now be accessed from <code>yourapp.config.app_id</code>,
+<code>yourapp.config.app_secret</code> and <code>yourapp.config.gravity_url</code> - we&#39;re going to need these values to configure
+ArtsyAuth in our new application.</p>
+<p>This is enough, then, to enable user authentication! If we want to create application authentication we need to
+take one more step.</p>
+<h4>Create a JWT for Application Trust</h4>
+<p>For users, JWTs are generated when they log in. But if we are trying to send HTTP requests from barapp to fooapp
+we&#39;ve established that no login is going to take place - so how does barapp get the JWT it needs to authenticate
+against our fooapp? We&#39;re going to create it manually and store it in barapp&#39;s environment. Let&#39;s go back to our
+Gravity console session - make sure <code>ca</code> is still defined. If you closed the session then before running the next
+code you should get a reference to that client application. <code>ca = ClientApplication.where(name: &#39;fooapp&#39;).first</code>
+should do it. Then:</p>
+<pre><code class="language-ruby">  gravity:staging&gt; expires_in = 10.years.from_now
+  gravity:staging&gt; token = ApplicationTrust.create_for_token_authentication(ca, expires_in: expires_in)
+</code></pre>
+<p>This should generate a long string that it dumps to the console. Congratulations - that string is your JWT. Any
+http request with the header <code>Authorization: Bearer &lt;JWT&gt;</code> will now be accepted by fooapp.</p>
+<p>So to use this JWT, we copy the string into barapp&#39;s environment - often with a second environment variable for the
+specific host we want to connect to. So in barapp you&#39;d have environment variables like <code>FOO_JWT=&lt;string&gt;</code> and
+<code>FOO_HOST=http://fooapp.artsy.net</code> or <code>FOO_HOST=http://fooapp-staging.artsy.net</code> or whatever. (We store the host as
+an environment variable rather than having it in the code precisely so that we can target specific instances of the
+application depending on the desired context).</p>
+<p>Somewhere in barapp we&#39;ll have a service that sends HTTP requests to fooapp - we just have to make sure that those
+requests have the authorization header with the correct signed token, and bam! We&#39;re authenticated!</p>
+<p>So now it&#39;s time to put it all together - we know how to generate tokens, we know how to attach them to requests as
+authorization headers, and we know how to decrypt them locally in fooapp. So now what? What do we do with those
+tokens once we have them? That&#39;s where a useful library called ArtsyAuth comes in, at least if you&#39;re writing a
+Ruby on Rails application here at Artsy.</p>
+<h3>ArtsyAuth</h3>
+<p>We&#39;ve seen now how OAuth uses JWTs and private-key encryption to allow one service to vouch for a user to another
+service. But that&#39;s not quite enough - in our application, it&#39;s nice that we now have user data that we trust, but
+what do we do with it? How do we configure our application to allow trusted users? Come to think of it, where do we
+actually redirect unauthenticated users back to gravity to log in? OAuth is historically complex to set up
+correctly, but fortunately ArtsyAuth is here to help. It abstracts out most of the OAuth complexity for us,
+allowing us to focus on writing logic for what to do based on the JWT&#39;s actual values.</p>
+<p>A simple ruby gem that handles all of this for you. Just <code>bundle add artsy-auth</code> and then create
+<code>config/initializers/artsy_auth.rb</code>. It should look something like this:</p>
+<pre><code class="language-ruby">  ArtsyAuth.configure do |config|
+    config.artsy_api_url = Osmosis.config.gravity_url # required
+    config.application_id = Osmosis.config.app_id # required
+    config.application_secret = Osmosis.config.app_secret # required
+  end
+</code></pre>
+<p>Then, you include it in your application controller --</p>
+<pre><code class="language-ruby">class ApplicationController &lt; ActionController::Base
+  # Prevent CSRF attacks by raising an exception.
+  protect_from_forgery with: :exception
+
+  # This will make sure calls to this controller have proper session data
+  # if they don&#39;t it will redirect them to oauth url and once authenticated
+  # on successful authentication we&#39;ll call authorized_artsy_token?
+  include ArtsyAuth::Authenticated
+
+  def authorized_artsy_token?(token)
+    ArtsyAuthHelper.admin? token
+  end
+end
+</code></pre>
+<p>At this point, all you have to do is implement <code>authorized_artsy_token?</code> in the controller for the view you&#39;re
+trying to protect. In the example above, we&#39;re delegating the logic to the ArtsyAuthHelper&#39;s <code>.admin?</code> method
+(which checks for the &#39;admin&#39; role in the JWT&#39;s <code>roles</code> field), but this can do whatever we want. We get a token
+and we return a boolean. If we turn true, then the application can go about its way secure in the knowledge that
+the person using it is allowed to do so. If we return false we either get a 403 or a redirection to Gravity to
+assert our identity.</p>
+<p>You can see how rather than checking for the admin role we could, say, check for a specific partner ID - or we
+could restrict access to a specific subset of gravity users by manually checking the <code>sub</code> field against allowed
+ID&#39;s. Whatever. The point is, we&#39;ve set all of these things up to allow Gravity to tell us details about the entity
+making an incoming request. It&#39;s still up to us to evaluate those details and provision access accordingly.</p>
+<h2>Wrapping Up</h2>
+<p>Ideally this document has explained how authentication works at Artsy. We&#39;ve talked about how Gravity encodes user-
+and application-specific information into JWTs which it cryptographically signs. These JWTs get added to the
+<code>Authorization</code> header of requests that get sent to our protected service - for users, the JWTs are generated when
+they log in, and for trusted applications the JWTs are generated manually in advance, but either way requests end
+up with an Authorization token whose signature can only be verified by an application with access to the secrets
+used to sign it. We create a ClientApplication instance in Gravity specifically to get these secrets. Once we copy
+those secrets to our new application, our new application can decrypt the value of the <code>Authorization</code> header on
+any incoming requests bearing a token generated in Gravity for our application. We then add some logic to our
+controller to determine which parts of the JWT we want to treat as salient for the purposes of access control.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Mykola Bilokonsky</span><span class="fn"><a href="https://myk.af" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/mbilokonsky" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/mykola" target="_blank">@mykola</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/tech">tech</a>, <a href="/blog/categories/oauth">oauth</a>, <a href="/blog/categories/security">security</a>, <a href="/blog/categories/infosec">infosec</a>, <a href="/blog/categories/authentication">authentication</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

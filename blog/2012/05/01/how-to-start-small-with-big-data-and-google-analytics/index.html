@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How to Start Small with Big Data and Google Analytics - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2012/05/01/how-to-start-small-with-big-data-and-google-analytics/">
+            <h2 class="entry-title">How to Start Small with Big Data and Google Analytics</h2>
+            <time datetime="2012-05-01">May 1, 2012</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Why do so many companies write a homegrown pageviews tracking system? Between Google Analytics, Kissmetrics and many others, isn&#39;t that a completely solved problem?</p>
+<p>These popular solutions lack domain knowledge. They are easily capable of segmenting users by region or browser, but they fail to recognize rules core to your business. Tracking pageviews with a homegrown system becomes your next sprint&#39;s goal.</p>
+<p>Implementing a hit counter service is quite tricky. This is a write-heavy, asynchronous problem that must minimize impact on page rendering time, while dealing with rapidly growing amounts of data. Is there a middle ground between using Google Analytics and rolling out our own homegrown implementation? How can we use Google Analytics for data collection and inject domain knowledge into gathered data, incrementally, without writing our own service?</p>
+<!--more--><p>Let&#39;s write a Rake task that pulls data from Google Analytics. We can run it daily. Start with a Ruby gem called <a href="https://github.com/vigetlabs/garb">Garb</a>.</p>
+<pre><code class="language-ruby">gem &quot;garb&quot;, &quot;0.9.1&quot;
+</code></pre>
+<p>Garb requires Google Analytics credentials. Those can go into a YAML configuration file, which will use environment settings in production (it&#39;s an ERB template, too). We can hardcode the test account values.</p>
+<pre><code class="language-yaml">defaults: &amp;defaults
+
+development, test:
+  &lt;&lt;: *defaults
+  email: &quot;ga@example.com&quot;
+  password: &quot;password&quot;
+  ua: &quot;UA-12345678-1&quot;
+
+production:
+  &lt;&lt;: *defaults
+  email: &lt;%= ENV[&#39;GOOGLE_ANALYTICS_EMAIL&#39;] %&gt;
+  password: &lt;%= ENV[&#39;GOOGLE_ANALYTICS_PASSWORD&#39;] %&gt;
+  ua: &lt;%= ENV[&#39;GOOGLE_ANALYICS_UA&#39;] %&gt;
+</code></pre>
+<p>Establish a Google Analytics session and fetch the profile corresponding to the Google user account with Garb.</p>
+<pre><code class="language-ruby">config = YAML.load(ERB.new(File.new(Rails.root.join(&quot;config/google_analytics.yml&quot;)).read).result)[Rails.env].symbolize_keys
+Garb::Session.login(config[:email], config[:password])
+profile = Garb::Management::Profile.all.detect { |p| p.web_property_id == config[:ua] }
+raise &quot;missing profile #{config[:ua]} in #{Garb::Management::Profile.all.map(&amp;:web_property_id)}&quot; unless profile
+</code></pre>
+<p>Garbs needs a data model to collect pageviews. It extends <code>Garb::Model</code> and defines a set of &quot;metrics&quot; and &quot;dimensions&quot;.</p>
+<pre><code class="language-ruby">class GoogleAnalyticsPageviews
+  extend Garb::Model
+  metrics :pageviews
+  dimensions :page_path
+end
+</code></pre>
+<p>You can play with the <a href="http://ga-dev-tools.appspot.com/explorer/">Google Analytics Query Explorer</a> to see the many possible metrics (such as pageviews) and dimensions (such as requested page path).</p>
+<p>By default, Google Analytics lets clients retrieve 1000 records in a single request. To get all records we can add an iterator, called <code>all</code>, that will keep making requests until the server runs out of data. The code for <em>config/initializers/garb_model.rb</em> is <a href="https://gist.github.com/2265877">in this gist</a> and I made a <a href="https://github.com/vigetlabs/garb/pull/116">pull request</a> into Garb if you&#39;d rather merge that onto your fork.</p>
+<p>The majority of our pages are in the form of &quot;/model/id&quot;, for example &quot;/artwork/leonardo-mona-lisa&quot;. We&#39;re interested in all pageviews for a given artwork and in pageviews for a given artist, at a given date. We&#39;ll store selected Google Analytics data in a <code>GoogleAnalyticsPageviewsRecord</code> model described further.</p>
+<pre><code class="language-ruby">t = Date.today - 1
+GoogleAnalyticsPageviews.all(profile, { :start_date =&gt; t, :end_date =&gt; t }) do |row|
+  model = /^\/#\!\/(?&lt;type&gt;[a-z-]+)\/(?&lt;id&gt;[a-z-]+)$/.match(row.page_path)
+  next unless (model[:type] == &quot;artwork&quot; || model[:type] == &quot;artist&quot;)
+  GoogleAnalyticsPageviewsRecord.create!({
+    :model_type =&gt; model[:type],
+    :model_id =&gt; model[:id],
+    :pageviews =&gt; row.pageviews,
+    :dt =&gt; t.strftime(&quot;%Y-%m-%d&quot;)
+  })
+end
+</code></pre>
+<p>Each <code>GoogleAnalyticsPageviewsRecord</code> contains the total pageviews for a given model ID at a given date. We now have a record for each artwork and artist. We can rollup existing data into a set of collections, incrementally. For example, <code>google_analytics_artworks_monthly</code> will contain the monthly hits for each artwork.</p>
+<pre><code class="language-ruby">class GoogleAnalyticsPageviewsRecord
+  include Mongoid::Document
+
+  field :model_type, type: String
+  field :model_id, type: String
+  field :pageviews, type: Integer
+  field :dt, type: Date
+
+  index [
+    [:model_type, Mongo::ASCENDING],
+    [:model_id, Mongo::ASCENDING],
+    [:dt, Mongo::DESCENDING]
+  ], :unique =&gt; true
+
+  after_create :rollup
+
+  def rollup
+    Mongoid.master.collection(&quot;google_analytics_#{self.model_type}s_total&quot;).update(
+      { :model_id =&gt; self.model_id },
+      { &quot;$inc&quot; =&gt; { &quot;count&quot; =&gt; self.pageviews }}, { :upsert =&gt; true })
+    {
+      :daily =&gt; self.dt.strftime(&quot;%Y-%m-%d&quot;),
+      :weekly =&gt; self.dt.beginning_of_week.strftime(&quot;%Y-%W&quot;),
+      :monthly =&gt; self.dt.beginning_of_month.strftime(&quot;%Y-%m&quot;),
+      :yearly =&gt; self.dt.beginning_of_year.strftime(&quot;%Y&quot;)
+    }.each_pair do |t, dt|
+      Mongoid.master.collection(&quot;google_analytics_#{self.model_type}s_#{t}&quot;).update(
+        { :model_id =&gt; self.model_id, :dt =&gt; dt },
+        { &quot;$inc&quot; =&gt; { &quot;count&quot; =&gt; self.pageviews }}, { :upsert =&gt; true })
+    end
+  end
+
+end
+</code></pre>
+<p>The rollup lets us query these tables directly. For example, the following query returns a record with the pageviews for the Leonardo&#39;s &quot;Mona Lisa&quot; in January 2012.</p>
+<pre><code class="language-ruby">Mongoid.master.collection(&quot;google_analytics_artworks_monthly&quot;).find_one({
+  :model_type =&gt; &quot;artwork&quot;, :model_id =&gt; &quot;leonardo-mona-lisa&quot;, :dt =&gt; &quot;2012/01&quot;
+})
+</code></pre>
+<p>One of the obvious advantages of pulling Google Analytics data is the low volume of requests and offline processing. We&#39;re letting Google Analytics do the hard work of collecting data for us in real time and are consuming its API without the performance or time pressures.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/analytics">Analytics</a>, <a href="/blog/categories/data">Data</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>It's time to use Swift Package Manager - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/01/05/its-time-to-use-spm/">
+            <h2 class="entry-title">It's time to use Swift Package Manager</h2>
+            <time datetime="2019-01-05">Jan 5, 2019</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>It&#39;s been three years, and <a href="https://swift.org/package-manager/">Swift Package Manager</a> (SPM) is at a point where it can be useful for iOS
+projects. It&#39;ll take a bit of sacrifice and a little bit of community spirit to fix some holes probably but <strong>in my
+opinion, it&#39;s time for teams to start adopting SPM for their 3rd party dev tools</strong>.</p>
+<p><strong>TLDR:</strong> You should be using SPM for 3rd party dev tools like: <a href="https://github.com/realm/SwiftLint">SwiftLint</a>, <a href="https://github.com/nicklockwood/SwiftFormat">SwiftFormat</a>, <a href="https://danger.systems/swift/">Danger</a>,
+<a href="https://github.com/krzysztofzablocki/Sourcery">Sourcery</a>, <a href="https://github.com/SwiftGen/SwiftGen/">SwiftGen</a> and <a href="https://github.com/orta/Komondor">Git Hook management</a>.</p>
+<p>This post covers: What made it feasible to use SPM now? What are the downsides of the status quo? Why use SPM at
+all? What are the downsides to using SPM?</p>
+<h3>What changed to make SPM usable?</h3>
+<p>From my perspective, David Hart&#39;s <a href="https://github.com/apple/swift-package-manager/pull/1187">addition of <code>swift run</code></a> to SPM which shipped with Swift 4.0 is what
+pushed the project over the finish line to being useful for iOS developers. <code>swift run</code> is contextually the same as
+<code>bundle exec</code> in that it will run a locally bundled version of your executable.</p>
+<p>This means you can run <code>swift run swiftlint</code> and reliably get the same results as your CI and fellow developers.</p>
+<p>Second, all of the big third party tools support SPM already. So, you probably don&#39;t need to send any upstream PRs.</p>
+<h3>What are the downsides of the status quo</h3>
+<p><strong>Using Homebrew</strong></p>
+<p>Right now, a lot of folks use <a href="https://brew.sh">homebrew</a> to manage these types of dependencies. Homebrew is useful for rarely
+updated tools (like unix-y CLI apps) but it does not handle having different versions of tool available. This is a
+totally reasonable call from Homebrew&#39;s perspective but it makes homebrew a bad choice for your <strong>project</strong>
+dependencies - because it only installs things globally.</p>
+<p>This means a developer (or your CI) would get the most recent version of that tool when they last installed the
+tool. This isn&#39;t a problem for many projects (for example, check out their <a href="https://formulae.brew.sh/analytics/install/90d/">most installed</a> formulas to
+see that it&#39;s lot of system libraries, languages and global tools like <code>node</code>, <code>git</code> and <code>python</code>)</p>
+<p><strong>Using CocoaPods</strong></p>
+<p>You can hijack CocoaPod&#39;s dependency resolver, and locking system mixed with consistent dependency paths to handle
+your tools. This is better than using Homebrew, because everyone has the same version - and so you could reliably
+run SwiftLint via <code>./Pods/SwiftLint/swiftlint</code>.</p>
+<p>This is a great hack, and CocoaPods is smart here - because these dependencies don&#39;t ship any code for your app for
+compiling it won&#39;t set up a library or framework for you. You can even use CocoaPods to set up <a href="https://guides.cocoapods.org/syntax/podfile.html#script_phase">a build
+phase</a> for you too (I have feelings on this but we&#39;ll get to those later.)</p>
+<p>I don&#39;t really have much of a &quot;you shouldn&#39;t do this&quot; for using hacking CocoaPods for your tools, outside of SPM
+it&#39;s probably the right way to do it.</p>
+<h3>Why Use SwiftPM?</h3>
+<ol>
+<li>SPM works</li>
+<li>SPM can lock your dependencies correctly. <code>:tada:</code></li>
+<li>The primary tools used in our ecosystem already support it, so you don&#39;t need to do any extra work</li>
+<li>Easy to cache (everything lives in <code>.build</code>) which means fast CI builds</li>
+<li>You&#39;re using Swift&#39;s tools to manage tools built in Swift, promoting and encouraging the ecosystem you want to
+thrive</li>
+<li>Your team can get used to how SPM works now, because it should be useful for code dependencies some day</li>
+<li>SPM is still in a pretty early phase for usage like this, maybe you can find features to add once you&#39;ve got
+started and contribute back</li>
+</ol>
+<h3>What are the downsides?</h3>
+<ol>
+<li><p>Running a tool will compile it the first time you use <code>swift run</code>. Running <code>swift run danger-swift</code> would first
+build <code>danger-swift</code> from source and then it would run the executable.</p>
+</li>
+<li><p>SPM&#39;s dependency resolution step is very naive, and will clone all the dependencies in the tree - even if you
+don&#39;t need them. So, the dependencies of your dependencies (a.k.a transitive dependencies) will have full clones
+locally - e.g. the test runner for SwiftLint has to be fully cloned locally in <code>.build</code> if you use SPM for
+SwiftLint. I&#39;m hoping <a href="https://github.com/apple/swift-package-manager/pull/1918">this PR</a> and subsequent
+improvements will fix this.</p>
+</li>
+<li><p>You need to reference a single Swift file in your project to make this work. SPM today does not support a
+dependencies only project (it won&#39;t build), so you&#39;ll need to reference one Swift file in your codebase.</p>
+</li>
+</ol>
+<p>All of these are fixable, and the first two can be worked around on CI, by caching the <code>.build</code> directory. Locally
+these actions normally only happens once when you install, or update.</p>
+<h3>Show me it in action</h3>
+<p>What would this look like for a project? IMO, for a reasonably complex Swift app, I think you should have:</p>
+<ul>
+<li><a href="https://github.com/realm/SwiftLint">SwiftLint</a> for catching potential code issues</li>
+<li><a href="https://github.com/nicklockwood/SwiftFormat">SwiftFormat</a> so you don&#39;t argue about code style</li>
+<li><a href="https://github.com/orta/Komondor">Komondor</a> to automate the above tools, so people don&#39;t have to remember to run the tools</li>
+<li><a href="https://danger.systems/swift/">Danger Swift</a> to handle cultural rules for PRs like &quot;Please add Changelogs entries&quot;</li>
+</ul>
+<p>You would write a <code>Package.swift</code> file like this:</p>
+<pre><code class="language-swift">// swift-tools-version:4.2
+import PackageDescription
+
+let package = Package(
+    name: &quot;Eigen&quot;,
+    dependencies: [
+      .package(url: &quot;https://github.com/danger/swift.git&quot;, from: &quot;1.0.0&quot;),
+      .package(url: &quot;https://github.com/nicklockwood/SwiftFormat&quot;, from: &quot;0.35.8&quot;),
+      .package(url: &quot;https://github.com/Realm/SwiftLint&quot;, from: &quot;0.28.1&quot;),
+      .package(url: &quot;https://github.com/orta/Komondor&quot;, from: &quot;1.0.0&quot;),
+    ],
+    targets: [
+        // This is just an arbitrary Swift file in the app, that has
+        // no dependencies outside of Foundation, the dependencies section
+        .target(name: &quot;eigen&quot;, dependencies: [&quot;Danger&quot;], path: &quot;Artsy&quot;, sources: [&quot;Stringify.swift&quot;]),
+    ]
+)
+
+// The settings for the git hooks for our repo
+#if canImport(PackageConfig)
+    import PackageConfig
+
+    let config = PackageConfig([
+        &quot;komondor&quot;: [
+            // When someone has run `git commit`, first run
+            // SwiftFormat and the auto-correcter for SwiftLint
+            &quot;pre-commit&quot;: [
+                &quot;swift run swiftformat .&quot;,
+                &quot;swift run swiftlint autocorrect --path Artsy/&quot;,
+                &quot;git add .&quot;,
+            ],
+        ]
+    ])
+#endif
+</code></pre>
+<p>Which gives you access to the following commands:</p>
+<ul>
+<li><code>swift run komondor install</code> - to set up your repo&#39;s git hooks</li>
+<li><code>swift run swiftformat .</code> - to run SwiftFormat over your project</li>
+<li><code>swift run swiftlint --autocorrect</code> - to highlight your linter issues</li>
+<li><code>swift run danger-swift ci</code> - to run Danger Swift on your CI</li>
+</ul>
+<p>Because you can reliably run both SwiftFormat and SwiftLint via Komondor on a git hook, you can remove build phase
+steps that run these tools.</p>
+<p>An iOS app&#39;s compile and run cycle already takes on the order of seconds, so you should avoid adding extra build
+steps in Xcode. I realise that people are only doing this due to the (unreasonably) limited extension support in
+Xcode, but the build steps are critical path code. When your build and run cycle is already on the order of many
+seconds that iteration cycle has to be as tight as possible.</p>
+<p>This setup gives you version-locked access to common linting/formating tools (with the ability to use komondor to
+add extra checks if needed) in a self-contained <code>Package.swift</code>.</p>
+<p>We&#39;ve started migrating our Artsy projects to use this setup when we work on our native codebases. With our main
+iOS app Eigen already using this pattern for Danger Swift, but we don&#39;t created/modify enough <code>*.swift</code> files to
+warrant linters/formatters yet.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/swift">swift</a>, <a href="/blog/categories/package-management">package-management</a>, <a href="/blog/categories/build-tools">build tools</a>, <a href="/blog/categories/roads-and-bridges">roads and bridges</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

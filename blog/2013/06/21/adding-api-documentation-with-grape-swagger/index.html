@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Adding API Docs with Grape and Swagger - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2013/06/21/adding-api-documentation-with-grape-swagger/">
+            <h2 class="entry-title">Adding API Docs with Grape and Swagger</h2>
+            <time datetime="2013-06-21">Jun 21, 2013</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>The Artsy website, Partner CMS, mobile tools, and all our hackathon experiments are built on top of a core API. We&#39;ve put a lot of effort into documenting it internally. But developers don&#39;t want to have to grok through code. With <a href="https://github.com/intridea/grape">Grape</a> and <a href="https://developers.helloreverb.com/swagger">Swagger</a>, adding an API explorer and exposing the API documentation has never been easier.</p>
+<img loading="lazy" src="/blog/images/2013-06-21-adding-api-documentation-with-grape-swagger/swagger-ui.png" /><h3>Cross Origin Requests</h3>
+<p>You don&#39;t need to include the API explorer into your application. Instead, enable Cross-Origin Resource Sharing (CORS) with <a href="https://github.com/cyu/rack-cors">rack-cors</a>.</p>
+<pre><code class="language-ruby">gem &quot;rack-cors&quot;
+</code></pre>
+<pre><code class="language-ruby">use Rack::Cors do
+  allow do
+    origins &#39;*&#39;
+    resource &#39;*&#39;, headers: :any, methods: :get
+  end
+end
+</code></pre>
+<p>Your application will now respond to <code>OPTIONS</code> and <code>GET</code> requests with CORS headers. It&#39;s also important to verify that errors still contain CORS headers, as shown in these RSpec tests.</p>
+<pre><code class="language-ruby">context &quot;CORS&quot; do
+  it &quot;supports options&quot; do
+    options &quot;/&quot;, {}, {
+      &quot;HTTP_ORIGIN&quot; =&gt; &quot;http://cors.example.com&quot;,
+      &quot;HTTP_ACCESS_CONTROL_REQUEST_HEADERS&quot; =&gt; &quot;Origin, Accept, Content-Type&quot;,
+      &quot;HTTP_ACCESS_CONTROL_REQUEST_METHOD&quot; =&gt; &quot;GET&quot;
+    }
+    last_response.status.should == 200
+    last_response.headers[&#39;Access-Control-Allow-Origin&#39;].should == &quot;http://cors.example.com&quot;
+    last_response.headers[&#39;Access-Control-Expose-Headers&#39;].should == &quot;&quot;
+  end
+  it &quot;includes Access-Control-Allow-Origin in the response&quot; do
+    get &quot;/&quot;, {}, &quot;HTTP_ORIGIN&quot; =&gt; &quot;http://cors.example.com&quot;
+    last_response.status.should == 200
+    last_response.headers[&#39;Access-Control-Allow-Origin&#39;].should == &quot;http://cors.example.com&quot;
+  end
+  it &quot;includes Access-Control-Allow-Origin in errors&quot; do
+    get &quot;/invalid&quot;, {}, &quot;HTTP_ORIGIN&quot; =&gt; &quot;http://cors.example.com&quot;
+    last_response.status.should == 404
+    last_response.headers[&#39;Access-Control-Allow-Origin&#39;].should == &quot;http://cors.example.com&quot;
+  end
+end
+</code></pre>
+<h3>Grape-Swagger</h3>
+<p>There&#39;s a gem called <a href="https://github.com/tim-vandecasteele/grape-swagger">grape-swagger</a> that exposes Swagger-compatible documentation from any Grape API with a one-liner, <code>add_swagger_documentation</code>.</p>
+<pre><code class="language-ruby">module Acme
+  class API &lt; Grape::API
+    format :json
+
+    desc &quot;This is the root of our API.&quot;
+    get &quot;/&quot; do
+
+    end
+
+    add_swagger_documentation api_version: &#39;v1&#39;
+  end
+end
+</code></pre>
+<pre><code class="language-ruby">it &quot;swagger documentation&quot; do
+  get &quot;/api/swagger_doc&quot;
+  last_response.status.should == 200
+  json_response = JSON.parse(last_response.body)
+  json_response[&quot;apiVersion&quot;].should == &quot;v1&quot;
+  json_response[&quot;apis&quot;].size.should &gt; 0
+end
+</code></pre>
+<h3>Swagger UI</h3>
+<p>Use the <a href="http://petstore.swagger.wordnik.com">Swagger Petstore</a>, start your application, enter <em><a href="http://localhost:9292/api/swagger_doc">http://localhost:9292/api/swagger_doc</a></em> and explore your API!</p>
+<img loading="lazy" src="/blog/images/2013-06-21-adding-api-documentation-with-grape-swagger/swagger-ping.png" /><h3>Working Sample</h3>
+<p>You can find a working sample in <a href="https://github.com/dblock/grape-on-rack">this demo application</a>, added in <a href="https://github.com/dblock/grape-on-rack/commit/004670804472812322b089fcf6a40b33d68c699c">this commit</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/grape">Grape</a>, <a href="/blog/categories/mongoid">Mongoid</a>, <a href="/blog/categories/swagger">Swagger</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

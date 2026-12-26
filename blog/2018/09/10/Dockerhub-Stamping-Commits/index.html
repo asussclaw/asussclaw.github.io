@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stamping the commit SHA into the ENV vars of a running Docker-based app - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/09/10/Dockerhub-Stamping-Commits/">
+            <h2 class="entry-title">Stamping the commit SHA into the ENV vars of a running Docker-based app</h2>
+            <time datetime="2018-09-10">Sep 10, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>For what feels like the last 3-6 months, I&#39;ve been trying to figure out how to know what the commit is for the
+Docker runtime in Peril. Roughly: every master commit on Peril triggers a Docker image on Docker Hub for the
+environment in which JavaScript is running. There&#39;s a lag between creating the commit, having the image ready on
+Docker Hub, and Peril using the new image. There&#39;s also space for these automated systems to go wrong, so I&#39;d like
+to be able to be certain in logging.</p>
+<p>I&#39;ve thrown a lot of commits and time every few weeks at this, so now that I&#39;ve figured it out, I&#39;ll give you an
+idea of what I needed to do to make it work in a micro-post.</p>
+<p><strong>Step 1:</strong> You need a custom build step, to do this, you need to create a file <code>hooks/build</code> in your repo:</p>
+<pre><code class="language-sh">#!/usr/bin/env sh
+
+# This is so we can get the commit into the build log of a Dangerfile runner
+# These come from https://docs.docker.com/docker-cloud/builds/advanced/
+
+# For debugging all env vars
+# printenv
+
+#  Convert the location &quot;/Dockerfile&quot; to &quot;Dockerfile&quot;
+FILE=$(echo -n $BUILD_PATH | tail -c +2)
+
+if [ -z &quot;${DOCKER_TAG}&quot; ]; then
+  docker build --build-arg=COMMIT=$(git rev-parse --short HEAD) --build-arg=BRANCH=$SOURCE_BRANCH -t $IMAGE_NAME -f $FILE .
+else
+  docker build --build-arg=COMMIT=$(git rev-parse --short HEAD) --build-arg=BRANCH=$DOCKER_TAG -t $IMAGE_NAME -f $FILE .
+fi
+</code></pre>
+<p>There&#39;s a list of examples in <a href="https://github.com/thibaultdelor/testAutobuildHooks">this repo</a> - though the build
+one is too simple for our needs here. If you need something that&#39;s not there, then remove the comment marker before
+<code>printenv</code> to the script to see
+<a href="https://github.com/danger/peril/commit/61f447d13476fee9fa0686225ff3ca76d416088f">what env vars</a> are available
+(<a href="https://hub.docker.com/r/dangersystems/peril/builds/benoxzftncgdsmwugr9bpjn/">here&#39;s an example build</a>).</p>
+<p><strong>Step 2:</strong> Edit your <code>Dockerfile</code> to take the additional arguments <code>COMMIT</code> and <code>BRANCH</code> from <code>ARG</code>.</p>
+<pre><code class="language-diff">MAINTAINER Orta Therox
++ ARG BRANCH=&quot;master&quot;
++ ARG COMMIT=&quot;&quot;
++ LABEL branch=${BRANCH}
++ LABEL commit=${COMMIT}
+
+ADD . /app
+WORKDIR /app
+
++ # Now set it as an env var
++ ENV COMMIT_SHA=${COMMIT}
++ ENV COMMIT_BRANCH=${BRANCH}
+</code></pre>
+<p>Err, that should be everything. I mean, I did call it a micro-post. Trying to implement this has broken the Peril
+runner a bunch of times on staging, so I&#39;m mainly just helping out other docker newbies.</p>
+<p>Some links that helped me get there:</p>
+<ul>
+<li><a href="https://github.com/docker/hub-feedback/issues/600">Add git commit hash to ENV</a></li>
+<li><a href="https://github.com/docker/hub-feedback/issues/508#issuecomment-243968310">Feature request: Build args on docker hub</a></li>
+<li><a href="https://github.com/elasticdog/tiddlywiki-docker/commit/993c7e9e8d5207d110270458f0f18839656ca126">Inject Git source commit metadata into the image</a></li>
+<li><a href="https://docs.docker.com/docker-hub/github/">Configure automated builds from GitHub</a></li>
+</ul>
+<p>Remember folks, Ash says you should <a href="https://ashfurrow.com/blog/contemporaneous-blogging/">write as you learn</a>, so
+write up those small wins.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/docker">docker</a>, <a href="/blog/categories/peril">peril</a>, <a href="/blog/categories/env-vars">env-vars</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

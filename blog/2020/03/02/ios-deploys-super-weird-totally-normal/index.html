@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>iOS Deploys: Super Weird And Totally Normal - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2020/03/02/ios-deploys-super-weird-totally-normal/">
+            <h2 class="entry-title">iOS Deploys: Super Weird And Totally Normal</h2>
+            <time datetime="2020-03-02">Mar 2, 2020</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Software deploys! What a concept. You have some code running somewhere, and you need to get it running somewhere
+else. What could possibly go wrong? While web developers have become accustom to some <em>really slick</em> deploy
+processes, iOS developers have to work within some very different constraints.</p>
+<p>Today I want to explore the differences between deploying iOS software and front-end/back-end web software. Some of
+these differences are inherent to how the code gets executed, and some of the differences are incidental to choices
+that Apple has made. These are constraints that iOS developers need to work within. As Artsy has adopted React
+Native over the past four years, we have had more and more of our web engineering colleagues contributing to our
+iOS app. For these web engineers, getting familiar with the iOS deploy constraints is as important as getting to
+know Xcode and CocoaPods.</p>
+<h2>A Release Case Study</h2>
+<p>We&#39;re going to use a case study to frame today&#39;s discussion. Artsy&#39;s Mobile Experience team recently got a ticket
+from our Platform team. The nature of the ticket itself doesn&#39;t matter, but it involved a change we were making to
+our API. I fixed the bug and submitted a pull request, which quickly got merged. We tested the bug fix in our next
+beta deploy, and everything looked fine. Great so far.</p>
+<p>Artsy releases iOS software on a two-week release cadence, and this bug fix was scheduled to be released to users
+the following week. But our back-end team wanted to quickly deploy that API change, which would require the app bug
+fix to get released to users <em>first</em>.</p>
+<p>So... what to do?</p>
+<p>Do we release off-cadence? Or do we push back on our Platform team and ask them to hold off until the scheduled
+release?</p>
+<p>Let&#39;s actually pause for a moment and consider one of the assumptions we made above. If you&#39;re a web engineer, the
+idea of releasing only every two weeks might seem pretty strange! I mean, why not release continuously? For
+example, Artsy&#39;s website gets deployed to our staging environment after every merged pull request, and staging then
+gets promoted to production several times a day. This process is generally referred to as &quot;continuous delivery&quot;,
+and <a href="https://www.thoughtworks.com/insights/blog/case-continuous-delivery">it has a lot of advantages</a>. That&#39;s why
+it&#39;s so common among web engineering teams. So why not use continuous delivery on iOS apps?</p>
+<h2>The Executable Problem</h2>
+<p>There are two reasons we can&#39;t use continuous delivery on iOS. First, continuous delivery is only really possible
+when you control where the software gets executed (or, in the case of web front-ends, where the client-side code
+gets served from). Artsy controls our own servers, so we can deliver web software continuously. The next time a
+user makes a web request, they&#39;ll get the updated code. However, the Artsy iOS app runs on our users&#39; devices,
+instead. We can&#39;t push out updates to users&#39; iPhones or iPads in the same way we can push updates to our servers.</p>
+<p>iOS apps are binary executables that are distributed through Apple&#39;s App Store, and updates to apps have to be
+pulled down by devices. Even if <em>most</em> users have automatic updates turned on, those updates are typically
+installed overnight. Consequently, there&#39;s quite a lag between when we deploy an iOS update and when users run the
+code. While it only takes about a week for 80% of our users to update to the latest version, there&#39;s a very long
+tail after that.</p>
+<p><img loading="lazy" src="/blog/images/2020-03-02-ios-deploys-super-weird-totally-normal/graph.png" alt="Graph of in-use versions of Artsy&#39;s app, illustrating both the quick adoption of new updates by most users and the long tail of old versions that are never updated"></p>
+<p>iOS software is executed in an environment that we don&#39;t control, that we can&#39;t push updates to, and most
+importantly, that we can&#39;t roll back deploys on. If we ship a version of our app with a bug, but then ship an
+updated version with a fix right away, there is absolutely no guarantee that users will install that update.
+<em>Ever</em>. That means that <em>every</em> deploy we make to our iOS software requires a lot of confidence in that code. In
+contrast, rolling back a web deploy is quite painless. If we ship a bug to the web, no problem: just roll back the
+deploy, fix the bug, and re-deploy with the fix.</p>
+<p>(Note: some readers might be wondering why we don&#39;t take advantage of over-the-air updates to our React Native
+JavaScript bundle. This is definitely possible, but our app is brownfield with some native code and some React
+Native code and we haven&#39;t yet built out the infrastructure for this. As more and more code shifts to React Native,
+we plan to investigate OTA updates to JavaScript bundles.)</p>
+<h2>Apple&#39;s Platform, Apple&#39;s Rules</h2>
+<p>The second reason to deploy iOS software on a schedule, rather than with continuous delivery, depends on the App
+Store review process. This is another big difference that takes web engineers a while to get used to. Whenever we
+ship a version of our iOS app, we ship it to Apple for review, and then Apple ships it to our users. I&#39;m not going
+to debate the utility of Apple as an intermediary – the fact is that they own the iOS platform and these are the
+rules they have chosen. If you want to ship iOS software, then you have to abide by Apple&#39;s rules.</p>
+<p>App Store review isn&#39;t exactly QA. I mean, if we were to ship an app update and it crashes upon launch, Apple isn&#39;t
+likely to approve that update. But if we have a small bug buried somewhere in the app, we can&#39;t expect Apple to
+find it. Apple is only testing for adherence to their
+<a href="https://developer.apple.com/app-store/review/guidelines/">App Store Review Guidelines</a>. Apple is looking for
+things like: is the app trying to steal user data? Is the app displaying objectionable material, given its age
+rating? Is the app&#39;s description and App Store metadata correct? That kind of stuff.</p>
+<p>So not only do iOS software developers need a lot of confidence in every deploy, but they also need to abide by
+Apple&#39;s guidelines.</p>
+<p>Alright. Let&#39;s return to the case study from earlier.</p>
+<h2>Case Study Resolution</h2>
+<p>We had a bug fix in our app, and getting it deployed was blocking an important change to our back-end API. First,
+we had to consider that some users simply wouldn&#39;t get the update. We had to ask ourselves if this would block the
+back-end change entirely – through open discussions with the team, we decided to move forward. Second, we had to
+consider the other work that had been merged since our last release. Were we confident in deploying that work
+as-is? And what amount of QA would need to be done to ship those changes as well?</p>
+<p>That last point is really interesting because there was actually another option. Rather than deploy the app based
+off the current <code>master</code> branch (with the bug fix <em>and</em> other work included), we did something a bit clever.
+<a href="https://fastlane.tools">fastlane</a>, the tool we use to automate our iOS deploys, will tag each commit that we
+submit to the App Store. So rather than deploy the current <code>master</code> branch, which would require very rigorous QA,
+we checked out the previous release tag. We then used
+<a href="https://www.atlassian.com/git/tutorials/cherry-pick"><code>git cherry-pick</code></a> to apply <em>only</em> the bug fix changes, and
+deployed from there.</p>
+<p><img loading="lazy" src="/blog/images/2020-03-02-ios-deploys-super-weird-totally-normal/slack.png" alt="Screenshot from Slack where I detailed my plan to cherry-pick the commits"></p>
+<p>This isolated the changes we were making to the app and minimized the amount of QA we needed to feel confident in
+our release. Even still, we ran through our usual QA script. As I hope I&#39;ve demonstrated above, it&#39;s always better
+to be safe than be sorry when it comes to deploying iOS software.</p>
+<p>This <code>git cherry-pick</code> approach has its own trade-offs, but it is very effective in the right circumstance. It&#39;s an
+approach I&#39;ve only had to use a few times during my time at Artsy, but it&#39;s a good approach to be familiar with.
+This situation also highlights a benefit of automating iOS deploys: we know <em>exactly</em> which commit each version of
+our app is running, making it easy to <code>git cherry-pick</code> with confidence.</p>
+<p>I hope I&#39;ve illustrated how iOS software is a bit different from web software, both inherently and incidentally.
+Many of these same quirks apply to Android deploys as well. Mobile software feels closer to software sold in
+shrink-wrapped boxes than it does to Docker images shipped to Kubernetes clusters. And that&#39;s okay. Different
+platforms will always have different constraints. Hopefully by understanding these constraints, mobile and web
+engineers can gain a greater empathy for one another and, ideally, share ideas and solutions so we can all learn
+and grown together.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/ios">ios</a>, <a href="/blog/categories/deployment">deployment</a>, <a href="/blog/categories/continuous-deployment">continuous deployment</a>, <a href="/blog/categories/fastlane">fastlane</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

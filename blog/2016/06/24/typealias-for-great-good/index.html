@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Swift Type Aliases: Use Early and Often - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2016/06/24/typealias-for-great-good/">
+            <h2 class="entry-title">Swift Type Aliases: Use Early and Often</h2>
+            <time datetime="2016-06-24">Jun 24, 2016</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>It&#39;s been so fun to watch the Swift developer community experiment with Swift and to experiment with what idiomatic Swift will look like. No one really knows the answer yet, but we&#39;re starting to see some design patterns used more than others. We&#39;re seeing some language features used in key ways that define idiomatic Swift, and other language features that are being mostly ignored. </p>
+<p>Regrettably, one of my favourite features of Swift has not enjoyed the meteoric rise in popularity I believe it deserves: <code>typealias</code>.</p>
+<p>Type aliases allow developers to define synonyms for pre-existing types. It might sound dull because it <em>is</em> dull. In fact, its usefulness isn&#39;t even apparent when <em>writing</em> code, mostly when <em>maintaining</em> it.</p>
+<p>But before I dig into how <code>typealias</code> is useful, let&#39;s review what it is to make sure we&#39;re all on the same page. Developers use <code>typealias</code> to create a new type identifier that&#39;s a synonym for another type. For example, we can declare <code>typealias BigNumber = Int64</code> and use &quot;BigNumber&quot; any place we could have used &quot;Int64&quot;. </p>
+<pre><code class="language-swift">func multiply(lhs: BigNumber, rhs: BigNumber) -&gt; BigNumber
+
+...
+
+let number: BigNumber = 5
+
+...
+
+let number = BigNumber(5)
+</code></pre>
+<p>You can use <code>typealias</code> for most any type: classes, enums, structs, tuples, closures, etc. Here are a few examples.</p>
+<pre><code class="language-swift">typealias Name = String
+typealias Employees = Array&lt;Employee&gt;
+typealias GridPoint = (Int, Int)
+typealias CompletionHandler = (ErrorType?) -&gt; Void
+</code></pre>
+<p>Now that we&#39;re familiar with <code>typealias</code>, I want to discuss four examples that show how <code>typealias</code> has helped us maintain code.</p>
+<h3>Promoting Existing Types Semantics</h3>
+<p>When writing web socket communication for eigen, Orta and I were using <a href="https://jwt.io">JSON Web Tokens</a> to authenticate the user. If you&#39;ve never used JWTs before, don&#39;t worry, here&#39;s the tl;dr JWTs are a way to authenticate users in a way that clients can cryptographically verify. It&#39;s <em>basically</em> a base64 encoded string of JSON.</p>
+<p>Clients don&#39;t need to verify the JWT in order to use them, and in fact when Orta and I began using them, we treated them only as strings retrieved from one API and sent to another (like an access token). However, instead of using the <code>String</code> type, I decided to define a <code>JWT</code> type alias.</p>
+<pre><code class="language-swift">typealias JWT = String
+</code></pre>
+<p>I used the new <code>JWT</code> type throughout the code as a hint to other developers about what <em>kind</em> of string it is. This gave it some semantic meaning on top of being a string. Neat. Only later, when we needed to start decoding the JWT itself did this really come in handy. </p>
+<p>After deleting the <code>typealias</code> and replacing it with a class of the same name, we didn&#39;t have to worry about changing function definitions and property types all throughout our codebase. We made the changes locally, in one file, and most all the rest of our code still compiled. Pretty cool! Here&#39;s the <a href="https://github.com/artsy/eigen/pull/1638/files/911473424849240bb71b89c412b0a1887e5c1418#diff-6d73ebd58fdd2d00c32813f60608fbd1R10">relevant portion of the pull request</a> that made that change.</p>
+<h3>Consolidating Tuple Types</h3>
+<p>I <a href="https://ashfurrow.com/blog/uicollectionview-unjustly-maligned/">recently wrote about UICollectionView</a> and how I used them to solve a difficult layout problem. I detailed how I created a pipeline of simple math functions that used previous results to calculate the next step of the layout. What I didn&#39;t mention was that I used tuples to help, specifically tuples with <code>typealias</code>.</p>
+<p>Tuples are useful for composing several different values into a lightweight type. Think of tuples as junior structs. I was writing functions to do some calculations and return their result as a tuple. Something like this:</p>
+<pre><code class="language-swift">func layoutMetricsForPosition(position: CellPosition, aspectRatio: CGFloat) -&gt; (restingWidth: CGFloat, restingHeight: CGFloat, targetWidth: CGFloat, targetHeight: CGFloat)
+</code></pre>
+<p>And because of how the layout pipeline worked, I then needed to use the <em>same</em> tuple as a parameter for the next function.</p>
+<pre><code class="language-swift">func centersForPosition(position: CellPosition, metrics: (restingWidth: CGFloat, restingHeight: CGFloat, targetWidth: CGFloat, targetHeight: CGFloat)) -&gt; ...
+</code></pre>
+<p>Any time you use the same tuple type more than once, consider making a <code>typealias</code>. In this case, the code became a lot shorter and easier to skim and understand. </p>
+<pre><code class="language-swift">typealias LayoutMetrics = (restingWidth: CGFloat, restingHeight: CGFloat, targetWidth: CGFloat, targetHeight: CGFloat)
+typealias CenterXPositions = (restingCenterX: CGFloat, targetCenterX: CGFloat)
+
+func layoutMetricsForPosition(position: CellPosition, aspectRatio: CGFloat) -&gt; LayoutMetrics
+
+func centersForPosition(position: CellPosition, metrics: LayoutMetrics) -&gt; CenterXPositions
+</code></pre>
+<p>If we need to change something about the tuple later on, we only need to change it in one place. We&#39;ve also made it easier to promote this tuple to a struct or class later on, just like in the JWT example, because all the functions are already referring to it as its own type. You can check out how we used type alias&#39;d tuples <a href="https://github.com/artsy/eigen/blob/12eac80948bcfd1e5c6fc2aa85b22ccb2a4421dd/Artsy/View_Controllers/Live_Auctions/Views/LiveAuctionFancyLotCollectionViewLayout.swift#L104">in the code</a>.</p>
+<h3>Defining Closures Signatures</h3>
+<p>Objective-C developers, burdened with <a href="http://goshdarnblocksyntax.com">arcane syntax for blocks</a>, use C&#39;s <code>typedef</code> to isolate that syntax strangeness in one place. And even though Swift&#39;s closure syntax is <em>awesome</em>, we can still benefit from Objective-C&#39;s example – we can use type aliases for closure signatures.</p>
+<p><a href="https://github.com/Moya/Moya">Moya</a> uses this technique quite a bit, because it has so many closures. Let&#39;s take a look at the <code>StubClosure</code>, which <a href="https://github.com/Moya/Moya/blob/6666947219f231091d5c3e0b9d5f63ac4091718d/Source/Moya.swift#L78-L79">defines if (and how) a network request should be stubbed</a>.</p>
+<pre><code class="language-swift">typealias StubClosure = Target -&gt; StubBehavior
+</code></pre>
+<p>We use this type as an initializer parameter instead of the full closure syntax, making our code a lot shorter and more legible. Nice! Since the user usually doesn&#39;t want to customize this parameter, so we&#39;ve <a href="https://github.com/Moya/Moya/blob/6666947219f231091d5c3e0b9d5f63ac4091718d/Source/Moya.swift#L97">defined a default value</a>.</p>
+<pre><code class="language-swift">init(...
+    stubClosure: StubClosure = MoyaProvider.NeverStub,
+    ...)
+</code></pre>
+<p><code>MoyaProvider</code> has a class function on it called <code>NeverStub</code> <a href="https://github.com/Moya/Moya/blob/6666947219f231091d5c3e0b9d5f63ac4091718d/Source/Moya.swift#L246-L248">whose type</a> matches our closure.</p>
+<pre><code class="language-swift">class func NeverStub(_: Target) -&gt; Moya.StubBehavior {
+    return .Never
+}
+</code></pre>
+<p>This particular function doesn&#39;t use the <code>typealias</code>, but another one does. We have a function named <code>DelayedStub</code> that returns the <code>typealias</code> instead of the raw closure. Take a look!</p>
+<pre><code class="language-swift">class func DelayedStub(seconds: NSTimeInterval) -&gt; Moya.StubClosure {
+    return { _ in return .Delayed(seconds: seconds) }
+}
+</code></pre>
+<p>Super cool! Closures are a powerful tool in Swift already, but by using a <code>typealias</code>, we refer to it as <code>StubClosure</code> throughout our code. </p>
+<p>In isolation, this gain may not seem significant, but the dividends have accrued dramatically for the project. <code>typealias</code> has made it easy to maintain Moya as it has evolved alongside Swift. Check out more examples of type aliasing closures <a href="https://github.com/artsy/eigen/blob/12eac80948bcfd1e5c6fc2aa85b22ccb2a4421dd/Artsy/View_Controllers/Live_Auctions/LiveAuctionStateManager.swift#L20-L21">in this eigen class</a>, which uses them for dependency injection.</p>
+<h3>Extending Typealiases</h3>
+<p>The last example I want to discuss is extensions, specifically extensions to <em>your own</em> types.</p>
+<p>When writing classes, especially view controllers, developers have a habit of writing long, unwieldy files that are difficult to navigate and maintain. Preventing such files is far easier than fixing them, which is why I use <code>typealias</code> early, and I use it often.</p>
+<p>I recommend using a descriptive <code>typealias</code> that is private to your file, and then extending that <code>typealias</code> so you can keep things neat and tidy. It&#39;s a bit confusing, so let&#39;s take a look at an example.</p>
+<pre><code class="language-swift">private typealias PrivateHelperFunctions = MyViewController
+extension PrivateHelperFunctions {
+    ...
+}
+
+private typealias TableViewMethods = MyViewController
+extension TableViewMethods: UITableViewDelegate, UITableViewDataSource {
+   ...
+}
+</code></pre>
+<p>We&#39;re still extending the view controller, but specifically we&#39;re extending the <code>typealias</code> so that the extension has a helpful name. This is another way that <code>typealias</code> can help add semantic meaning to your code.</p>
+<p>Beyond helping you find code quickly, having code in extensions also makes it <em>way</em> easier to move that extension to another file or create a new helper class altogether. So not only does it keep classes tidy, but it also helps you keep classes <em>small</em>.</p>
+<p>This technique can also serve as a workaround for Swift&#39;s <a href="http://stackoverflow.com/questions/24017316/pragma-mark-in-swift">awful Xcode sectioning syntax</a>.</p>
+<p><img loading="lazy" src="/blog/images/2016-06-24-typealias-for-great-good/jumpbar.png" alt="Xcode Jumpbar"></p>
+<p>You can <a href="https://github.com/artsy/eigen/search?l=swift&amp;q=private+typealias&amp;utf8=%E2%9C%93">search through eigen</a> for more examples of using a private <code>typealias</code> to divide your code into manageable pieces.</p>
+<hr>
+<p>Look, I&#39;m not saying that using <code>typealias</code> more is universally a good idea. You might disagree with some of the use cases in this post, which is fine! And this isn&#39;t meant to be an exhaustive list of examples, either. </p>
+<p>My point is, used in a few key ways, <code>typealias</code> has helped me maintain my code more easily. It&#39;s a good tool to be familiar with. Even if it won&#39;t revolutionize the way you write software, <code>typealias</code> can help make your job a smidgen easier, and who could argue with that?</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/mobile">mobile</a>, <a href="/blog/categories/swift">swift</a>, <a href="/blog/categories/eigen">eigen</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

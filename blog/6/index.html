@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/04/04/peril-architecture-deep-dive/">
+        <h2 class="entry-title">Peril Architecture Deep Dive</h2>
+        <time datetime="2019-04-04">Apr 4, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>For the <a href="/blog/2017/09/04/Introducing-Peril/">last two years</a>, we&#39;ve used <a href="https://github.com/danger/peril">Peril</a> to automate quite a lot of process at Artsy. You can see
+a full overview of what <a href="https://github.com/artsy/README/blob/master/culture/peril.md">we automate in <code>artsy/README</code></a>. As a service, Peril is a bit of an iceberg
+of complexity, most tooling-y developers at Artsy have <a href="https://github.com/artsy/peril-settings/graphs/contributors">contributed</a> to our user-land Dangerfiles
+but very few have touched the server itself.</p>
+<p>To lower that barrier, I gave our Engineering team a run through of how the server works and how a lot of the
+pieces come together. Jump <a href="https://www.youtube.com/watch?v=3HNmiNHCvdA">to YouTube</a> for the video, or click more
+for a smaller inline preview.</p>
+
+    <p><a href="/blog/2019/04/04/peril-architecture-deep-dive/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/03/17/three-years-of-react-native/">
+        <h2 class="entry-title">React Native at Artsy, 3 years later</h2>
+        <time datetime="2019-03-17">Mar 17, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>On Valentine&#39;s day in 2014, @alloy made our first commit moving the Artsy Mobile team to JavaScript, and paving the
+way to the <a href="https://www.youtube.com/watch?v=1Z3loALSVQM">shared Omakase JavaScript stack across web + iOS</a>. We&#39;ve done a write-up at <a href="/blog/2016/08/15/React-Native-at-Artsy/">6 months</a>, <a href="/blog/2017/02/05/Retrospective-Swift-at-Artsy/">1 year</a>,
+<a href="/blog/2018/03/17/two-years-of-react-native/">2 years</a> and at 2.5 years we collaborated on a React Native conference with Facebook which features a <a href="http://artsy.net/x-react-native">very long
+Q&amp;A</a> session with the people who worked on, and with our React Native stack.</p>
+<p>Our experience has been really positive building a single platform data-driven app. We&#39;ve been able to drastically
+increase the number of contributors to the codebase and with minimal guidance, web-developers are able to be
+productive and ship features to our iOS apps.</p>
+<p>That said, for this 3 year anniversary, I want to dive deeper into some of the less positive aspects of our
+transition. We think these trade-offs are worth it, and that this may be what a successful cultural transition
+eventually looks like for some companies.</p>
+
+    <p><a href="/blog/2019/03/17/three-years-of-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/03/12/so-you-want-to-be-an-engineer/">
+        <h2 class="entry-title">So You Want to Be an Engineer</h2>
+        <time datetime="2019-03-12">Mar 12, 2019</time>
+        <p class="meta-author"><span class="fn">matt-dole</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>First of all, that&#39;s very exciting! Software engineering is pretty darn cool—you get to learn lots of new things,
+understand the technology you use every day better, and contribute to the mysterious maw known as &quot;the internet&quot;.</p>
+<p>Last February, I also decided that I wanted to pursue computer engineering. I&#39;d been at Artsy for a bit less than
+two years at that point, first as a marketing intern working on SEO and then as a coordinator on the CRM (read:
+email) team. I&#39;d consistently been working on small technical projects; first doing
+<a href="https://github.com/artsy/positron/commit/3176282a3ea94c626e9d851b7c0dd27a1bb0fcb4">some work</a> on a tool for SEO
+optimization for our Editorial team, then building
+<a href="http://artsy.github.io/blog/2018/11/19/mjml/">emails with MJML</a>, and a few other bits and bobs. But I didn&#39;t think
+of it as a serious pursuit.</p>
+<p>Mostly, that was due to my experience programming in the past—I did about half a CS major in undergrad. At the
+time, I felt that programming wasn&#39;t right for me, and I dropped the major during my third year.</p>
+<p>It was Artsy&#39;s Engineering team that convinced me that programming was something that I both wanted to and could
+do. Our engineers have always welcomed learners and been happy to answer questions and empower other teams to do
+technical work. I eventually realized that the parts of my work where I was coding were the parts I enjoyed the
+most, and that I would likely feel more fulfilled if I made programming my full-time occupation.</p>
+<p>Here&#39;s what that journey looked like. Hopefully my experience proves helpful to you as you begin (or finish) yours!</p>
+
+    <p><a href="/blog/2019/03/12/so-you-want-to-be-an-engineer/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/03/05/custom-editorial-features/">
+        <h2 class="entry-title">The Anatomy of an Editorial Feature</h2>
+        <time datetime="2019-03-05">Mar 5, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Eve Essex</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><img loading="lazy" src="http://files.artsy.net/images/2018-visual-culture-screengrab.gif" alt="The Year in Visual Culture 2018" title="The Year in Visual Culture 2018"></p>
+<p>On select occasions since 2015, Artsy Editorial has created a number of custom, one-off articles featuring unique layouts, styles and experiences. After trying a number of implementations, the <a href="https://github.com/artsy/reaction/tree/master/src/Components/Publishing/EditorialFeature"><code>EditorialFeature</code></a> component was introduced to the process during Artsy’s 2018 year-in-review projects.  </p>
+<p>By moving the implementation of custom articles to Artsy’s component library, we were able to remove some of the friction and time investment necessary for engineers to spin up these articles, and enable bespoke layouts to be housed in Artsy.net’s Article domain rather than a custom Express app. Acting essentially as a wrapper to accept article data, any component can be rendered as a child of the <code>EditorialFeature</code> component, allowing for flexible combinations of new and existing features, and for minimal or maximal interventions.</p>
+
+    <p><a href="/blog/2019/03/05/custom-editorial-features/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/30/why-we-run-our-blog/">
+        <h2 class="entry-title">Why We Run Our Own Blog</h2>
+        <time datetime="2019-01-30">Jan 30, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This blog just passed the 7 year mark from our initial <a href="/blog/2012/01/05/hello-world/">&quot;Hello World&quot;</a> post. We&#39;ve always built and hosted our
+own blog, initially <a href="/blog/2012/01/18/octopress-and-jekyll/">using OctoPress</a> but eventually migrating to just plain old Jekyll.</p>
+<p>Artsy uses 3 separate editorial platforms now, we built our own for <a href="https://www.artsy.net/articles">Artsy Magazine</a>, use Medium for our <a href="https://www.artsy.net/life-at-artsy">Life
+at Artsy blog</a> and Jekyll for the engineering blog. There was a healthy debate about whether we would migrate
+to one, or two systems, but I had pretty strong opinions on migrating the engineering blog to Medium and nipped
+that in the bud pretty quickly.</p>
+<p>With <a href="https://m.signalvnoise.com/signal-v-noise-exits-medium/">Signal vs Noise</a> being a high profile of a example of migrating to Medium and back again, I thought it&#39;s
+worth taking the time to examine our reasoning for doing it ourselves.</p>
+
+    <p><a href="/blog/2019/01/30/why-we-run-our-blog/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/29/from-tslint-to-eslint/">
+        <h2 class="entry-title">From TSLint to ESLint, or How I Learned to Lint GraphQL Code</h2>
+        <time datetime="2019-01-29">Jan 29, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At the beginning of January we discovered an interesting note in <a href="https://github.com/Microsoft/TypeScript/issues/29288">TypeScript&#39;s roadmap</a> about linting:</p>
+<blockquote>
+<p>In a survey we ran in VS Code a few months back, the most frequent theme we heard from users was that the linting
+experience left much to be desired. Since part of our team is dedicated to editing experiences in JavaScript, our
+editor team set out to add support for both TSLint and ESLint. However, we noticed that there were a few
+architectural issues with the way TSLint rules operate that impacted performance. Fixing TSLint to operate more
+efficiently would require a different API which would break existing rules (unless an interop API was built like
+what wotan provides).</p>
+</blockquote>
+<blockquote>
+<p>Meanwhile, ESLint already has the more-performant architecture we&#39;re looking for from a linter. Additionally,
+different communities of users often have lint rules (e.g. rules for React Hooks or Vue) that are built for
+ESLint, but not TSLint.</p>
+</blockquote>
+<blockquote>
+<p>Given this, our editor team will be focusing on leveraging ESLint rather than duplicating work. For scenarios
+that ESLint currently doesn&#39;t cover (e.g. semantic linting or program-wide linting), we&#39;ll be working on sending
+contributions to bring ESLint&#39;s TypeScript support to parity with TSLint. As an initial testbed of how this works
+in practice, we&#39;ll be switching the TypeScript repository over to using ESLint, and sending any new rules
+upstream.</p>
+</blockquote>
+<p>At Artsy we&#39;ve been using TSLint for a few years now; it&#39;s worked well for us, and we&#39;ve even written our own
+<a href="https://github.com/relay-tools/tslint-plugin-relay">custom rules</a>. However, given the vastness of the JS ecosystem
+and how fast it moves, it&#39;s easy to recognize this announcement as an exciting moment for tooling simplicity.</p>
+
+    <p><a href="/blog/2019/01/29/from-tslint-to-eslint/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/23/artsy-engineering-hiring/">
+        <h2 class="entry-title">How Artsy Hires Engineers</h2>
+        <time datetime="2019-01-23">Jan 23, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Lily Pace</span></span></div><span class="fn">steve-hicks</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Interviewing is hard. Interviewers want to make sure they&#39;re hiring the person who will add the most value to their
+team; candidates want to make sure they&#39;re joining a company that aligns with their goals and perspectives.</p>
+<p>Recent trends in hiring are white-boarding sessions, trivia questions, and hours of take-home assignments. At
+Artsy, we don&#39;t use any of these. We often get asked why not - and how we assess technical skill without them.</p>
+
+    <p><a href="/blog/2019/01/23/artsy-engineering-hiring/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/14/graphql-union-vs-interface/">
+        <h2 class="entry-title">GraphQL: Union vs. Interface</h2>
+        <time datetime="2019-01-14">Jan 14, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At Artsy we’ve been moving towards GraphQL for all of our new services. Acknowledging GraphQL is a relatively new
+technology, we faced some challenging questions as we were developing one of our most recent services.</p>
+<p>Naively as my first attempt to define GraphQL types and schemas, I naturally tried to map our database models to
+GraphQL types. While this may work for lot of cases, we may not be utilizing some of the useful features that come
+with GraphQL that can make the consuming of our data a lot easier.</p>
+<h2>GraphQL: Interface or Union?</h2>
+<p>Think of the case where we are trying to expose search functionality and the result of our search can be either a
+<code>Book</code> , <code>Movie</code> or <code>Album</code>. One way to think about this is to have our search query return something like:</p>
+
+    <p><a href="/blog/2019/01/14/graphql-union-vs-interface/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/08/automation-encourages-more-automation/">
+        <h2 class="entry-title">Automation Encourages More Automation</h2>
+        <time datetime="2019-01-08">Jan 8, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Last year, <a href="http://artsy.github.io/blog/2018/05/07/fully-automated-standups/">I wrote about the process of fully automating our weekly engineering-wide standup</a>. One of
+the benefits of automating what <em>was</em> a meeting run by a single person to a meeting run by everyone is that we
+removed a <a href="https://en.wikipedia.org/wiki/Single_point_of_failure">single point of failure</a>. However, I may have fibbed just slightly when I called our standups
+<em>fully</em> automated.</p>
+<p>This blog post is going to cover how (and more importantly, <em>why</em>) I finally automated the last 5% of our weekly
+standups. Let&#39;s go!</p>
+
+    <p><a href="/blog/2019/01/08/automation-encourages-more-automation/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/05/its-time-to-use-spm/">
+        <h2 class="entry-title">It's time to use Swift Package Manager</h2>
+        <time datetime="2019-01-05">Jan 5, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>It&#39;s been three years, and <a href="https://swift.org/package-manager/">Swift Package Manager</a> (SPM) is at a point where it can be useful for iOS
+projects. It&#39;ll take a bit of sacrifice and a little bit of community spirit to fix some holes probably but <strong>in my
+opinion, it&#39;s time for teams to start adopting SPM for their 3rd party dev tools</strong>.</p>
+<p><strong>TLDR:</strong> You should be using SPM for 3rd party dev tools like: <a href="https://github.com/realm/SwiftLint">SwiftLint</a>, <a href="https://github.com/nicklockwood/SwiftFormat">SwiftFormat</a>, <a href="https://danger.systems/swift/">Danger</a>,
+<a href="https://github.com/krzysztofzablocki/Sourcery">Sourcery</a>, <a href="https://github.com/SwiftGen/SwiftGen/">SwiftGen</a> and <a href="https://github.com/orta/Komondor">Git Hook management</a>.</p>
+<p>This post covers: What made it feasible to use SPM now? What are the downsides of the status quo? Why use SPM at
+all? What are the downsides to using SPM?</p>
+
+    <p><a href="/blog/2019/01/05/its-time-to-use-spm/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/5/" class="previous">Newer</a>
+    <span class="page_number">Page: 6 of 28</span>
+    <a href="/blog/7/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

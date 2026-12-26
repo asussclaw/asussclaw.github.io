@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DevSwap: An Experiment in Randomizing Teams - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2017/09/11/DevSwap/">
+            <h2 class="entry-title">DevSwap: An Experiment in Randomizing Teams</h2>
+            <time datetime="2017-09-11">Sep 11, 2017</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Kana Abe</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>A few weeks ago, every engineer at Artsy went to work for a different team for two full days. We called it DevSwap. In this post, I&#39;ll go over why and how we did it.</p>
+<p>If you’ve read about Artsy&#39;s <a href="http://artsy.github.io/blog/2016/03/28/artsy-engineering-organization-stack/">Engineering Team</a> before, you might know that we organize ourselves into product teams that serve different parts of our business. Today, Artsy employs 26 engineers, spread across four product teams — Publishing, Auctions, Collector GMV, and Partner Success. We also have a Platform team that is responsible for systems, infrastructure, and data, among other things. Across these teams, we share systems and apps. To stay cohesive with one another, we also have what we call “practices,” which are cross-team groups that meet and discuss shared tech.</p>
+<p>Around two years ago, we didn&#39;t have product teams. Back then, most engineers worked in a variety of stacks. As our business models changed, so did the way we organized ourselves. Interestingly, the number of engineers has not changed drastically, but the way we work has. We have greater focus now that we are organized into product teams with specific business goals, but that means there aren&#39;t as many opportunities to work in other stacks.</p>
+<p>Earlier this summer, the engineering leads received some feedback from our engineers about wanting more cross-team collaboration and knowledge sharing. In our weekly engineering-wide meeting, we get to hear what features each team is working on, but it can sometimes feel like there&#39;s missing context. Within our practices, there is a better sense of the details, but usually the work itself is deeply nested in another team.</p>
+<p>We brainstormed several ideas related to knowledge sharing and cross-team collaboration. What stood out the most was that being in product teams meant fewer opportunities to work in other parts of the business. This led to the question: What would happen if we redistributed ourselves into entirely new teams?</p>
+<h2>Setup</h2>
+<p>Over the course of a few weeks, the engineer leads devised a plan for DevSwap. Here are some questions we asked ourselves:</p>
+<ul>
+<li>How can we become closer as a team while learning something new?</li>
+<li>How can we keep ourselves as engineers nimble, flexible, and full-stack?</li>
+<li>How can we reduce risk in our systems by spreading knowledge?</li>
+<li>How can we have fun before summer is over?</li>
+</ul>
+<p>For the first iteration, we decided to spend two full business days swapping. Every engineer  worked with a different team. Each team contained the same number of people as the original team. The leads of each team stayed to onboard, provide support and facilitate work.</p>
+<p>The Monday before DevSwap, we had an engineering-wide meeting to go over some guidelines and pick teams. Here are the guidelines we shared:</p>
+<ul>
+<li>DevSwap will last 2 days. 🕑</li>
+<li>Product managers have been notified so don&#39;t worry about your regular work. Hopefully a new member will pick some up for you 😄.</li>
+<li>If possible, try and sit by your new team and if not, coordinate meeting times with remote members. 📞</li>
+<li>See this as a pairing opportunity! 👫</li>
+<li>In terms of work, it&#39;s business as usual. Your new lead will give you guidance. 💼</li>
+</ul>
+<p>In this meeting, we also had our leads &quot;pitch&quot; their teams. The goal of this was to get people excited about joining new teams and to get a sense of what projects they might work on. To choose the actual teams, each engineer picked their top three choices and we drew names out of a bucket. If their first choice was already full, we would place them in their next available choice. The following Monday and Tuesday, we were all writing code for different teams.</p>
+<h2>So what happened?</h2>
+<p>Our EU engineers kicked off DevSwap on Monday, tackling both the struggle of learning new stacks and being remote (our headquarters is located in NYC). Leads mitigated the latter problem by prepping EU folks on Friday so they had some direction come Monday morning.</p>
+<p>There was lots of Slack-ing, Screenhero-ing, and pairing. It was wonderful to see people interact in a new environment with new goals, even if it was temporary. Some got to learn about <em>how</em> teams operate and learned about issue prioritization and even attended meetings with stakeholders.</p>
+<p>Some people worked on modernizing codebases with projects like <a href="https://github.com/artsy/positron/pull/1225">server-side hot file swapping</a> and the introduction of a GraphQL endpoint to our consignments app. Others worked on building features like <a href="https://github.com/artsy/aprb/pull/104/files">setting up Slack notifications</a> when we receive customer feedback and adding ElasticSearch indexing to projects. We learned new languages <a href="https://github.com/artsy/eigen/pull/2412">by building features</a> and updated <a href="https://github.com/artsy/metaphysics/pull/702">many</a> <a href="https://github.com/artsy/positron/pull/1235">docs</a>.</p>
+<p>All work aside, the fact that we were having conversations with each other about the details of the technology while gaining a fresh perspective of someone else&#39;s experience was valuable.</p>
+<h2>Feedback from Engineers</h2>
+<p>I learned a lot and had fun, but I wondered what everyone else thought. At the end of the second day, I sent out a survey to all 26 engineers and received 14 responses. Here are some of those results:</p>
+<p>Did you get a chance to collaborate with someone you don&#39;t normally work with?</p>
+<iframe width="600" height="371" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQoAQpvGiq2-5EJWz__vS0n4Iw9r3rY_eSEaPqKQzUlPnObnono-RFS4qLSjrmGTqGnbMOoQsA1L9WX/pubchart?oid=942845256&amp;format=interactive"></iframe><br>
+Did you gain a better understanding of a piece of Artsy Engineering you don't normally interact with?<iframe width="600" height="371" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQoAQpvGiq2-5EJWz__vS0n4Iw9r3rY_eSEaPqKQzUlPnObnono-RFS4qLSjrmGTqGnbMOoQsA1L9WX/pubchart?oid=543941925&amp;format=interactive"></iframe><br>
+If we were to swap again in 6 months, how long should it last?<iframe width="600" height="371" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQoAQpvGiq2-5EJWz__vS0n4Iw9r3rY_eSEaPqKQzUlPnObnono-RFS4qLSjrmGTqGnbMOoQsA1L9WX/pubchart?oid=1071239654&amp;format=interactive"></iframe><br>
+<br><blockquote>
+<p>&quot;Would make the swap slightly longer -- was a short timeframe to get through a project.&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;Onboarding took up most of the time. It was hard to get anything beyond that done.&quot;</p>
+</blockquote>
+<p>One clear piece of feedback was the desire to spend more time on an assigned team. Some engineers had trouble onboarding, setting up projects, and accomplishing meaningful work within the two days. If engineers can&#39;t spin up a dev environment within a day, what does that mean for usability? These are solvable problems — we could think about dockerizing apps or having better READMEs. During the session, some folks went back to their old teams to help new members with problems. While this was great, it meant less time for their own learning. One option is to extend the duration of the swap. But by extending it too long, it could remove the hackathon mentality that kept people highly focused. It seems like a combination of tweaking the duration, providing better initial setup, and clearly communicating expectations might help for next time.</p>
+<p>We also requested feedback on the leads. Responding to a multiple choice question about what their newly assigned lead did best, most engineers chose &quot;Assisted me when I got stuck&quot; and &quot;Checked in with me frequently.&quot; The least chosen answers were &quot;Taught me something new&quot; and &quot;Made the work enjoyable.&quot; It&#39;s possible that taking more time to prepare for new teams (i.e. introduction meetings, dev environment setup workshop) could provide more opportunities for deeper learning.</p>
+<p>When we asked if there were any good takeaways that could be applied to your own team, we had some interesting answers.</p>
+<blockquote>
+<p>&quot;Partner Success does a &#39;show &amp; tell&#39; where you just casually mention something you learned, dev/tech related. That was fun. We should do that on [Collector Experience].&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;Finally got to play with Redux in a production app, which I&#39;d be very happy to see implemented in <a href="https://github.com/artsy/positron">Positron</a>.&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;I&#39;ve been thinking a lot about GraphQL and what it could mean to the [Partner Success] team. Also thinking about what it means for Kinetic and how our projects talk to Gravity.&quot;</p>
+</blockquote>
+<p>Finally, what did people like most?</p>
+<blockquote>
+<p>&quot;Working with people that I normally don&#39;t get a chance to work with on daily basis and also working on the areas of our systems. The fact that now each engineer knows how to setup and run another part of our system by itself is a huge win.&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;The tight time period forces projects to be very granular. It also forces repo set-up time to be minimized (e.g., via setup/bootstrap scripts, docker, etc.).&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;I liked feeling like I was able to figure out a codebase that was completely new to me and add value even in the short time that we had to work with. It made me feel like something intimidating was actually within my reach and that made me feel smart. :)&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;I wasn&#39;t sure if we should expect to get much accomplished but was pleasantly surprised to ship a small but useful feature.&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;Awesome idea, it feels great to be part of the team that takes risks like this to increase teamwork and knowledge share among engineers and give engineers chance to get out of their comfort zone.&quot;</p>
+</blockquote>
+<p>Despite a few issues with onboarding and timing, it seems that most people found DevSwap to be valuable. This feedback gives us a lot to consider when planning the next one. We hope to bring it back soon!</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Kana Abe</span><span class="fn"><a href="https://github.com/kanaabe" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/kana_abe" target="_blank">@kana_abe</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/culture">culture</a>, <a href="/blog/categories/teams">teams</a>, <a href="/blog/categories/people">people</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

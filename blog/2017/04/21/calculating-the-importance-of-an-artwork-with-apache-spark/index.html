@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Calculating the Importance of an Artwork with Apache Spark - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2017/04/21/calculating-the-importance-of-an-artwork-with-apache-spark/">
+            <h2 class="entry-title">Calculating the Importance of an Artwork with Apache Spark</h2>
+            <time datetime="2017-04-21">Apr 21, 2017</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>How important is a single artwork within the artist&#39;s body of work? At Artsy we try to answer this question by
+extracting and scoring a set of features across roughly one million artworks. We call it an <em>iconicity</em> score and
+we calculate that in Apache Spark for the entire dataset in under 5 minutes.</p>
+<h3>Extracting Features</h3>
+<p>First, we retrieve artwork features (eg. artwork size or number of users that liked the work), artist features (eg.
+number of users following an artist), the origin of the work (eg. the work is in a museum) and art genome data (eg.
+an art historically important sculpture) from HDFS using Hive. Here&#39;s a subset of the query.</p>
+<pre><code class="language-scala">case class Artwork(
+  val id: Int,
+  val partnerType: String,
+  val artistFollowsCount: Long = 0
+) = {
+  def isMuseumWork: Boolean = {
+    partnerType == &quot;museum&quot;
+  }
+}
+
+def getArtworks(hc: HiveContext): RDD[Artwork] = {
+  hc.sql(
+    s&quot;&quot;&quot;
+     |SELECT
+     |  artwork.id,
+     |  partner.type,
+     |  artist_follows_count,
+     |FROM
+     |  db.artworks AS artwork
+     |LEFT JOIN db.partners partner
+     |  ON partner.id = partner_id
+     |LEFT JOIN db.artists artist
+     |  ON artist.id = artwork.artist_id
+     |LEFT JOIN (
+     |  SELECT follow_artists.artist_id, COUNT(*) AS artist_follows_count FROM db.follow_artists GROUP BY follow_artists.artist_id
+     |) artist_follows_count ON artist_follows_count.artist_id = artwork.artist_id
+    &quot;&quot;&quot;.stripMargin
+  ).rdd.map {
+    row =&gt;
+      Artwork(
+        id = row.getString(0)
+        partnerType = row.getString(1)
+        artistFollowsCount = row.getLong(2)
+      )
+  }
+}
+</code></pre>
+<p>Some features are binary and others require minor transforms. For example, the fact that the work belongs to a
+museum scores 1, and otherwise scores a 0.</p>
+<pre><code class="language-scala">case class Features(
+  val artworkId: Int,
+  val artistFollowsCount: Long = 0,
+  val isMuseumWork: Int = 0
+)
+
+def extractFeatures(artworks: RDD[Artwork]): RDD[Features] = {
+  artworks.map { artwork =&gt;
+    Features(
+      artworkId = artwork.id,
+      artistFollowsCount = artwork.artistFollowsCount,
+      isMuseumWork = if (artwork.isMuseumWork) 1 else 0
+    )
+  }
+}
+</code></pre>
+<p>Features are packed in a vector to become usable by the built-in Spark functions.</p>
+<pre><code class="language-scala">case class Features(
+   ...
+) = {
+  def vector: Vector = {
+    Vectors.dense(
+      numArtistFollowers.toDouble,
+      isMuseumWork.toDouble
+    )
+  }
+}
+</code></pre>
+<h3>Normalizing and Weighing Features</h3>
+<p>Since having 10,000 artist followers doesn&#39;t make a work 10,000 times more important than the fact that it belongs
+to a museum, we must normalize them for unit variance across the entire data set. This is also a good time to weigh
+some features more than others according to our understanding of the art world.</p>
+<pre><code class="language-scala">import org.apache.spark.mllib.feature._
+import org.apache.spark.mllib.linalg._
+
+def normalize(features: RDD[Features]): RDD[(Int, Vector)] = {
+  val scaler = new StandardScaler().fit(features.map(f =&gt; f.vector))
+
+  val weightAdjuster = new ElementwiseProduct(Vectors.dense(
+    0.5, // number of users following an artist is a popularity contest
+    2.0  // having a work in a museum is a big deal
+  ))
+
+  features.map { f =&gt;
+    (
+      f.artworkId,
+      weightAdjuster.transform(
+        scaler.transform(f.vector)
+      )
+    )
+  }
+}
+</code></pre>
+<h3>Scoring Artworks</h3>
+<p>The score is just the sum of the normalized and weighted features.</p>
+<pre><code class="language-scala">def score(normalizedFeatures: RDD[(Int, Vector)]): RDD[(Int, Double)] = {
+  normalizedFeatures.map {
+    f =&gt; (f._1, f._2.toArray.sum)
+  }
+}
+</code></pre>
+<h3>Storing Data</h3>
+<p>We write this data in JSON format to S3, then load it in a system that serves the Artsy API.</p>
+<h3>Conclusion</h3>
+<p>In our dataset this creates a nice distribution. Here&#39;s an example of iconicity across
+<a href="https://www.artsy.net/artist/banksy/works">works by the street artist Banksy</a>.</p>
+<p><img loading="lazy" src="/blog/images/2017-04-21-calculating-the-importance-of-an-artwork-with-apache-spark/banksy-iconicity.png" alt="banksy iconicity"></p>
+<p>We notably sort works by iconicity in <a href="https://www.artsy.net/search?q=banksy">search results</a> and in the carousel
+on top of artist pages. We also have made it available in our <a href="https://developers.artsy.net">public API</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/big-data">Big Data</a>, <a href="/blog/categories/apache-spark">Apache Spark</a>, <a href="/blog/categories/the-art-genome-project">the art genome project</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

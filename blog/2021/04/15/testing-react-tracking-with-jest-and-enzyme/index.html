@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Testing React Tracking with Jest and Enzyme - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2021/04/15/testing-react-tracking-with-jest-and-enzyme/">
+            <h2 class="entry-title">Testing React Tracking with Jest and Enzyme</h2>
+            <time datetime="2021-04-15">Apr 15, 2021</time>
+            <p class="meta-author"><span class="fn">matt-dole</span></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Recently, I needed to test a button that would make an analytics tracking call using
+<a href="https://github.com/NYTimes/react-tracking">react-tracking</a> and then navigate to a new page in a callback. This
+presented some challenges - I wasn&#39;t sure how to create a mocked version of react-tracking that would allow a
+callback to be passed.</p>
+<p>With some help from fellow Artsy engineers <a href="https://github.com/damassi">Christopher Pappas</a> and
+<a href="https://twitter.com/pvinis">Pavlos Vinieratos</a>, I got the tracking and testing to work. Here&#39;s how we did it.</p>
+<h1>A little context</h1>
+<p>This work took place in Volt, our partner CMS (it&#39;s sadly a private repository, but I&#39;ll do my best to paste in
+relevant code snippets so you&#39;re not totally in the dark). Volt has been around for a long time and has had several
+different client-side tracking implementations over the years. In this case, I wanted to take the opportunity to
+bring Volt up to standard with our other big apps, <a href="https://github.com/artsy/force/">Force</a> and
+<a href="https://github.com/artsy/eigen">Eigen</a>. They both use react-tracking and
+<a href="https://github.com/artsy/cohesion/">Cohesion</a>, our centralized analytics schema.</p>
+<p>Our use-case was a button that would navigate the user to a new page. The button had been implemented in a previous
+PR, and now we wanted to make it execute a tracking call before navigating.</p>
+<p>We use Segment for tracking, and their tracking setup relies on a JS snippet being available on your pages. That
+snippet sets a <code>window.analytics</code> property, which in turn
+<a href="https://segment.com/docs/connections/sources/catalog/libraries/website/javascript/#track">has a</a> <code>.track()</code>
+method. On a fundamental level, all of our tracking calls boil down to a call to <code>window.analytics.track()</code>. We
+pass a list of properties to <code>.track()</code>, Segment receives the event and properties, and the resulting JSON is
+stored in our data warehouse.</p>
+<h1>Adding react-tracking</h1>
+<p>First, there was a bit of setup required to get react-tracking working. The react-tracking package
+<a href="https://github.com/NYTimes/react-tracking#custom-optionsdispatch-for-tracking-data">assumes you&#39;re using Google Tag Manager by default</a>,
+but allows you to override that behavior with a custom <code>dispatch</code> function. In our case, we wrap our React apps in
+a <code>&lt;BaseApp&gt;</code> component, so we added a new <code>&lt;TrackerContextCohesion&gt;</code> component with a custom <code>dispatch</code> that would
+be available to all of our React apps:</p>
+<pre><code class="language-ts">import React from &quot;react&quot;
+import { track } from &quot;react-tracking&quot;
+
+// We&#39;re following the instructions from react-tracking&#39;s README on overriding the dispatch function
+const TrackerContextCohesion = track(
+  // This is blank because we&#39;re not actually tracking a specific event here, just modifying dispatch
+  // so that all components in the tree can use it
+  {},
+  {
+    dispatch: ({ data, options, callback }) =&gt; {
+      trackEvent(window.analytics.track(data.action, data, options, callback))
+    },
+  }
+)((props) =&gt; {
+  return props.children
+})
+
+export const BaseApp = (props) =&gt; {
+  return &lt;TrackerContextCohesion&gt;{props.children}&lt;/TrackerContextCohesion&gt;
+}
+</code></pre>
+<p>This allows us to make tracking calls in our components, including the passing of custom callback functions:</p>
+<pre><code class="language-ts">import { useTracking } from &quot;react-tracking&quot;
+import { Box, Button } from &quot;@artsy/palette&quot;
+
+// Assumes that MyComponent is wrapped in &lt;BaseApp&gt; wherever it&#39;s used, giving
+// it access to tracking context
+const MyComponent = () =&gt; {
+  const { trackEvent } = useTracking()
+
+  const handleClick = () =&gt; {
+    trackEvent({
+      data: { action: &quot;Click&quot;, somePropToTrack: &quot;andy-warhol&quot; },
+      options: {}, // Additional Segment options, e.g. integrations: { &#39;Intercom&#39;: false, }
+      callback: () =&gt; {
+        window.location.assign(&quot;/artworks&quot;)
+      },
+    })
+  }
+
+  return (
+    &lt;Box&gt;
+      &lt;Button onClick={handleClick}&gt;Track and navigate&lt;/Button&gt;
+    &lt;/Box&gt;
+  )
+}
+</code></pre>
+<p>Being able to pass a callback was especially important in our case. We realized that if we needed to track <em>and
+then navigate</em>, the callback was necessary. In our testing, we saw that if we simply tried to fire the tracking
+call then run <code>window.location.assign()</code> synchronously, the tracking call might not get executed before the
+navigation started, so we would effectively lose that event. Segment specifically
+<a href="https://segment.com/docs/connections/sources/catalog/libraries/website/javascript/#track">allows you to pass a callback</a>
+to their tracking function to their track function for this situation. They describe the optional <code>callback</code>
+parameter as:</p>
+<blockquote>
+<p>A function that is executed after a short timeout, giving the browser time to make outbound requests first.</p>
+</blockquote>
+<p>Thus, we pass the tracking data and the callback to the custom <code>track</code> call we implemented, and we&#39;re good to go.</p>
+<h1>The problem with testing</h1>
+<p>Our use-case is simple enough, but we wanted to make sure that when the button was pressed, we would both execute
+the tracking call and then navigate. A test checking that the navigation worked had already been implemented.
+However, after moving the <code>window.location.assign</code> call into a callback, our test started failing because our
+component was trying to execute a tracking call before navigating.</p>
+<p>The test that predated the addition of tracking looked like this:</p>
+<pre><code class="language-ts">import React from &quot;react&quot;
+import { mount } from &quot;enzyme&quot;
+import { MyComponent } from &quot;./MyComponent&quot;
+import { TestApp } from &quot;testing/components/TestApp&quot;
+
+window.location.assign = jest.fn()
+
+it(&quot;Navigates to artworks page&quot;, () =&gt; {
+  const wrapper = mount(
+    &lt;TestApp&gt;
+      &lt;MyComponent /&gt;
+    &lt;/TestApp&gt;
+  )
+
+  wrapper.find(&quot;Button&quot;).simulate(&quot;click&quot;)
+  expect(window.location.assign).toBeCalledWith(&quot;/artworks&quot;)
+})
+</code></pre>
+<p>So we were rendering our button, clicking on it, and expecting to try to navigate. How could we mock our tracking
+call while still executing a passed callback?</p>
+<h1>The final solution</h1>
+<p>Our mock ended up looking like this:</p>
+<pre><code class="language-ts">window.analytics = {
+  track: jest.fn(),
+}
+
+jest.mock(&quot;react-tracking&quot;, () =&gt; ({
+  useTracking: jest.fn(),
+  track: () =&gt; (children) =&gt; children,
+}))
+
+const trackEvent = jest.fn((args) =&gt; {
+  args.callback()
+})
+
+useTracking.mockImplementation(() =&gt; ({
+  trackEvent,
+}))
+</code></pre>
+<p>Let&#39;s break that down section by section. First:</p>
+<pre><code class="language-ts">window.analytics = {
+  track: jest.fn(),
+}
+</code></pre>
+<p>As noted above, all of our tracking calls assume <code>window.analytics</code> exists and that it has a <code>.track()</code> method. We
+started by mocking that setup.</p>
+<p>Next:</p>
+<pre><code class="language-ts">jest.mock(&quot;react-tracking&quot;, () =&gt; ({
+  useTracking: jest.fn(),
+  track: () =&gt; (children) =&gt; children,
+}))
+</code></pre>
+<p>Here we mock the <code>react-tracking</code> package and two specific methods it exports, <code>useTracking</code> and <code>track</code>. We made
+<code>useTracking</code> a Jest function - we&#39;ll flesh it out further a few lines farther down in the file.</p>
+<p>Then there&#39;s the mocking of <code>track</code>. To put it in words, our mock is: a function that returns a function that takes
+in <code>children</code> and returns those <code>children</code>. That might sound like gibberish at first blush, but essentially what
+we&#39;re doing is mocking the function composition we performed earlier when creating <code>TrackerContextCohesion</code>. We
+needed something that was the same shape as <code>react-tracking</code>&#39;s <code>track()</code>, but we don&#39;t care about overriding
+<code>dispatch</code> in our mocks.</p>
+<p>Last:</p>
+<pre><code class="language-ts">const trackEvent = jest.fn((args) =&gt; {
+  args.callback()
+})
+useTracking.mockImplementation(() =&gt; ({
+  trackEvent,
+}))
+</code></pre>
+<p><code>trackEvent</code> is a mock function that takes in an <code>args</code> object and executes <code>args.callback()</code>. We then update our
+<code>useTracking</code> mock to make it return a function that returns an object with a <code>trackEvent</code> property. What a
+mouthful! That sounds super confusing, but remember that we&#39;re trying to mock something that we actually use like
+this:</p>
+<pre><code class="language-ts">const { trackEvent } = useTracking()
+</code></pre>
+<p>So basically, our goal was to mock <code>trackEvent</code> and we needed to emulate the shape it has when it&#39;s exported by
+<code>react-tracking</code>. Hopefully that makes things a little clearer.</p>
+<p>After some tinkering and eventually getting the mocks to work in a single test file, we moved these mocked
+functions to a <code>setup.ts</code> file that all of our Jest tests load automatically. We chose to make these mocks
+available to all tests because then we wouldn&#39;t get surprising test failures if we, say, forgot that we were making
+a tracking call in a component and didn&#39;t explicitly mock the tracking calls in those tests.</p>
+<p>At the end of the day, we can use these mocked calls in our test files by doing the following:</p>
+<pre><code class="language-ts">import React from &quot;react&quot;
+import { mount } from &quot;enzyme&quot;
+import { MyComponent } from &quot;./MyComponent&quot;
+import { TestApp } from &quot;testing/components/TestApp&quot;
+import { useTracking } from &quot;react-tracking&quot;
+
+// This only works because we mock tracking in setup.ts, and we only need to
+// declare it because we want to check how many times it was called. Also, it
+// would break the rules of hooks (https://reactjs.org/docs/hooks-rules.html)
+// if it wasn&#39;t mocked. Tread cautiously!
+const { trackEvent } = useTracking()
+
+window.location.assign = jest.fn()
+
+it(&quot;Calls tracking and navigates to artworks page&quot;, () =&gt; {
+  const wrapper = mount(
+    &lt;TestApp&gt;
+      &lt;MyComponent {...props} /&gt;
+    &lt;/TestApp&gt;
+  )
+
+  wrapper.find(&quot;Button&quot;).simulate(&quot;click&quot;)
+  expect(trackEvent).toHaveBeenCalledTimes(1)
+  expect(window.location.assign).toBeCalledWith(&quot;/artworks&quot;)
+})
+</code></pre>
+<p>That&#39;s it! If you&#39;re trying to test something similar and found this post, I hope it helps you out. If so, or if
+you&#39;re still confused, leave a comment!</p>
+</div>
+        <p class="meta-author"><span class="fn">matt-dole</span></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/testing">testing</a>, <a href="/blog/categories/tracking">tracking</a>, <a href="/blog/categories/volt">volt</a>, <a href="/blog/categories/cms">cms</a>, <a href="/blog/categories/enzyme">enzyme</a>, <a href="/blog/categories/react-tracking">react-tracking</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

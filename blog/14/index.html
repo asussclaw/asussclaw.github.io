@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/01/25/mashing-maps/">
+        <h2 class="entry-title">Mashing Data, Making Maps</h2>
+        <time datetime="2017-01-25">Jan 25, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We have a lot of really awesome data. Things worth exploring, and visualizing. We have an entire team devoted to it, <a href="https://www.artsy.net/article/artsy-jobs-data-analyst">looks like they&#39;re hiring too</a>. Not all of the output of the data comes from that team though, 2 years ago our Director of Product Engineering, <a href="https://github.com/craigspaeth">Craig Spaeth</a> created a <a href="https://github.com/artsy/partner-map">static-site generator</a> that mapped our partners around the globe. Last week I&#39;ve been improving it.</p>
+<p><img loading="lazy" src="/blog/images/mappings/preview.gif" alt="An animated map of galleries"></p>
+<p>Projects like these happen in most companies, quick hacks for one offs that are opened 2 years later by someone completely different to build on top of it. In trying to follow <a href="http://programmer.97things.oreilly.com/wiki/index.php/The_Boy_Scout_Rule">the Boy Scout rule</a>, I&#39;ve cleaned it up and consolidated some other similar projects. This post is a rough road-map of what making <a href="https://github.com/artsy/partner-map/pull/3">this PR</a> looked like.</p>
+
+    <p><a href="/blog/2017/01/25/mashing-maps/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/01/13/xcode-8-fastlane-codesigning/">
+        <h2 class="entry-title">Xcode 8 Manual Codesigning with Fastlane</h2>
+        <time datetime="2017-01-13">Jan 13, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>New year, new deploy process! Late last year our mobile team completed the update to Swift 3 (and thus, the update to Xcode 8). The latest version of Apple&#39;s IDE includes a lovely feature: automating provisioning profile management! (Note: not sarcasm, the feature is really nice. Check out the <a href="https://developer.apple.com/videos/play/wwdc2016/401/">WWDC video</a> for an in-depth exploration.)</p>
+<p><img loading="lazy" src="/blog/images/2017-01-13-xcode-8-fastlane-codesigning/xcode-screenshot.png" alt="Automatic code signing settings"></p>
+<p>However, when I went to make our first <a href="http://artsy.github.io/blog/2015/12/15/Automating-Testflight-Deploys/">automated deploy</a> today, things didn&#39;t work; I got a somewhat cryptic error about code signing.</p>
+
+    <p><a href="/blog/2017/01/13/xcode-8-fastlane-codesigning/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/01/04/OSS-FAQ/">
+        <h2 class="entry-title">Open Source FAQ for Engineers</h2>
+        <time datetime="2017-01-04">Jan 4, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Yayoi Shionoiri</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We have a lot of Open Source code. For engineers without considerable experience in the open source realm, understanding some of the copyright issues around code ownership can be tricky. I&#39;ve been working with our CTO <a href="http://artsy.github.io/author/db/">dB.</a>, and our senior counsel <a href="http://www.theartgorgeous.com/yayoi-shionoiri/">Yayoi Shionoiri</a> on creating an open-source FAQ for engineers.</p>
+<h3>What is Open Source?</h3>
+<p>Open Source code is code that can be freely examined, used, adapted, and shared by all through a license that sets forth these principles.  The only potential limitation that an Open Source license is likely to impose is that future copies of the code (whether in adapted or un-adapted form) be themselves licensed in a manner consistent with the original license.  At Artsy, we are committed to making our engineering work <a href="http://code.dblock.org/2015/02/09/becoming-open-source-by-default.html">Open Source by default</a>.  A list of our Open Source projects can be <a href="http://artsy.github.io/open-source/">found here</a>.</p>
+
+    <p><a href="/blog/2017/01/04/OSS-FAQ/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/11/30/bringing-artsy-to-amazon-echo-alexa/">
+        <h2 class="entry-title">Bringing Artsy to Amazon Echo \&quot;Alexa\&quot;</h2>
+        <time datetime="2016-11-30">Nov 30, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>tl;dr You can try Artsy on your Amazon Echo now, say &quot;Alexa, enable Artsy&quot; or see <a href="http://alexa.artsy.net">alexa.artsy.net</a> for more info.</p>
+<p>With its powerful automatic speech recognizer, accurate natural language understanding and outstanding text-to-speech capabilities, the Amazon Echo, nicknamed &quot;Alexa&quot;, always impressed me. While not the first in its category and introduced in late 2014, Alexa was the first consumer device in my home to truly enable the conversation between human and machine. It was stationary, always listening for a wake word, and clearly outperformed all previous attempts when it came to the ability to receive commands from the other side of the apartment.</p>
+<p>Alexa knows about the weather, but it doesn&#39;t know much about art.</p>
+<p>In this post I&#39;ll dig a little inside the Alexa software platform and go over the technical details of bringing Artsy to the Echo, starting with a very simple &quot;Ask Artsy about Norman Rockwell.&quot;</p>
+<iframe width="280" height="280" src="https://www.youtube.com/embed/zi3OubNiV9U" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><p>Find the <a href="http://alexa.amazon.com/spa/index.html#skills/dp/B01MYLJO1N">Artsy skill in the Alexa app</a> and <a href="https://github.com/artsy/elderfield">the complete Skill code on Github</a>. And if you just want to learn to write a skill quickly, watch <a href="https://www.youtube.com/watch?v=pzM4jv7k7Rg">@dblock live-code a skill in this video</a>.</p>
+
+    <p><a href="/blog/2016/11/30/bringing-artsy-to-amazon-echo-alexa/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/11/14/JS-Glossary/">
+        <h2 class="entry-title">JavaScript Glossary for 2017</h2>
+        <time datetime="2016-11-14">Nov 14, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Getting to grips with the entire JavaScript ecosystem is a tough job when you&#39;re getting started. Coming from the native mobile space, there&#39;s a lot to learn. I&#39;ve spent a few months immersed in the environment now, and can try summerize a lot of topics. This should make it easier to find more information when you need it. This post is semi-opinionated, with links for further reading so you can get a different perspective too.</p>
+<p>This post focus specifically on the JavaScript tooling around React Native projects, but is applicable to all JavaScript projects. </p>
+
+    <p><a href="/blog/2016/11/14/JS-Glossary/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/11/02/improving-page-speed-with-graphql/">
+        <h2 class="entry-title">Improving Page Speed with GraphQL</h2>
+        <time datetime="2016-11-02">Nov 2, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Kana Abe</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This past year, our team started using a GraphQL orchestration layer that connects various APIs with multiple
+front-end apps including <a href="http://artsy.github.io/blog/2016/06/19/graphql-for-mobile">iOS</a>. It also handles caching
+and extracts some business logic out of our client apps. This helped us not only to be more consistent with the way
+we fetch data across apps, but also improved developer happiness and even bridged teams by having our web and iOS
+developers work with the same API layer. This got me thinking what other problems GraphQL could solve at Artsy.</p>
+<p>I work on the Publishing Team at Artsy, and we&#39;ve recently been focused on page speed as a KPI. With so many ways
+of measuring speed, it&#39;s a daunting task but for this post, I&#39;ll focus on the way we handled things on the
+server-side and how integrating GraphQL on our API improved page speed.</p>
+
+    <p><a href="/blog/2016/11/02/improving-page-speed-with-graphql/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/10/26/jwt-artsy-journey/">
+        <h2 class="entry-title">JSON Web Tokens: Artsy's Journey</h2>
+        <time datetime="2016-10-26">Oct 26, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>At Artsy we currently have thousands of client applications hitting our API and requesting authentication. When a user successfully authenticates through one of these clients, we want to embed basic user and application data in the resulting token rather than have to look up a session ID in the database on each request. For that we want to use JWT.</p>
+<p>JWT (JSON Web Token) is a self-contained, secure and standard way of transmitting data between applications and clients as JSON objects. Using JWTs lets us use a standardized technology to cut our authentication workflow down by one round-trip.</p>
+<p>We&#39;ve recently switched our authentication flow to use <a href="https://jwt.io">JWT</a>, and I&#39;m going to cover what they are, how we&#39;ve used them and how we&#39;re handling the transition.</p>
+
+    <p><a href="/blog/2016/10/26/jwt-artsy-journey/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/10/14/Accessing-the-Source-Code-from-your-Simulator/">
+        <h2 class="entry-title">Accessing the app's Source Code from your Simulator</h2>
+        <time datetime="2016-10-14">Oct 14, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In the last few months twice I&#39;ve wanted to access the source code of our application. The first time I did it I came up with a pretty neat hack, but it wouldn&#39;t really work in many places. The second time however, I <a href="https://twitter.com/orta/status/786470282093625344">asked the internet</a>, and the <a href="https://twitter.com/saniul/status/786470857635827712">internet</a> <a href="https://twitter.com/0xced/status/786619335116750848">replied</a>.</p>
+<p>TLDR: You can use your <a href="https://github.com/artsy/emission/pull/350/commits/2a39c743bcaaf2e3b848ad60621198f40365fdd2">project&#39;s scheme</a> to expose derived Xcode environment variables to your source code.</p>
+<p>The rest of the blog post is a little bit about <em>why</em> I wanted to do that and what I did with it.</p>
+
+    <p><a href="/blog/2016/10/14/Accessing-the-Source-Code-from-your-Simulator/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/10/08/eidolon-deploy-process/">
+        <h2 class="entry-title">The Eidolon Deploy Process</h2>
+        <time datetime="2016-10-08">Oct 8, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Since we <a href="http://artsy.github.io/blog/2014/11/13/eidolon-retrospective/">originally built</a> Eidolon – an auction bidding kiosk app – the project has largely remained in maintenance mode. Eidolon was one of the first projects that we used automated deploys for, and the deploy process has remained largely unchanged. I believe this stability of the deploy process is a testament to how well the automated deploys have gone. </p>
+<p>This post is going to detail the mechanics of automated deploys for an enterprise-distributed iOS application, discuss lessons we learned and applied to other projects&#39; deploy processes, and describe some of the changes we&#39;d like to make. Our project is entirely open source, so you can check out any part of the code on your own or <a href="https://github.com/artsy/eidolon/issues/new">open an issue</a> with questions.</p>
+
+    <p><a href="/blog/2016/10/08/eidolon-deploy-process/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/09/22/professional-development-at-artsy-engineering/">
+        <h2 class="entry-title">Professional Development at Artsy Engineering</h2>
+        <time datetime="2016-09-22">Sep 22, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Alan Johnson</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In considering an offer to join us at Artsy, one of our newest incoming engineers asked me a great question: <em>How does the tech team do professional development?</em></p>
+<p>As I thought about it, I began to realize that the answer is “a lot”! Most of our efforts evolved organically. Someone had an idea, and people rallied around it. I thought it would be useful to share, in case others are inspired by what&#39;s caught on here. Here are some of the things we do.</p>
+
+    <p><a href="/blog/2016/09/22/professional-development-at-artsy-engineering/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/13/" class="previous">Newer</a>
+    <span class="page_number">Page: 14 of 28</span>
+    <a href="/blog/15/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

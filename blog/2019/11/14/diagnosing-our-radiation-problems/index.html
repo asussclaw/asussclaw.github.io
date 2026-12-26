@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Diagnosing our Radiation Problems - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/11/14/diagnosing-our-radiation-problems/">
+            <h2 class="entry-title">Diagnosing our Radiation Problems</h2>
+            <time datetime="2019-11-14">Nov 14, 2019</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Email! Electronic mail! What a concept! Like many companies, Artsy has built products on top of email, but this is
+a decision that (like many companies) Artsy periodically regrets. But overall, our email systems work well!</p>
+<p>But what about when it doesn&#39;t? Well that&#39;s what today&#39;s blog post is about: what happens when things break and you
+don&#39;t know why?</p>
+<p>I have learned a lot
+<a href="https://artsy.github.io/blog/2018/05/30/my-first-week-on-call/">since my first on-call shift</a>, but going on call
+still gives me a little stage fright. As I start a shift, I&#39;m on the look-out for things that might break, and soon
+after starting a recent on-call shift, &quot;breaking&quot; is exactly what things did.</p>
+<p><img loading="lazy" src="/blog/images/2019-11-07-diagnosing-our-radiation-problems/alert.png" alt="Screenshot of Slack alert"></p>
+<p>We got an automated alert on Slack that one of our email services, code-named &quot;Radiation&quot;, had really high response
+times. We <em>then</em> received an alert that too many requests to Radiation were failing completely. Yikes. The next
+twenty two hours was a deep dive into Heroku, New Relic, Rails, and PostgreSQL, all to isolate the problem and
+produce a solution.</p>
+<p>The nice thing about email, as a protocol, is that it&#39;s based on a store-and-forward concept. That means that if a
+message delivery fails, email servers will try again later (typically with an exponential backoff). SendGrid, our
+email processor, has built their REST API around this same store-and-forward concept. While the Radiation server
+was unresponsive, SendGrid wouldn&#39;t receive successful HTTP responses from the webhook deliveries, so it would
+attempt to re-deliver the failing emails later. Email deliveries would be delayed, but the emails themselves would
+not be dropped. We wasted no time addressing the problem, but we were also confident that once we fixed the issue,
+the data would be okay.</p>
+<p>After the alert, Ashkan (Radiation&#39;s point-person) and I communicated with our colleagues (engineers and affected
+non-engineers) about the problem. With the help of Chung-Yi, we began investigating the immediate problem (with a
+focus on <em>mitigating</em> it, rather than necessarily <em>fixing</em> it). Oh, we tried it all: spinning up more Heroku Dynos
+to handle requests, increasing concurrency on the individual Dynos, restarting Redis and PostgreSQL stores. Each
+time, things would work briefly before the Radiation API would begin timing out again. More accurately, the
+requests sent to Radiation were taking longer than the Heroku router was giving them (30 seconds) before the router
+gave up and timed out the request. We started examining the Radiation code and database (keeping our <em>ion the
+prize</em>: mitigation).</p>
+<p>Ashkan investigated slow database queries. We added new PostgreSQL indexes to speed up queries, and restructured
+others to avoid expensive joins. Unfortunately, all this accomplished was extending the time after a Dyno reboot
+that things would work (before beginning to timeout again). Because
+<a href="https://artsy.github.io/blog/2017/05/30/database-encryption/">Artsy stores emails as encrypted-at-rest</a>, it was
+difficult to pinpoint which exact message could be causing the timeouts. And Radiation itself didn&#39;t have much in
+the way of logging, which would normally help us debug the problem.</p>
+<p>It was frustrating to try to fix something but only manage to improve how long it took to break again. We had
+enhanced Radiation&#39;s performance to the point where it was taking 10 minutes after a Dyno reboot to begin timing
+out again, up from 30 seconds at the beginning of the incident. Despite an afternoon and evening spent trying to
+fix the problem, we were stuck. We decided that the best course of action was a good night&#39;s sleep; we would ask
+for help in the morning.</p>
+<p>The next day, Ashkan and I got <em>up and atom</em> to address the problem. We brought my on-call partner Devon up to
+speed, detailing the incident symptoms and what we had tried so far. While Devon and Ashkan worked on additional
+logging and new timeout strategies, I took another approach.</p>
+<p>Artsy has been moving to <a href="https://www.datadoghq.com">DataDog</a> for server performance monitoring, but Radiation was
+still using <a href="https://newrelic.com">New Relic</a>. My background is in iOS app development and I had never really dug
+into New Relic before, but I <em>am</em> very experienced at profiling iOS applications, and the Ruby and Objective-C
+runtimes have more in common than they have have differences. I used New Relic to profile a production Radiation
+Dyno for five minutes and, to our collective surprise, we found that more than 90% of CPU time was being spent in
+<a href="https://github.com/thoughtbot/griddler/blob/ff2ad16949bf5190f93df1a3e83eb0192f136c6d/app/controllers/griddler/emails_controller.rb#L4-L10">an innocuous function of a dependency</a>,
+the open source library <a href="https://github.com/thoughtbot/griddler">Griddler</a>.</p>
+<p>Artsy uses Griddler to parse and sanitize emails that we receive from <a href="https://sendgrid.com">SendGrid</a>. Griddler
+contained the problematic code, which was responsible for parsing email responses from threaded replies. So if an
+email body received by Radiation looks like this:</p>
+<pre><code>This is the most recent reply in this email conversation.
+
+On September 28th, 2019, Someone Else Wrote:
+
+[The rest of the email thread]
+</code></pre>
+<p>Then Griddler parses out the string &quot;This is the most recent reply in this email conversation.&quot; for Radiation to
+process. This is really important because some of the threads in Radiation are <em>thousands</em> of emails long. In fact,
+I learned that Radiation has Artsy&#39;s largest production database.</p>
+<p>Griddler does this processing via regular expressions. Ashkan had the insight to look for existing issues from
+other Griddler users who ran into similar problems, and to our delight,
+<a href="https://github.com/thoughtbot/griddler/pull/310">we found a pull request</a> that appeared to address the <em>exact</em>
+issue that we were having.</p>
+<p>It turns out that emails with large amounts of repeated newline characters would totally stall Griddler&#39;s regex.
+Heroku&#39;s router would timeout any request after 30 seconds, but would leave the Ruby code churning on that regex.
+That would leave the Rails server unable to respond to subsequent HTTP requests, causing more timeouts. And because
+of email&#39;s store-and-forward nature, SendGrid would begin sending more problematic emails pretty quickly after any
+Radiation reboot. A small change to add a regex group was all that was necessary to fix the issue.</p>
+<p>Phew! We forked Griddler to Artsy&#39;s GitHub organization and applied the change from the pull request. We were
+concerned about security implications of using a different regex, but my
+<a href="https://artsy.github.io/blog/2018/02/06/apogee-technical-retrospective/">previous work in regular expressions</a>
+helped me vet the change. We pointed Radiation&#39;s Gemfile to Artsy&#39;s fork and deployed the change.</p>
+<p><img loading="lazy" src="/blog/images/2019-11-07-diagnosing-our-radiation-problems/heroku.png" alt="Screenshot of Heroku Dashboard, indicating a drop in load"></p>
+<p>Then, we waited. Would the system start timing out again? It took a half hour for any of us to breathe a sigh of
+relief. But things appeared to be stable: response times were normal and Dyno load dropped precipitously. Our
+<em>Curie</em> worked. (Okay, enough radiation puns.)</p>
+<p>During our weekly incident review, Devon guided the rest of our team through our incident response and what we
+learned. Radiation is now in a much better state, so that future problems will be easier to track down. We
+responded to the Griddler pull request, encouraging the maintainers to merge the commit so other teams would avoid
+this problem. The incident review meeting explored a number of options to mitigate future issues, including
+migrating Radiation to our Kubernetes cluster, and Sam (our VP of Engineering) suggested writing this post. So here
+we are.</p>
+<p>Ashkan also followed up with peer feedback for Devon, Chung-Yi, and myself. In part, it read:</p>
+<blockquote>
+<p>It&#39;s rare and odd to say dealing with incident was fun, but with your help it actually was productive and fun.</p>
+</blockquote>
+<p>Which, honestly? One of my proudest accomplishments at Artsy.</p>
+<p>In the end, we solved the problem and restored access to our email systems in under 24 hours. We kept our cool, we
+communicated effectively with our non-engineering colleagues, and we learned a lot. What more could you want from a
+Radiation incident?</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/databases">databases</a>, <a href="/blog/categories/encryption">encryption</a>, <a href="/blog/categories/email">email</a>, <a href="/blog/categories/team">team</a>, <a href="/blog/categories/people">people</a>, <a href="/blog/categories/best-practices">best practices</a>, <a href="/blog/categories/culture">culture</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

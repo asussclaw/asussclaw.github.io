@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TypeScript magic - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2023/03/01/typescript-magic/">
+            <h2 class="entry-title">TypeScript magic</h2>
+            <time datetime="2023-03-01">Mar 1, 2023</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Pavlos Vinieratos</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>At Artsy, we love TypeScript. We use it in most of our node/web/mobile repos.
+Today, I want to talk about a specific case we found while trying to make our
+types more strict on <a href="https://github.com/artsy/palette-mobile">palette-mobile</a>,
+which is our Design System for React Native.</p>
+<p>Check this out:</p>
+<pre><code class="language-ts">const welp: &quot;hello&quot; | &quot;world&quot; | string // `welp` is of type `string`.
+</code></pre>
+<p>Like the comment says, even though we have two specific strings, the fact that
+we do a union with <code>string</code>, makes <code>welp</code> have a type of just <code>string</code>. This is
+because both <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code> are strings, and the union tends to go to
+the type that includes the most.</p>
+<p>Think of set theory and bubbles.</p>
+<figure class="illustration">
+  <img loading="lazy" src="/blog/images/2023-02-20-typescript-magic/hello-world.png">
+</figure><p><code>&quot;hello&quot;</code> is a type by itself, and <code>&quot;world&quot;</code> is a type by itself. Unioning them
+together gives us a new type, which is a bubble that contains both <code>&quot;hello&quot;</code> and
+<code>&quot;world&quot;</code>. In that <code>&quot;hello&quot; | &quot;world&quot;</code> union bubble, we see both <code>&quot;hello&quot;</code> and
+<code>&quot;world&quot;</code> types as subsets.</p>
+<p>The <code>string</code> bubble contains all strings, so it contains <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code>
+and <code>&quot;hello&quot; | &quot;world&quot;</code>, so the union of them with string is string.</p>
+<figure class="illustration">
+  <img loading="lazy" src="/blog/images/2023-02-20-typescript-magic/string.png">
+</figure><p>That is usually ok, but for our case, it didn&#39;t work. Here is what we wanted to
+do.</p>
+<h2>The problem</h2>
+<p>In our Design System, we have certain color, named like <code>black100</code>, <code>black80</code>,
+<code>blue100</code>, <code>red150</code> etc. We can have a type like</p>
+<pre><code class="language-ts">type ColorDSValue = &quot;black100&quot; | &quot;black80&quot; | &quot;blue100&quot; | &quot;red150&quot; // | etc
+</code></pre>
+<p>and that works great. We get to have autocomplete, typechecking, all the good
+stuff that TypeScript brings.</p>
+<p>But we also want to support any other string, like <code>&quot;#000000&quot;</code>, <code>&quot;#000&quot;</code>,
+<code>&quot;rgb(0,0,0)&quot;</code>, <code>&quot;rgba(0,0,0,0.5)&quot;</code>, <code>&quot;hsl(0,0%,0%)&quot;</code>, <code>&quot;hsla(0,0%,0%,0.5)&quot;</code>.
+Ok, you might say, just make more types like</p>
+<pre><code class="language-ts">type ColorHexValue = `#${string}`
+type ColorRGBValue = `rgb(${number},${number},${number})`
+type ColorRGBAValue = `rgba(${number},${number},${number},${number})`
+type ColorHSLValue = `hsl(${number},${number}%,${number}%)`
+</code></pre>
+<p>and so on. That&#39;s great. So far, so good.</p>
+<p>We also want to make sure CSS color names are accepted. So then we add something
+like</p>
+<pre><code class="language-ts">type ColorCSSString = &quot;red&quot; | &quot;blue&quot; | &quot;hotpink&quot; // | etc
+</code></pre>
+<p>and now we have a type with all the values. That seemed ok, but it also felt a
+bit too much. If CSS names change, we need to update. Also what we wanted to do
+is actually have autocomplete and typechecking for our DS values, and just leave
+it loose for all the rest.</p>
+<p>So we tried</p>
+<pre><code class="language-ts">type ColorDSValue = &quot;black100&quot; | &quot;black80&quot; | &quot;blue100&quot; | &quot;red150&quot; // | etc
+type ColorOtherString = string
+
+type Color = ColorDSValue | ColorOtherString
+</code></pre>
+<p>but we ended up with <code>Color</code> being just <code>string</code>, which automatically means no
+autocomplete and no typechecking.</p>
+<h2>Now check this out!</h2>
+<pre><code class="language-ts">const wow: (&quot;hello&quot; | &quot;world&quot;) | (string &amp; {}) // `wow` is of type `&quot;hello&quot;` or `&quot;world&quot;` or `string`.
+</code></pre>
+<p>This weird-looking intersection of <code>string &amp; {}</code> makes it so that the specific
+strings <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code> are distinguished from <code>string</code> as a whole type.</p>
+<p>The way this works is this:</p>
+<ul>
+<li>the intersection of <code>string</code> and <code>{}</code> (which is <code>string &amp; {}</code>), is essentially
+the same as <code>string</code>, but it is a new type, different from <code>string</code>.</li>
+<li>the union of <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code> is <code>&quot;hello&quot; | &quot;world&quot;</code>, which is a new
+type, different from <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code>. It contains both.</li>
+<li>the union of <code>&quot;hello&quot; | &quot;world&quot;</code> and <code>string</code> expands the type to <code>string</code>,
+since that is the common type. <code>&quot;hello&quot;</code>, <code>&quot;world&quot;</code>, and <code>&quot;hello&quot; | &quot;world&quot;</code>,
+all inherit from <code>string</code>.</li>
+<li>the union of <code>&quot;hello&quot; | &quot;world&quot;</code> and <code>string &amp; {}</code> is
+<code>&quot;hello&quot; | &quot;world&quot; | (string &amp; {})</code>, which is a new type, different from just
+<code>string</code>. This is because <code>&quot;hello&quot;</code> and <code>&quot;world&quot;</code> DO NOT inherit from
+<code>string &amp; {}</code>, so they are distinguished from <code>string &amp; {}</code> as a whole type.</li>
+</ul>
+<p>With this type trick, essentially we can tell the type system that we want
+specific string, but also any other string.</p>
+<p>Here is a complete view of the sets.</p>
+<figure class="illustration">
+  <img loading="lazy" src="/blog/images/2023-02-20-typescript-magic/everything.png">
+</figure><p>It seems pretty funky that <code>string</code> and <code>string &amp; {}</code> are same in a way, but
+different in another way. They both tell the type system that any string is
+accepted. But one is inherited by every type that is a string (like
+<code>type Hi = &quot;hello&quot;</code>), where as the other is not inherited, so they are
+distinguished from each other.</p>
+<p>That is so cool to me! I wanted to do this and didn&#39;t even have the words to
+describe it, I didn&#39;t know how to google it. We kind of found it accidentally.</p>
+<p>This is so so useful for types or props where you want the general type for
+support (<code>string</code>), but you also want the specific type for autocomplete
+(<code>&quot;black100&quot;</code>). It made my whole week when I figured that out and made that
+color type.</p>
+<p>Here is the final type:</p>
+<pre><code class="language-ts">type ColorDSValue = &quot;black100&quot; | &quot;black80&quot; | &quot;blue100&quot; | &quot;red150&quot; // | etc
+type ColorOtherString = string &amp; {}
+
+type Color = ColorDSValue | ColorOtherString
+</code></pre>
+<p>Now we have autocomplete and typechecking.</p>
+<h2>Final thoughts</h2>
+<p>This is such a useful little TypeScript trick. Thanks to
+<a href="https://github.com/MrSltun">Sultan</a> for finding this. He found it in a
+<a href="https://github.com/microsoft/TypeScript/issues/29729#issuecomment-567871939">TypeScript issue</a>.
+Then we tried it and figured out how to work with this, and how to make our type
+exactly what we wanted, for the best DX we can get.</p>
+<p>Link to palette-mobile, where we use this type:
+<a href="https://github.com/artsy/palette-mobile/blob/v11.0.0/src/types.ts#L17">link</a></p>
+<p>Link to a TypeScript playground with the examples:
+<a href="https://www.typescriptlang.org/play?#code/MYewdgzgLgBA7gUwDYAcBcMBEALZSSYwA+WcIATkgCaEnTkCWYA5jALxa5L6YBQvUAJ4oEMAMIh85ACIBlAGoBDJAFdRHTACMki4AGsAjAAYjtLNt16AHKeLnVCY7ZKZyCKgYCstgPQ+7CFDAAsKiAEKKVBJSAPJQuOSyUIws7DD0TMz8QiIwEVGSFGnRFHJKDnb5JeRxCUkpWbygkLCakdUYVYXkaTiKEDBgIDCKKlAgoAC2KEiBCHz8zdDwIHAYABQ4eAR2mGSUNACUdusZqQBkMADeAL7HGlw82aEwAOIgIAWx8QiJyZlpM6sS63Z65d6farFbplZRqOwQr4UWq-eqZRbgZbMD5I8gYRFQh79EZjCYgaazKAIAB0MGSgjpw2A2EULFE8QYAyBMAS7OGFn0TgAhHwgA">link</a></p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Pavlos Vinieratos</span><span class="fn"><a href="https://pvin.is" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/pvinis" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/pvinis" target="_blank">@pvinis</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/typescript">TypeScript</a>, <a href="/blog/categories/types">Types</a>, <a href="/blog/categories/tools">Tools</a>, <a href="/blog/categories/palette">Palette</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

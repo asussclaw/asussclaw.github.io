@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/12/31/echo-supporting-old-app-versions/">
+        <h2 class="entry-title">Echoes From the Past: Supporting Old App Versions</h2>
+        <time datetime="2020-12-31">Dec 31, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://artsy.github.io/blog/2020/03/02/ios-deploys-super-weird-totally-normal/">In, a recent blog post</a>, I discussed a fundamental difference between web and iOS deployments. Web software is deployed to servers that are under your control, while iOS software is deployed to users&#39; devices that you have <em>no</em> control over. This distinction really changes how you think about the code that you ship, because that code could be running indefinitely on devices that never get updated.</p>
+<p>The previous post focused on this distinction through the lens of accidentally shipping (and then fixing) a bug. This focus on bugs is important, but focusing <em>only</em> on bugs left me unable to articulate an important, nuanced distinction between hosting code and shipping app binaries. So let&#39;s dive in.</p>
+
+    <p><a href="/blog/2020/12/31/echo-supporting-old-app-versions/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/12/09/share-your-knowledge/">
+        <h2 class="entry-title">Knowledge Shares For Great Good</h2>
+        <time datetime="2020-12-09">Dec 9, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Sharing knowledge! What a concept! <a href="/blog/2020/09/29/becoming-mobile-first-at-artsy/">In my recent blog post</a>, I discussed &quot;Knowledge Share&quot; meetings (also known simply as &quot;Knowledge Shares&quot;, or abbreviated &quot;KS&quot;) and I want to dive deeper into them today. Last time, I described them as follows:</p>
+<blockquote>
+<p>Knowledge Shares are a <u>structured</u> time to facilitate <u>unstructured learning</u>. Anyone can bring a topic to Knowledge Share, from a ticket that they&#39;re stuck on to an idea they have to a neat trick they recently learned.</p>
+</blockquote>
+<p>These meetings were really instrumental in ramping up the Mobile Experience team, but their history goes back a bit further. Today, we&#39;re going to discuss the origins of Knowledge Shares at Artsy, how they&#39;ve evolved, the value they provide us as engineers, and how I&#39;d recommend you adopt them on your team.</p>
+<p>Let&#39;s go!</p>
+
+    <p><a href="/blog/2020/12/09/share-your-knowledge/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/09/29/becoming-mobile-first-at-artsy/">
+        <h2 class="entry-title">Becoming Mobile First</h2>
+        <time datetime="2020-09-29">Sep 29, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>It was a Wednesday, mid-summer 2019. I don&#39;t know which Wednesday specifically, but I know that it was <em>a</em>
+Wednesday because I was attending Artsy&#39;s weekly all-hands meeting. Two hundred colleagues were also there (many
+dialing in remotely) and we were all listening to
+<a href="https://files.artsy.net/documents/artsy-names-new-ceo.pdf">Artsy&#39;s new CEO</a> talk about the company&#39;s direction.
+Mike Steib had only been around for a few months at that point, getting to know the business. He was talking about
+the product direction, and I was listening intently.</p>
+<p>With Artsy&#39;s iOS app, I knew there were only really two directions we could go. As I listened, I reflected on how
+we had gotten here.</p>
+
+    <p><a href="/blog/2020/09/29/becoming-mobile-first-at-artsy/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/08/31/relay-pagination-containers-demystified/">
+        <h2 class="entry-title">Relay Pagination Containers Demystified</h2>
+        <time datetime="2020-08-31">Aug 31, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In 2017, Artsy adopted <a href="https://relay.dev/en/">Relay</a> in both its front-end web and iOS codebases (using React and
+React Native, respectively). Generally speaking, this investment has turned out very well for us! Relay empowers
+product teams to quickly iterate on new features and to share common infrastructure across web and iOS codebases.
+However, most of the original engineers who pioneered using Relay at Artsy have since moved on to their next role;
+this has left a knowledge gap where Artsy engineers are comfortable <em>using</em> Relay, but they don&#39;t totally
+understand how it works.</p>
+<p>This is a problem as old as software engineering itself, and it has a simple solution: learn and then teach others.
+We&#39;ll be driving a peer learning group centering around Relay, but today we are going to dive into the part of
+Relay that comes up the most in requests for pairing: getting Relay pagination to work. (Note: we&#39;re going to use
+plain old Relay and not <a href="https://github.com/relay-tools/relay-hooks">relay-hooks</a>.)</p>
+
+    <p><a href="/blog/2020/08/31/relay-pagination-containers-demystified/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/08/21/review-apps-post/">
+        <h2 class="entry-title">Servers for Everyone: Review Apps @ Artsy</h2>
+        <time datetime="2020-08-21">Aug 21, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Levenson</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This blog post is going to motivate and describe Artsy&#39;s adoption and evolution
+of the usage of review apps.</p>
+<p>This first part of this post covers a couple of common problems where
+topic-specific servers (i.e. review apps) are useful.</p>
+<p>The rest of the post describes Artsy&#39;s history with review app automation via
+incremental problem solving and the composition of a few well-known technologies.</p>
+
+    <p><a href="/blog/2020/08/21/review-apps-post/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/08/11/improve-pull-requests-by-including-valuable-context/">
+        <h2 class="entry-title">Improve Pull Requests By Including Valuable Context</h2>
+        <time datetime="2020-08-11">Aug 11, 2020</time>
+        <p class="meta-author"><span class="fn">steve-hicks</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Code review is an engineering process that has benefited greatly from a move toward asynchronous communication.
+Long ago, engineering teams would sit in a room with code on a projector to review changes together. 😱 For many
+teams this led to batching code reviews or even skipping them altogether. 😱😱</p>
+<p>Today, most engineering teams use incredible tools like GitHub or GitLab to review changes through Pull Requests
+(PRs). The greatest advantage of PRs is that the review can happen when it&#39;s convenient for the reviewer:
+asynchronously. Asynchronous communication isn&#39;t all sunshine and unicorns, though. Notably, it lacks the ability
+to course-correct when context is misunderstood.</p>
+
+    <p><a href="/blog/2020/08/11/improve-pull-requests-by-including-valuable-context/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/07/23/from-engineering-to-product-management-and-back-again/">
+        <h2 class="entry-title">From engineering to product management, and back again</h2>
+        <time datetime="2020-07-23">Jul 23, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Will Doenlen</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>A year and a half ago I decided to become a product manager after 5 years as a software engineer. This past June,
+however, I decided to switch back into engineering.</p>
+<p>What happened, and what did I learn?</p>
+
+    <p><a href="/blog/2020/07/23/from-engineering-to-product-management-and-back-again/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/04/01/team-working-agreements/">
+        <h2 class="entry-title">Team Working Agreements</h2>
+        <time datetime="2020-04-01">Apr 1, 2020</time>
+        <p class="meta-author"><span class="fn">steve-hicks</span><div class="meta"><span class="byline author vcard"><span class="fn">Adam Iskounen</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Good team culture strives for cohesion. Once organizations get large enough, a tension emerges between the culture
+of individual teams and the culture of the larger organization. How do you achieve team cohesion across small teams
+<em>and</em> the larger organizations they comprise?</p>
+<p>The culture at Artsy is driven by every team member, not mandated or handed down from above. This adds another
+level of tension, between individuals and their smaller teams. Team working agreements embrace that tension to
+provide a framework for converting tension into healthy culture.</p>
+
+    <p><a href="/blog/2020/04/01/team-working-agreements/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/03/02/ios-deploys-super-weird-totally-normal/">
+        <h2 class="entry-title">iOS Deploys: Super Weird And Totally Normal</h2>
+        <time datetime="2020-03-02">Mar 2, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Software deploys! What a concept. You have some code running somewhere, and you need to get it running somewhere
+else. What could possibly go wrong? While web developers have become accustom to some <em>really slick</em> deploy
+processes, iOS developers have to work within some very different constraints.</p>
+<p>Today I want to explore the differences between deploying iOS software and front-end/back-end web software. Some of
+these differences are inherent to how the code gets executed, and some of the differences are incidental to choices
+that Apple has made. These are constraints that iOS developers need to work within. As Artsy has adopted React
+Native over the past four years, we have had more and more of our web engineering colleagues contributing to our
+iOS app. For these web engineers, getting familiar with the iOS deploy constraints is as important as getting to
+know Xcode and CocoaPods.</p>
+
+    <p><a href="/blog/2020/03/02/ios-deploys-super-weird-totally-normal/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/02/20/deploying-canaries-with-auto/">
+        <h2 class="entry-title">Deploying canaries with auto</h2>
+        <time datetime="2020-02-20">Feb 20, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Coordinating changes across many packages in the node ecosystem can be quite the challenge. You can use <code>npm link</code>
+or <code>yarn link</code> to create a symlink of the package you&#39;re developing on into another package, but it
+<a href="https://github.com/yarnpkg/yarn/issues/1761#issuecomment-259706202">has some drawbacks</a>. If you&#39;re doing local
+development and need to rapidly see updates and <code>yarn link</code> isn&#39;t working out there&#39;s always tools like
+<a href="https://github.com/whitecolor/yalc#yalc">yalc</a> to help you out. That&#39;s really only for local development though.</p>
+<p>What if you need to test packages together in a staging environment? Generally the approach would to be to deploy a
+<a href="https://martinfowler.com/bliki/CanaryRelease.html">canary</a> version to npm that you can use in your staging
+environment. I&#39;ll go over how to do that and how Artsy automates it.</p>
+
+    <p><a href="/blog/2020/02/20/deploying-canaries-with-auto/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/2/" class="previous">Newer</a>
+    <span class="page_number">Page: 3 of 28</span>
+    <a href="/blog/4/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

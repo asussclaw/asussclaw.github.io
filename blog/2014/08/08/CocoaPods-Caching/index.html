@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Using CocoaPods Caching with Travis CI - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2014/08/08/CocoaPods-Caching/">
+            <h2 class="entry-title">Using CocoaPods Caching with Travis CI</h2>
+            <time datetime="2014-08-08">Aug 8, 2014</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>As <a href="http://artsy.github.io/blog/2014/08/07/taking-a-snapshot-with-second-curtain/">Ash said earlier</a> we like using Continuous Integration. Today I spent a large amount of time migrating us to use the new CocoaPods caching system in Travis CI. To make up for my lost time I&#39;m passing on what I&#39;ve learned and also showing how we do CI at Artsy with Objective-C apps. If you&#39;re interested in how we do it in Swift, you can just check <a href="https://github.com/artsy/eidolon">Eidolon</a>.</p>
+<p>First and foremost, this only works if you are paying for Travis CI.</p>
+<p>Travis CI recently merged in support for <a href="http://docs.travis-ci.com/user/caching/">Caching of CocoaPods</a> - this is great! By using this, we&#39;ve reduced our build times from an average of about 10 minutes, to about 7 minutes. It works by using your <code>Podfile.lock</code> as a key to cache your <code>Pods</code> directory, if the lock hasn&#39;t changed then there&#39;s no need to update the Cache and so <code>pod install</code> is not called on your project. This caused me an issue as the <code>[Project].xcworkspace</code> file that CocoaPods generates was not in source control, and the app wouldn&#39;t build. Useful note, if you&#39;re using <a href="http://guides.cocoapods.org/syntax/podfile.html#pod">development pods</a> in your build you probably shouldn&#39;t use this as your Pods directory can get out of sync with the cached version.</p>
+<p>We use a <a href="https://github.com/artsy/eidolon/blob/master/Makefile">Makefile</a> to separate the tasks required to build, test and deploy an app. The general structure of our Makefile is:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Constants</td>
+<td>A collection of constants that get resued by different make tasks.</td>
+</tr>
+<tr>
+<td>CI Tasks</td>
+<td>Separate commands necessary for running Xcode projects from the terminal.</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Commands that manipulate your project state, or maintainance commands.</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Commands to get your app ready for the App Store, or Hockey.</td>
+</tr>
+</tbody></table>
+<p>If you don&#39;t know the syntax for Make, essentially if it&#39;s on the same line you&#39;re either setting constants or calling other make commands. If it&#39;s on a separate line then you are running a shell command.</p>
+<p>This is the <a href="http://orta.io/#folio-header-unit">Artsy Folio</a> Makefile in full:</p>
+<pre><code class="language-make"># Constants
+
+WORKSPACE = Artsy Folio.xcworkspace
+XCPROJECT = Artsy\ Folio.xcodeproj
+SCHEME = ArtsyFolio
+CONFIGURATION = Beta
+APP_PLIST = Info.plist
+PLIST_BUDDY = /usr/libexec/PlistBuddy
+TARGETED_DEVICE_FAMILY = \&quot;1,2\&quot;
+
+BUNDLE_VERSION = $(shell $(PLIST_BUDDY) -c &quot;Print CFBundleVersion&quot; $(APP_PLIST))
+GIT_COMMIT = $(shell git log -n1 --format=&#39;%h&#39;)
+ALPHA_VERSION = $(BUNDLE_VERSION)-$(BUILD_NUMBER)-$(GIT_COMMIT)
+
+GIT_COMMIT_REV = $(shell git log -n1 --format=&#39;%h&#39;)
+GIT_COMMIT_SHA = $(shell git log -n1 --format=&#39;%H&#39;)
+GIT_REMOTE_ORIGIN_URL = $(shell git config --get remote.origin.url)
+
+DATE_MONTH = $(shell date &quot;+%e %h&quot;)
+DATE_VERSION = $(shell date &quot;+%Y.%m.%d&quot;)
+
+CHANGELOG = CHANGELOG.md
+CHANGELOG_SHORT = CHANGELOG_SHORT.md
+
+IPA = ArtsyFolio.ipa
+DSYM = ArtsyFolio.app.dSYM.zip
+
+# Phony tasks are tasks that could potentially have a file with the same name in the current folder
+.PHONY: build clean test ci
+
+# CI Tasks
+
+ci: CONFIGURATION = Debug
+ci: pods build
+
+build:
+	set -o pipefail &amp;&amp; xcodebuild -workspace &quot;$(WORKSPACE)&quot; -scheme &quot;$(SCHEME)&quot; -sdk iphonesimulator -destination &#39;name=iPad Retina&#39; build | xcpretty -c
+
+clean:
+	xctool -workspace &quot;$(WORKSPACE)&quot; -scheme &quot;$(SCHEME)&quot; -configuration &quot;$(CONFIGURATION)&quot; clean
+
+test:
+	set -o pipefail &amp;&amp; xcodebuild -workspace &quot;$(WORKSPACE)&quot; -scheme &quot;$(SCHEME)&quot; -configuration Debug test -sdk iphonesimulator -destination &#39;name=iPad Retina&#39; | second_curtain | xcpretty -c --test
+
+lint:
+	bundle exec fui --path Classes find
+
+	bundle exec obcd --path Classes find HeaderStyle
+	bundle exec obcd --path &quot;ArtsyFolio Tests&quot; find HeaderStyle
+
+# Actions
+
+ipa:
+	$(PLIST_BUDDY) -c &quot;Set CFBundleDisplayName $(BUNDLE_NAME)&quot; $(APP_PLIST)
+	$(PLIST_BUDDY) -c &quot;Set CFBundleVersion $(DATE_VERSION)&quot; $(APP_PLIST)
+	ipa build --scheme $(SCHEME) --configuration $(CONFIGURATION) -t
+
+alpha_version:
+	$(PLIST_BUDDY) -c &quot;Set CFBundleVersion $(ALPHA_VERSION)&quot; $(APP_PLIST)
+
+change_version_to_date:
+	$(PLIST_BUDDY) -c &quot;Set CFBundleVersion $(DATE_VERSION)&quot; $(APP_PLIST)
+
+set_git_properties:
+	$(PLIST_BUDDY) -c &quot;Set GITCommitRev $(GIT_COMMIT_REV)&quot; $(APP_PLIST)
+	$(PLIST_BUDDY) -c &quot;Set GITCommitSha $(GIT_COMMIT_SHA)&quot; $(APP_PLIST)
+	$(PLIST_BUDDY) -c &quot;Set GITRemoteOriginURL $(GIT_REMOTE_ORIGIN_URL)&quot; $(APP_PLIST)
+
+pods: remove_debug_pods
+pods:
+	rm -rf Pods
+	bundle install
+	bundle exec pod install
+
+remove_debug_pods:
+	perl -pi -w -e &quot;s{pod &#39;Reveal-iOS-SDK&#39;}{}g&quot; Podfile
+
+update_bundle_version:
+	@printf &#39;What is the new human-readable release version? &#39;; \
+		read HUMAN_VERSION; \
+		$(PLIST_BUDDY) -c &quot;Set CFBundleShortVersionString $$HUMAN_VERSION&quot; $(APP_PLIST)
+
+mogenerate:
+	@printf &#39;What is the new Core Data version? &#39;; \
+		read CORE_DATA_VERSION; \
+		mogenerator -m &quot;Resources/CoreData/ArtsyPartner.xcdatamodeld/ArtsyFolio v$$CORE_DATA_VERSION.xcdatamodel/&quot; --base-class ARManagedObject --template-path config/mogenerator/artsy --machine-dir Classes/Models/Generated/ --human-dir /tmp/ --template-var arc=true
+
+# Deployment
+
+deploy: ipa distribute
+
+alpha: BUNDLE_NAME = &#39;Folio α&#39;
+alpha: NOTIFY = 0
+alpha: alpha_version deploy
+
+appstore: BUNDLE_NAME = &#39;Artsy Folio&#39;
+appstore: TARGETED_DEVICE_FAMILY = 2
+appstore: remove_debug_pods update_bundle_version set_git_properties change_version_to_date
+
+next: TARGETED_DEVICE_FAMILY = \&quot;1,2\&quot;
+next: update_bundle_version set_git_properties change_version_to_date
+
+distribute:
+  cat $(CHANGELOG) | head -n 50 | awk &#39;{ print } END { print &quot;...&quot; }&#39; &gt; $(CHANGELOG_SHORT)
+  curl \
+   -F status=2 \
+   -F notify=$(NOTIFY) \
+   -F &quot;notes=&lt;$(CHANGELOG_SHORT)&quot; \
+   -F notes_type=1 \
+   -F ipa=@$(IPA) \
+   -F dsym=@$(DSYM) \
+   -H &#39;X-HockeyAppToken: $(HOCKEYAPP_TOKEN)&#39; \
+   https://rink.hockeyapp.net/api/2/apps/upload \
+   | grep -v &quot;errors&quot;
+
+</code></pre>
+<p>That gives you a sense of the commands that you can run from the terminal in our projects, next we need to look at the <code>.travis.yml</code> file.</p>
+<pre><code class="language-make">language: objective-c
+cache:
+  - bundler
+  - cocoapods
+
+env:
+  - UPLOAD_IOS_SNAPSHOT_BUCKET_NAME=eigen-ci UPLOAD_IOS_SNAPSHOT_BUCKET_PR...
+
+before_install:
+  - &#39;echo &#39;&#39;gem: --no-ri --no-rdoc&#39;&#39; &gt; ~/.gemrc&#39;
+  - cp .netrc ~
+  - chmod 600 .netrc
+  - pod repo add artsy https://github.com/artsy/Specs.git
+
+before_script:
+  - gem install second_curtain
+  - make ci
+
+script:
+  - make test
+  - make lint
+
+</code></pre>
+<p>This is nice and simple. It was built to use multiple travis build steps. This makes the CI output a lot more readable as an end user. Travis will by default collapse the shell output for different build stages leaving only the <code>script</code> stage defaulting to being exposed. Here is an example of what you see on a failing test:</p>
+<center>
+<img loading="lazy" src="/blog/images/2014-08-08-CocoaPods-Caching/failing_travis_screenshot.png" alt='Travis CI Failure'>
+</center><p>We use a gem with a binary in <a href="https://github.com/AshFurrow/second_curtain/">second_curtain</a>, and this came with bundler caching issues in Travis. The solution was to ignore bundler and run <code>gem install second_curtain</code> each time. To increase the speed we also ensured that documentation is not being generated. If you are interested in what&#39;s going on with the <code>.netrc</code>, read my blog post on <a href="http://artsy.github.io/blog/2014/06/20/artsys-first-closed-source-pod/">Artsy&#39;s first Closed Source Pod</a>.</p>
+<p>We will continue pushing the state of the art in iOS deployment, in building our own tools and using everything available to increase developer happiness. If you&#39;re into this we&#39;re always looking to hire people with a good open source track record or street smarts. Here&#39;s <a href="https://artsy.net/job/mobile-engineer">the jobs page</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/ios">iOS</a>, <a href="/blog/categories/continuous-integration">Continuous Integration</a>, <a href="/blog/categories/travis">Travis</a>, <a href="/blog/categories/testing">Testing</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

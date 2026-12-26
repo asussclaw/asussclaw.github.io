@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JSON Web Tokens: Artsy's Journey - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2016/10/26/jwt-artsy-journey/">
+            <h2 class="entry-title">JSON Web Tokens: Artsy's Journey</h2>
+            <time datetime="2016-10-26">Oct 26, 2016</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>At Artsy we currently have thousands of client applications hitting our API and requesting authentication. When a user successfully authenticates through one of these clients, we want to embed basic user and application data in the resulting token rather than have to look up a session ID in the database on each request. For that we want to use JWT.</p>
+<p>JWT (JSON Web Token) is a self-contained, secure and standard way of transmitting data between applications and clients as JSON objects. Using JWTs lets us use a standardized technology to cut our authentication workflow down by one round-trip.</p>
+<p>We&#39;ve recently switched our authentication flow to use <a href="https://jwt.io">JWT</a>, and I&#39;m going to cover what they are, how we&#39;ve used them and how we&#39;re handling the transition.</p>
+<p>JWT has three separate sections which are separated by <code>.</code>: header, payload and signature.</p>
+<p><code>&lt;header&gt;.&lt;payload&gt;.&lt;signature&gt;</code></p>
+<p>Once decoded:</p>
+<ul>
+<li>The header section contains JSON defining the type of token and how to treat its contents.</li>
+<li>The payload section includes <em>claims</em> and data provided by the token issuer about the user and application (things like token expiration time, user id, etc.)</li>
+<li>The signature section is used to verify the sender of the JWT and make sure token wasn&#39;t modified along the way.</li>
+</ul>
+<p><img loading="lazy" src="/blog/images/2016-10-26-jwt-artsy-journey/jwt-example.png" alt="JWT example"></p>
+<p><a href="https://jwt.io/introduction/" target="_blank">JWT</a> and <a href="https://tools.ietf.org/html/rfc7519" target="_blank">RFC 7519</a> provide more details about each section of JWT and how encoding, decoding and verification work.</p>
+<h1>Where we were</h1>
+<p>After a successful login, our API would generate a custom JSON object including some basic information about the user and application, then encrypt it using a single server-side secret.</p>
+<p>For every authenticated request we would have to decrypt the token, make sure the user and application were valid and the application still had access to our API. We were already <em>stateless</em> since we didn&#39;t store tokens in our database. However, client applications had to make an API call to get any information about the authenticated user.</p>
+<h1>Where we are going</h1>
+<p>We want to keep our current auth flow which is already stateless (tokens are not stored in database) and mainly replace our in-house generated access token with a more standard JWT. This let&#39;s us:</p>
+<ul>
+<li><p>Allow client applications to decode and use basic information from our token. This wasn&#39;t possible with our custom encrypted token. With JWT, each app can decode the token and get basic data out of it, check if the token is expired or not, etc. If the client wants to make sure a token is still valid, it can still call the API, like before, to re-validate and get more data about it.</p>
+</li>
+<li><p>Possibly include different data in JWT payload for different applications. Some clients may request user roles with respect to galleries and others with respect to auction houses.</p>
+</li>
+<li><p>Follow a well-defined standard and use existing libraries for creating and reading the token. JWT has a decent set of reserved <em>claims</em> which can be used to describe the token in a unified language. A few examples:</p>
+<ul>
+<li><code>exp</code>: Expiration time.</li>
+<li><code>iat</code>: Time the token was issued.</li>
+<li><code>iss</code>: Issuer of the token (ex. our main API)</li>
+<li><code>aud</code>: Audience of the token (ex. our mobile application)</li>
+<li><code>jti</code>: A unique identifier for the token</li>
+</ul>
+</li>
+</ul>
+<p>Most JWT libraries honor these claims and can automatically validate them so we don&#39;t have to handle things like expiration ourselves.</p>
+<p>In our new approach, every client application has its own secret key. When we get a new login for a specific application:</p>
+<ul>
+<li>We find the application in our database to make sure it is still valid and has access to our API.</li>
+<li>We use the application&#39;s secret key and generate a JWT</li>
+</ul>
+<p>When we get an authenticated request:</p>
+<ul>
+<li>We decode the JWT without verifying the signature.</li>
+<li>From the JWT payload we get the <code>aud</code> (audience) attribute defining for which application this token was generated.</li>
+<li>We fetch the client application corresponding to the <code>aud</code> and verify the JWT&#39;s signature using that application&#39;s secret key.</li>
+</ul>
+<h1>Transition</h1>
+<p>Changing authentication tokens can be tricky when we already have many clients using our old access token format. It turns out that since we aren&#39;t changing the authentication flow, it&#39;s easier than we might expect. We simply have to continue decoding the legacy token format until they&#39;ve all expired or been replaced by JWTs.</p>
+<p>Once we go live with this change:</p>
+<ul>
+<li>Any new successful authentication will use the JWT format.</li>
+<li>When validating existing tokens, we&#39;ll simply test if the token appears to be in the JWT format. If so, we&#39;ll decode it and validate the signature. If not, we&#39;ll attempt to decrypt it as a legacy token.</li>
+<li>Every time we get a legacy token, we increment a <code>legacy.token</code> metric via <a href="https://github.com/etsy/statsd">Statsd</a>. This way we can monitor the rate of legacy tokens we receive and decide when we can safely remove support for the legacy format. As you can see, legacy tokens are being replaced by the new format over time:</li>
+</ul>
+<p><img loading="lazy" src="/blog/images/2016-10-26-jwt-artsy-journey/graphite-legacy-tokens.png" alt="Tracking legacy tokens"></p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span><span class="fn"><a href="https://github.com/ashkan18" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashkinas" target="_blank">@ashkinas</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/authentication">Authentication</a>, <a href="/blog/categories/jwt">JWT</a>, <a href="/blog/categories/api">API</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

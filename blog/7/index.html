@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/01/03/label-based-prs/">
+        <h2 class="entry-title">Migrating to PR Label based Continuous Deployment</h2>
+        <time datetime="2019-01-03">Jan 3, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In the JavaScript world, the idea of deploying your libraries on every PR is pretty common. As someone who runs a
+dependency manager but comes from a native background, it&#39;s easy for me to cringe and imagine the strain this puts
+on NPM&#39;s servers. However, that is where the ecosystem is and <a href="https://github.com/artsy/reaction/issues/388">continuous deployment</a> can be really useful. So,
+about a year ago <a href="https://github.com/artsy/reaction/pull/521">we started</a> moving a lot of our libraries to do this at Artsy too. Starting with our most
+critical dependencies:</p>
+<ul>
+<li><a href="https://github.com/artsy/reaction#readme">Reaction</a> (our React components used in many of our web apps)</li>
+<li><a href="https://github.com/artsy/palette#readme">Palette</a> (our <a href="https://palette.artsy.net">design system</a>)</li>
+</ul>
+<p>We started off using a commit message based workflow, but have just finished the migrating to a GitHub Label based
+workflow that is less workload on individual contributors. This post will cover how, and why.</p>
+
+    <p><a href="/blog/2019/01/03/label-based-prs/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/12/21/why-is-swiftpm-taking-so-long/">
+        <h2 class="entry-title">Why is the Swift Package Manager taking so long?</h2>
+        <time datetime="2018-12-21">Dec 21, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Last month I was chatting at a bar with an engineer working on the Swift team, and we welcomed someone to our
+conversation where they opened with the question: <em>&quot;When can I stop using CocoaPods and switch to Swift PM?&quot;</em> I
+chuckled, because I get this a lot (I have been helping to maintain CocoaPods for about 6 years now) but they had
+made mistake of asking an Apple employee about something which sounds even remotely like a future product question.
+So, it didn&#39;t go anywhere.</p>
+<p>Well, <em>person whose name I don&#39;t remember</em>, let me try to re-frame that question into something I can take a
+reasonable stab at: <strong>&quot;Why are we all still using CocoaPods now instead of Swift PM for iOS apps three years after
+its release?&quot;</strong></p>
+
+    <p><a href="/blog/2018/12/21/why-is-swiftpm-taking-so-long/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/12/11/GraphQL-Stitching/">
+        <h2 class="entry-title">GraphQL Stitching 101</h2>
+        <time datetime="2018-12-11">Dec 11, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Micro-Services make sense for an engineering team of our size. You can scope a domain of your business to
+particular small unit of abstraction like an API. Doing so makes it easy to work in isolation, experiment with new
+ideas and evolve in many directions.</p>
+<p>We&#39;ve been <a href="http://artsy.github.io/blog/2017/04/14/artsy-technology-stack-2017/#Artsy.Technology.Infrastructure.2017.-.Splitting.the.Monolith">carefully pushing</a> for years to move away from our single monolithic API, to a collection of
+smaller, more focused projects. Our <a href="https://github.com/artsy/README/blob/master/culture/highlights.md#highlights">highlights docs</a> showcase this well. The movement to smaller composable
+services works great from an isolated platform/systems perspective but can be a bit tricky to handle with front-end
+clients. Until 2018, the way that we&#39;ve addressed the growing complexity in our service later has been to migrate
+the complexity inside our main GraphQL API, <a href="https://github.com/artsy/metaphysics/">metaphysics</a>. Metaphysics is our GraphQL API gateway that
+consolidates many API sources into a single service, then extending and interleaving and their data to make clients
+easier to write.</p>
+<p>However, as more services have been created, and grown - so has metaphysics. This creates a worrying trend, as the
+growth of code in metaphysics isn&#39;t quite linear.</p>
+<p>Our main line-of-thought on how to address this is via GraphQL schema stitching. We&#39;ve been <a href="https://github.com/artsy/metaphysics/pull/809">running
+experiments</a> in stitching for over a year, and have have been running with stitching enabled in production for
+a few months.</p>
+
+    <p><a href="/blog/2018/12/11/GraphQL-Stitching/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/28/artsy-auth/">
+        <h2 class="entry-title">Everything You Ever Wanted To Know About Authentication at Artsy (But Didn't Know How To Ask)</h2>
+        <time datetime="2018-11-28">Nov 28, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Mykola Bilokonsky</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Hi! Let&#39;s talk a little bit about user authentication. We&#39;ll discuss it through the context of authentication
+within Artsy&#39;s ecosystem of applications, but ideally the same concepts will translate into other systems as well.
+The goal here is to build an understanding of (1) what exactly authentication is, (2) how it works, and (3) how to
+use artsy&#39;s specific infrastructure to delegate authentication for a new application to the existing ecosystem.</p>
+<p>There are two primary authentication flows that we use at Artsy. We support <em>user authentication</em> through
+<a href="https://oauth.net/2/">OAuth</a> to allow users to log into our applications by delegating authentication to Gravity,
+our primarily application API. Alternately, we support <em>app authentication</em> for those cases where an application
+will only be called by other applications. We don&#39;t care about user authentication in this context, there&#39;s no need
+to redirect to a login screen etc - we just need to establish permissions between services. In both cases you&#39;ll be
+working with <a href="https://jwt.io/introduction/">JSON Web Tokens (JWTs)</a>, and the difference is how the token you&#39;re
+looking at is generated.</p>
+<p>User authentication happens at login - when the user provides their credentials to our server, our server confirms
+that they are who they claim to be and then generates a cryptographically signed token that encodes a few facts
+about that user.</p>
+<p>App authentication, by contrast, all gets done in advance. We create the token manually, and share it with whatever
+application we want to grant access to.</p>
+<p>In this document we&#39;ll first develop an understanding of what OAuth is and how it works. Then we&#39;ll examine the
+tokens we&#39;re using to get a better sense of what kind of information we have to work with. Finally, we&#39;ll go into
+how to set up authentication for users and for applications, building on the knowledge we&#39;ve established.</p>
+
+    <p><a href="/blog/2018/11/28/artsy-auth/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/27/switch-from-capybara-webkit-to-chrome/">
+        <h2 class="entry-title">Switch from Capybara Webkit to Chrome</h2>
+        <time datetime="2018-11-27">Nov 27, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Chung-Yi Chi</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Volt is the internal app name of Artsy CMS, and our partners use it to manage their inventory and presence on artsy.net. It&#39;s a Rails-based UI app that talks to many API services. We use <a href="https://github.com/rspec/rspec">RSpec</a> extensively to cover controller, model, view, and feature specs. As of Jun. 2018, Volt had 3751 specs and 495 of them were run with JavaScript enabled. It took about 16 mins to run on CircleCI with 6x parallelism.</p>
+<p>Capybara-webkit was introduced from the very beginning of Volt for testing JavaScript-enabled specs via headless WebKit browser. It&#39;s been providing a lot of confidence for the past 4+ years; however, a few reasons/growing concerns have encouraged us to look for (more modern) alternatives:</p>
+
+    <p><a href="/blog/2018/11/27/switch-from-capybara-webkit-to-chrome/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/26/keeping-dependencies-updated/">
+        <h2 class="entry-title">Keeping Artsy's dependencies up to date</h2>
+        <time datetime="2018-11-26">Nov 26, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Hey everyone! I&#39;m Justin, a senior engineer here at Artsy. I&#39;ve been here for about 6 months and I&#39;m a bit overdue
+on my first blog post. This will be one of a series of posts I&#39;m dubbing <em>roads and bridges</em> (<a href="https://www.fordfoundation.org/about/library/reports-and-studies/roads-and-bridges-the-unseen-labor-behind-our-digital-infrastructure/">thanks Orta</a>)
+describing infrastructure and tooling work here at Artsy.</p>
+<h3>Backstory</h3>
+<p>Here at Artsy we have a lot of internal dependencies. Keeping these dependencies up to date across all of our
+projects can be a bit of a headache. For example, there&#39;s <a href="https://github.com/artsy/palette">Palette</a> (our <a href="https://www.uxpin.com/studio/blog/design-systems-vs-pattern-libraries-vs-style-guides-whats-difference/">design system</a>)
+which is consumed by <a href="https://github.com/artsy/reaction">Reaction</a> (our react component/app library), <a href="https://github.com/artsy/emission">Emission</a> (our React Native
+application), <a href="https://github.com/artsy/force">Force</a> (our main site), and <a href="https://github.com/artsy/positron">Positron</a> (our editorial creation tool). That&#39;s not
+even an exhaustive list. As you can imagine, after making an update to <a href="https://github.com/artsy/palette">Palette</a> we have to make a lot of
+Pull Requests to get everything synced up across our many projects. And that&#39;s just <em>one</em> dependency.</p>
+
+    <p><a href="/blog/2018/11/26/keeping-dependencies-updated/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/21/conditional-types-in-typescript/">
+        <h2 class="entry-title">Conditional types in TypeScript</h2>
+        <time datetime="2018-11-21">Nov 21, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Steve Hicks</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This year TypeScript gained a new feature that punches far above its weight.</p>
+<blockquote>
+<p>Working through our (enormous) backlog of unsorted TypeScript &quot;Suggestions&quot; and it&#39;s remarkable how many of them
+are solved by conditional types.</p>
+</blockquote>
+<p>-- <a href="https://twitter.com/SeaRyanC/status/1029846761718702081">Ryan Cavanaugh</a>, TypeScript maintainer</p>
+<p>Conditional types probably aren&#39;t something you&#39;ll write every day, but you might end up using them indirectly all
+the time. That&#39;s because they&#39;re great for &#39;plumbing&#39; or &#39;framework&#39; code, for dealing with API boundaries and
+other behind-the-scenes kinda stuff. So, dear reader, read on! It&#39;s always good to learn how the sausage is made.
+Then you can make sausage of your own.</p>
+<p>Typewurst! 🌭</p>
+
+    <p><a href="/blog/2018/11/21/conditional-types-in-typescript/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/19/mjml/">
+        <h2 class="entry-title">How hard could it be to create an email?</h2>
+        <time datetime="2018-11-19">Nov 19, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Erik Stockmeier</span></span></div><span class="fn">matt-dole</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <!-- OUTLINE --><p>Let&#39;s talk about email HTML.</p>
+<p>If you&#39;ve never worked on emails before, you might think the process works something like this:</p>
+<ol>
+<li>Write some HTML, but maybe with a few more tables than you usually use since emails like those.</li>
+<li>Render it in your browser. Nice! Looking great.</li>
+<li>Send yourself a quick test. Just like in your browser! Sweet!</li>
+<li>Send that PR and move on to the next thing.</li>
+</ol>
+<p><img loading="lazy" src="/blog/images/2018-11-19-mjml/example.png" alt="/images/2018-11-19-mjml/example.png"></p>
+<p>In reality, it&#39;s more like this:</p>
+<ol>
+<li>Write some HTML with more tables than you think could possibly be necessary. There&#39;s no way it&#39;ll break with all
+these tables, right?</li>
+<li>Render it in the browser. Cool, looks fine.</li>
+<li>Send yourself a test, and send one to a service like <a href="https://www.litmus.com">Litmus</a> or
+<a href="https://www.emailonacid.com">Email on Acid</a> that renders the email in dozens of clients</li>
+<li>Looking good in Gmail...good in Apple mail...wait why is it completely broken in Outlook 2007 (and 2010, 2013,
+and 2019)? And Yahoo Mail on Internet Explorer? Shoot.</li>
+<li>Better add some more tables. That&#39;s usually the solution.</li>
+<li>Well...that didn&#39;t work. Find a post from 2009 in a forum for Netscape enthusiasts that implies you might want
+to add an extra Outlook-only table using <code>&lt;!--[if mso | IE]&gt;</code> with
+<code>role=&quot;presentation&quot; and cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;</code>. Maybe that&#39;ll work.</li>
+<li>Outlook 2007 is fixed! Nice! Oh...but now it looks broken on iPhones. Back to the drawing board.</li>
+</ol>
+<p><img loading="lazy" src="/blog/images/2018-11-19-mjml/outlook-2019-broken.png" alt="/images/2018-11-19-mjml/outlook-2019-broken.png"></p>
+
+    <p><a href="/blog/2018/11/19/mjml/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/17/calling-the-elevator-from-slack/">
+        <h2 class="entry-title">Calling the Elevator from Slack</h2>
+        <time datetime="2018-11-17">Nov 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Artsy&#39;s New York HQ occupies four top floors of <a href="http://401broadway.com">401 Broadway</a>, located in historic Tribeca at the intersection of Broadway &amp; Canal St., famous for its sellers of fake designer bags. Five elevators carry you up to our breathtaking views, albeit slowly.</p>
+<p>Despite having been fully rebuilt in the last few years these machines are simply too few for the too many people working in the building. The lobby gets packed in the morning. The floors are crowded with coworkers waiting for an elevator to go to lunch around noon. Elevators make all local stops.</p>
+<p>Because everything is a technology problem, I decided to improve this situation during our fall hackathon by building a Slack bot to call the elevator. Slack it, keep working for a few minutes, then dash out when you hear the elevator &quot;ding&quot;, collectively gaining hours of productivity!</p>
+
+    <p><a href="/blog/2018/11/17/calling-the-elevator-from-slack/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/10/19/pair-programming/">
+        <h2 class="entry-title">The Hows and Whys of Pair Programming</h2>
+        <time datetime="2018-10-19">Oct 19, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Yuki Nishijima</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><em>Why pair program? As new engineers join Artsy, we&#39;ve been experimenting with different programming cultures - Yuki
+came from Pivotal Labs where they have a strong pair programming culture and introduced it at Artsy - it&#39;s been
+about a year and a half and we&#39;re all really loving the changes he&#39;s introduced.</em></p>
+<p><em>I asked Yuki if he&#39;d pair program with me on a blog, post on Pair Programming, and this is it. He&#39;s going to
+dive into what pair programming is, why you should do it, what are good mental models to think about, the techniques
+you can use to make it work, what hardware you might need and how Yuki persuaded so many of us to start doing it
+more often.</em></p>
+<p>&mdash; Orta</p>
+
+    <p><a href="/blog/2018/10/19/pair-programming/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/6/" class="previous">Newer</a>
+    <span class="page_number">Page: 7 of 28</span>
+    <a href="/blog/8/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

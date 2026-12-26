@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Strategies For Small, Focused Pull Requests - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2021/03/09/strategies-for-small-focused-pull-requests/">
+            <h2 class="entry-title">Strategies For Small, Focused Pull Requests</h2>
+            <time datetime="2021-03-09">Mar 9, 2021</time>
+            <p class="meta-author"><span class="fn">steve-hicks</span></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>A common suggestion for improving pull requests (PRs) is to &quot;make your PR small and focused&quot;. I myself gave this suggestion in <a href="https://artsy.github.io/blog/2020/08/11/improve-pull-requests-by-including-valuable-context/">a recent article on this very blog about including context in PRs</a>. </p>
+<p>Like most internet advice, this can feel like the <a href="https://knowyourmeme.com/memes/how-to-draw-an-owl">&quot;draw the rest of the owl&quot;</a> meme. Even if we&#39;re in agreement that I <em>should</em> make a PR smaller...<strong><em>how</em></strong> do I do it? How do I avoid a big PR when there&#39;s a lot of cross-cutting changes to make? How do I create small, focused units of work when I&#39;m building a large feature? How can I overcome my perfectionism and submit a PR that feels incomplete to me because the edges aren&#39;t all polished?</p>
+<h2>What is &quot;small and focused&quot;?</h2>
+<p>Not all small PRs are focused. I might sneak five unrelated one-line changes into a PR. While it feels like that will enable me to move quickly, it also runs the risk of four unrelated changes being held up in review because the other is controversial.</p>
+<p>Not all focused PRs are small. I might put an entire feature in one PR, and while it is focused, it&#39;s still going to be difficult for you to review the large amount of changes thoroughly. </p>
+<p>To make our PR reviewers&#39; jobs easier, we&#39;re looking for the intersection of small <em>and</em> focused. Changes that are cohesive and without distractions. Code that accomplishes one small thing.</p>
+<p>Note that the recommendation for &quot;small and focused&quot; PRs does <strong>not</strong> include the word &quot;complete&quot;. I&#39;m a perfectionist and I like my work to be very polished before it&#39;s done, but when we&#39;re iterating quickly the polish can come in a follow-up PR. This is the biggest challenge I&#39;ve had as an Artsy engineer — finding the balance between polish and iteration. Artsy&#39;s core values include <a href="https://github.com/artsy/README/blob/ccfbba13ead7cb6586d2d9bf088e5180907be07b/culture/what-is-artsy.md#impact-over-perfection">Impact Over Perfection</a> but my personal values include &quot;make things <em>real good</em>&quot; and it can be hard for me to navigate that tension. </p>
+<h3>Integrating code a little at a time</h3>
+<p>A caveat: the recommendations in this article assume you can integrate code a little bit at a time. I&#39;ve worked on teams and projects where we used very long-lived branches for features or even epic — I know those environments exist. This article is probably not the one that will convince you to move to <a href="https://trunkbaseddevelopment.com/">trunk-based development</a>; it also might be less useful without trunk-based development.</p>
+<p>Having said that, even with long-lived feature branches you can introduce code <em>into those branches</em> a little bit at a time. PRs can be opened against <em>any</em> branch, not just <code>main</code>. </p>
+<p>A couple strategies we use at Artsy for integrating code a little bit at a time:</p>
+<ul>
+<li><strong><a href="https://trunkbaseddevelopment.com/feature-flags/">Feature toggles</a></strong>. <a href="https://artsy.github.io/blog/2020/12/31/echo-supporting-old-app-versions/">Ash wrote about Echo</a>, a service for toggling features on mobile devices, but we have additional ways for enabling/disabling features at the system <em>or</em> user level. When we introduce new code we can hide it behind a feature flag until we&#39;re ready for everyone to see it.</li>
+<li><strong>&quot;Hidden&quot; routes</strong>. Often when we redesign or modernize an existing route on Artsy.net we&#39;ll create a <em>second</em> similar route. We hide the in-progress page behind that new route and don&#39;t share it until it&#39;s ready. 🤫</li>
+</ul>
+<p>Armed with tools for integrating code incrementally, here are some strategies for reducing the size and scope of a PR. I&#39;m not suggesting you use these strategies universally, but if you think you&#39;re headed toward a very large PR, these are some things to try. </p>
+<h2>Start with small scope — slice your stories small</h2>
+<p>One of the most valuable lessons I learned as a consultant with a company focused on agile development is that you can almost always slice a story smaller. You can do this by sacrificing quality, but you can also (and probably should) do it by cutting scope. We can ship a new screen for our app sooner if we focus on building the most absolutely critical features first, and follow up with the valuable-but-not-critical features later.</p>
+<p>There are many ways to break a story smaller, and all of them enable you to integrate code sooner in the form of smaller PRs: </p>
+<ul>
+<li>Separate CRUD (Create, Read, Update, Delete) operations and ship them one at a time</li>
+<li>Separate by user role</li>
+<li>Separate individual edge cases</li>
+<li>Separate a simplified experience from an enhanced version</li>
+</ul>
+<p>Think of these smaller scoped features as self-contained vertical slices of functionality. As each one is released, users can take advantage of them, and your team can start building the next slice. </p>
+<h2>PR by architectural layer</h2>
+<p>Rather than building an entire feature end-to-end before creating a pull request, consider integrating one layer at a time. Embrace the boundaries between the front and back ends of your code — submit a PR to introduce changes to the API, and once it&#39;s merged follow up with another PR to introduce changes to the UI. </p>
+<p>Depending on the architecture of your system, you might already be forced to this. At Artsy, our <a href="https://github.com/artsy/force">web app lives in one repo</a>, our <a href="https://github.com/artsy/metaphysics">GraphQL endpoint lives in another</a>, and many services are separated into repositories behind that. We <em>must</em> integrate our features one layer at a time. Here&#39;s an example where <a href="https://artsy.github.io/author/matt/">Matt</a> <a href="https://github.com/artsy/metaphysics/pull/2819/files">added a field to our API</a> in one PR, and <a href="https://github.com/artsy/force/pull/6613">propagated it to the UI</a> in a separate PR. Even if you don&#39;t have a repository boundary between your API and your UI, splitting PRs at this logical boundary can help make them more digestible. </p>
+<p>The suggestion to PR by architectural layer is not in conflict with slicing stories small — in fact, these two strategies complement each other nicely. A PR that contains multiple features but only one layer is probably large enough to be difficult to review; so is a PR that contains one feature end-to-end. A PR containing one layer of one feature can be easier to review.</p>
+<h2>Build a walking skeleton</h2>
+<p>A <a href="walking-skeleton">walking skeleton</a> is a bare-bones, stripped down implementation of your feature from end-to-end. It connects the UI all the way to the data source. Very little of the feature is presented, but what is there is fully functional.</p>
+<p>Start a new feature with a walking skeleton PR to demonstrate connectivity of the pieces involved. It won&#39;t do very much — maybe it only displays one field — but that&#39;s okay because no one&#39;s going to see it yet. The important thing is that the moving pieces are all connected — the database, the API, the UI. </p>
+<p>Once a walking skeleton PR is merged, you can start filling in the skeleton. Each new sub-feature can be its own PR. </p>
+<p>This is a great approach if your team is looking to swarm on a feature. If we all work on our own sub-features without first merging a walking skeleton, we&#39;re likely to face some intense merge conflict headaches when we realize we&#39;ve all connected the full stack in slightly different ways. Starting with a walking skeleton removes a lot of those merge conflicts, because we&#39;re mostly bolting fields on to existing infrastructure along the way. </p>
+<p><a href="https://github.com/artsy/relay-workshop/pull/1">This PR</a> is an example of a walking skeleton. My goal was to stand up an app that connected <a href="https://reactjs.org/">React</a>, <a href="https://relay.dev/">Relay</a>, and <a href="https://www.typescriptlang.org/">TypeScript</a>. <a href="https://github.com/artsy/relay-workshop/pull/1/files#diff-26ad4b834941d9b19ebf9db8082bd202aaf72ea0ddea85f5a8a0cb3c729cc6f2R25">The actual app doesn&#39;t display very much</a> — just enough to prove that the pieces were all working.</p>
+<h2>Separate risky/controversial work from routine work</h2>
+<p>It&#39;s not always possible to identify ahead of time which work will prompt more discussion during review, but sometimes it&#39;s obvious. Novel work that takes thoughtful consideration of multiple approaches is much more likely to invite feedback than work that follows existing patterns. </p>
+<p>Routine implementation can be a noisy distraction in a PR that also contains a unique function that you really want reviewers to see. You should point out the unique bits in the PR body if they&#39;re combined, but you also might consider separating the less-interesting implementation into its own PR.</p>
+<p>The worst review you can get on a PR that contains both novel and routine work is &quot;LGTM!&quot; (looks good to me). It likely means the reviewer couldn&#39;t separate the signal from the noise and overlooked the bits that required more thought and effort. </p>
+<h2>Separate infrastructural work from implementations</h2>
+<p>A <a href="https://en.wikipedia.org/wiki/T-shaped_skills">t-shaped person</a> is someone with a lot of shallow experience in many areas, and deep expertise in one or a few areas. Their skills are wide at the base, and tall and narrow in their area of focus. </p>
+<p>Code can have a similar shape. Infrastructural work tends to be wide and shallow — it touches a lot of places in your code, but it doesn&#39;t go deep in any of them. Implementation work tends to be the opposite — it doesn&#39;t affect the entire app, but it goes very deep for one feature.</p>
+<p>We probably review infrastructural changes differently than we review implementation changes: </p>
+<ul>
+<li><p>Infrastructural work deserves scrutiny for the abstractions it introduces and how it might affect performance or future implementations. These kinds of changes introduce new patterns to the codebase and we want to make sure they&#39;re useful and usable patterns. </p>
+</li>
+<li><p>An individual implementation gets more scrutiny on user-facing details. It&#39;s probably combining <em>existing</em> patterns, so we&#39;ll spend less time looking at abstractions. We&#39;ll spend more time confirming it works for our users.</p>
+</li>
+</ul>
+<p>When a large PR combines wide, shallow, abstract work with deep, narrow, concrete work, it requires the reviewer to shift between two different mindsets. You might consider breaking your PR into two: one containing the wide infrastructural work, and one containing the deep implementation work. This allows reviewers to focus on abstractions in one PR and user-facing details in the other. </p>
+<p>Some examples of infrastructural changes that could be separated from implementation work:</p>
+<ul>
+<li>We introduced a seam to the code in order to make room for our implementation. </li>
+<li>We updated a dependency to take advantage of a new feature. </li>
+<li>We refactored before we started our implementation.</li>
+</ul>
+<h2>Separating an already-large PR</h2>
+<p>It&#39;s natural for PRs to grow large. <a href="https://thedecisionlab.com/biases/optimism-bias/">Optimism bias</a> diminishes our ability to estimate work often resulting in more code changes than we expected. A feature seems like it won&#39;t take much work until you get deeper and find complexity in places you hadn&#39;t considered. There&#39;s a lot of uncertainty when you start working on a feature and we&#39;d need to model the entire problem to completion to know what the PR was going to look like before we started. A PR seems like it will be small until suddenly...it isn&#39;t anymore.</p>
+<p>This is what usually prevents developers from separating PRs — by the time you recognize the PRs could be de-tangled, it seems like a lot of effort to de-tangle them. </p>
+<p>When you&#39;ve got a PR/branch that contains multiple lines of work and you want to separate them, <a href="https://www.atlassian.com/git/tutorials/rewriting-history/git-rebase"><code>git rebase</code></a> is your best friend. Rebasing enables you to rename, reorder, combine, and separate commits. Use <code>git rebase</code> to group your commits into one set for each branch you want to extract, and submit a PR for each smaller set of changes. </p>
+<p>Good commit hygiene makes it easier to rebase commits. Commit small units of work so that they can be re-ordered and grouped, and apply clear messages to each commit in case you need to move it. While you might not <em>always</em> separate/rebase PR branches, you&#39;ll appreciate small commits with clear messages when you do. </p>
+<h2>Small PRs start long before the work starts</h2>
+<p>The size of a pull request can be influenced long before the PR is opened. Slice features small in your product backlog; make small commits along the way; combine small commits into small pull requests. Among other benefits, a focus on breaking work into small parts will make it easier to review your changes. </p>
+</div>
+        <p class="meta-author"><span class="fn">steve-hicks</span></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/tools">tools</a>, <a href="/blog/categories/github">github</a>, <a href="/blog/categories/team">team</a>, <a href="/blog/categories/community">community</a>, <a href="/blog/categories/engineering">engineering</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

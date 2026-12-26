@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hacking Around Safari's 7-day Cookie Limit - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2022/08/23/getting-around-7-day-cookie/">
+            <h2 class="entry-title">Hacking Around Safari's 7-day Cookie Limit</h2>
+            <time datetime="2022-08-23">Aug 23, 2022</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Amongst the many, many things that organizations have to contend with around
+cookie consent laws is Apple&#39;s very own browser, Safari. Did you know that
+Safari will only retain a client-side cookie for 7 days? This is in support of
+Apple&#39;s <a href="https://clearcode.cc/blog/intelligent-tracking-prevention-faq">Intelligent Tracking Prevention (ITP)</a> feature, designed to
+protect a user&#39;s privacy.</p>
+<p>These privacy efforts are great but, in hand with laws like <a href="https://gdpr-info.eu">GDPR</a> and
+<a href="https://oag.ca.gov/privacy/ccpa">CCPA</a>, their rollout often creates a UX nightmare for users without some
+extra care. Here at Artsy, we&#39;ve landed on a way to make things slightly less
+bad and want to share our approach.</p>
+<p>Scenario: Imagine that as a EU resident you visit artsy.net for the first time.
+A banner appears asking you to <code>Accept</code> or <code>Deny</code> tracking cookies from our
+site. You don&#39;t like tracking cookies, so you click the &quot;Deny&quot; button and the
+banner disappears. All good, right? Nope! You visit Artsy a week later and
+again, a banner appears asking you to choose your preferences. This happens
+again and again until you switch browsers and realize that what you were
+experiencing was Apple&#39;s ITP feature in action. After choosing your preferences,
+the cookie we use to store them is erased after 7 days, necessitating another
+interaction.</p>
+<p>We thrashed around in this vicious cycle for months until we found a simple,
+elegant solution thanks to a WebKit engineer&#39;s prompt (during Apple&#39;s open lab
+calls at WWDC -- <a href="https://developer.apple.com/wwdc22/labs/">which you too can schedule!</a>) She mentioned that the
+7-day cookie limitation only applies to <em>client-side cookies</em> and that
+<strong>same-domain, secure, server-side cookies</strong> are not limited to these
+constraints.</p>
+<p>This got us thinking. Our third-party cookie consent management service sets a
+client-side cookie, not a server-side cookie. Could we perhaps overwrite the
+client-side cookie with a server-side cookie <em>of the same name</em> and trick Safari
+into persisting the user preferences beyond the 7-day limit?</p>
+<p>We gave it a try and... Yes. We. Can! And this means that you can too (and it&#39;s
+also real easy to implement).</p>
+<hr>
+<p>First, define an API endpoint server-side:</p>
+<pre><code class="language-tsx">const app = express()
+
+app.get(&quot;/set-tracking-preferences&quot;, (req, res) =&gt; {
+  const { trackingPreferences } = req.query
+
+  const cookieConfig = {
+    maxAge: 10000000,
+    httpOnly: false,
+    secure: true, // important!
+  }
+
+  if (trackingPreferences !== &quot;undefined&quot;) {
+    // Overwrite client-side cookie with cloned, secure server-side version
+    res.cookie(&quot;trackingPreferences&quot;, trackingPreferences, cookieConfig)
+  }
+
+  res.send(&quot;Tracking preferences set.&quot;)
+})
+</code></pre>
+<p>Next, call the endpoint from the client when your app boots or when preferences
+have been set by the user:</p>
+<pre><code class="language-tsx">import cookies from &quot;cookies-js&quot;
+
+const App = () =&gt; {
+  useEffect(() =&gt; {
+    const trackingPreferences = encodeURIComponent(cookies.get(&quot;trackingPreferences&quot;))
+
+    fetch(
+      `/set-tracking-preferences?trackingPreferences=${trackingPreferences}`
+    )
+  }, [])
+
+  return &lt;CookieConsentBanner onClick={...} /&gt;
+}
+</code></pre>
+<p>And that&#39;s it. I&#39;m not sure of the exact reason why we can overwrite cookies in
+this way, but I suspect it has to do with Safari&#39;s assumption that a server we
+control will always take precedence and thus assumes things are safe. And in 7
+days, when Safari would otherwise erase the cookie, it will see that it&#39;s now
+<code>secure</code> and ignore it, preserving the user&#39;s preferences.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span><span class="fn"><a href="https://github.com/damassi" target="_blank">GitHub</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/privacy">Privacy</a>, <a href="/blog/categories/cookies">Cookies</a>, <a href="/blog/categories/gdpr">GDPR</a>, <a href="/blog/categories/ccpa">CCPA</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

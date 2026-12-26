@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EC2 — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>EC2</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/07/10/on-demand-jenkins-agents-with-amazon-ec2/">
+        <h2 class="entry-title">On-Demand Jenkins Agents with Amazon EC2</h2>
+        <time datetime="2012-07-10">Jul 10, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Frank MacReery</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The <a href="http://artsy.net">Artsy</a> team faithfully uses <a href="http://jenkins-ci.org">Jenkins</a> for continuous integration.
+<a href="http://artsy.github.com/blog/2012/05/27/using-jenkins-for-ruby-and-ruby-on-rails-teams/">As we&#39;ve described before</a>,
+our Jenkins controller and 8 agents run on Linode. This arrangement has at least a few drawbacks:</p>
+<ul>
+<li>Our Linode servers are manually configured. They require frequent maintenance, and inconsistencies lead to
+surprising build failures.</li>
+<li>The fixed set of agents don&#39;t match the pattern of our build jobs: jobs get backed up during the day, but servers
+are mostly unused overnight and on weekends.</li>
+</ul>
+<p>The <a href="https://wiki.jenkins-ci.org/display/JENKINS/Amazon+EC2+Plugin">Amazon EC2 Plugin</a> allowed us to replace those
+agents with a totally scripted environment. Now, agents are spun up in the cloud whenever build jobs need them.</p>
+
+    <p><a href="/blog/2012/07/10/on-demand-jenkins-agents-with-amazon-ec2/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/07/05/spend-time-with-your-site/">
+        <h2 class="entry-title">Spend Time With Your Site</h2>
+        <time datetime="2012-07-05">Jul 5, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Empathy with end users is critical when developing consumer-facing software. Many go <a href="http://innonate.com/2011/03/09/hackers-the-canon-of-consumer-facing-products/">even</a> <a href="http://www.uie.com/articles/self_design/">further</a> and argue that you should <em>be</em> your own user to effectively deliver the best experience.</p>
+<blockquote>
+<p><em>I&#39;d encourage anyone starting a startup to become one of its users, however unnatural it seems.</em></p>
+<p>&mdash; Paul Graham <a href="http://paulgraham.com/organic.html">Organic Startup Ideas</a></p>
+</blockquote>
+<p>In practice, though, this can be difficult:</p>
+<ul>
+<li>As a developer, you&#39;re just not representative of the intended audience.</li>
+<li>You&#39;re [appropriately] focused on the product&#39;s next iteration, while your audience is occupied with the current state.</li>
+<li>You spend countless hours focused on product details&mdash;of course it&#39;s a challenge to empathize with a casual visitor&#39;s first impression.</li>
+</ul>
+<h2>Keeping it Real</h2>
+<p>We&#39;ve tried some best practices to overcome these tendencies. User feedback is emailed to everyone in the company. Engineers share customer support responsibilities. But one simple tool has been surprisingly useful: we stole a page from the agile development handbook and built an <a href="http://alistair.cockburn.us/Information+radiator">information radiator</a>. Like a <a href="http://en.wikipedia.org/wiki/Kanban_board">kanban board</a>, news ticker, or <a href="https://demo.geckoboard.com/dashboard/B6782E562794C2F2/">analytics wall board</a>, our information radiator gives us an ambient awareness of end users&#39; experiences. How?</p>
+
+    <p><a href="/blog/2012/07/05/spend-time-with-your-site/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/31/beyond-heroku-satellite-delayed-job-workers-on-ec2/">
+        <h2 class="entry-title">Beyond Heroku: &quot;Satellite&quot; Delayed Job Workers on EC2</h2>
+        <time datetime="2012-01-31">Jan 31, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>[TL;DR: To supplement Heroku-managed app servers, we launched custom EC2 instances to host Delayed Job worker processes. See the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a> for rake tasks and Chef recipes that make it easy.]</p>
+<p><a href="http://artsy.net">Artsy</a> engineers are big users and abusers of <a href="http://heroku.com">Heroku</a>. It&#39;s a neat abstraction of server resources, so we were conflicted when parts of our application started to bump into Heroku&#39;s limitations. While we weren&#39;t eager to start managing additional infrastructure, we found that--with a few good tools--we could migrate some components away from Heroku without fragmenting the codebase or over-complicating our development environments.</p>
+<p>There are a number of reasons your app might need to go beyond Heroku. It might rely on a locally installed tool (not possible on Heroku&#39;s locked-down servers), or require heavy file-system usage (limited to <code>tmp/</code> and <code>log/</code>, and not permanent or shared). In our case, the culprit was Heroku&#39;s 512 MB RAM limit--reasonable for most web processes, but quickly exceeded by the image-processing tasks of our <a href="https://github.com/collectiveidea/delayed_job">delayed_job</a> workers. We considered building a specialized image-processing service, but decided instead to supplement our web apps with a custom <a href="http://aws.amazon.com/ec2/">EC2</a> instance dedicated to processing background tasks. We call these servers &quot;satellites.&quot;</p>
+<p>We&#39;ll walk through the pertinent sections here, but you can find Rake tasks that correspond with these scripts, plus all of the necessary cookbooks, in the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a>. Now, on to the code!</p>
+<p>First, generate a key-pair from <a href="https://console.aws.amazon.com/ec2/home?#s=KeyPairs">Amazon&#39;s AWS Management Console</a>. Then we&#39;ll use <a href="http://fog.io">Fog</a> to spawn the EC2 instance.</p>
+<pre><code class="language-ruby">require &#39;fog&#39;
+
+# Update these values according to your environment...
+S3_ACCESS_KEY_ID = &#39;XXXXXXXXXXXXXXXXXXXX&#39;
+S3_SECRET_ACCESS_KEY = &#39;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&#39;
+KEY_NAME = &#39;satellite_keypair&#39;
+KEY_PATH = &quot;#{ENV[&#39;HOME&#39;]}/.ssh/#{KEY_NAME}.pem&quot;
+IMAGE_ID = &#39;ami-c162a9a8&#39;  # 64-bit Ubuntu 11.10
+FLAVOR_ID = &#39;m1.large&#39;
+
+connection = Fog::Compute.new(provider: &#39;AWS&#39;,
+  aws_access_key_id: S3_ACCESS_KEY_ID,
+  aws_secret_access_key: S3_SECRET_ACCESS_KEY)
+
+server = connection.servers.bootstrap(
+  key_name: KEY_NAME,
+  private_key_path: KEY_PATH,
+  image_id: IMAGE_ID,
+  flavor_id: FLAVOR_ID)
+</code></pre>
+<p>Next, we&#39;ll do some basic server prep and install our preferred Ruby version.
+    <p><a href="/blog/2012/01/31/beyond-heroku-satellite-delayed-job-workers-on-ec2/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

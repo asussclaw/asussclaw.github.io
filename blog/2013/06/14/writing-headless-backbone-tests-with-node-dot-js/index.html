@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Writing Headless Backbone Tests With Node.js - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2013/06/14/writing-headless-backbone-tests-with-node-dot-js/">
+            <h2 class="entry-title">Writing Headless Backbone Tests With Node.js</h2>
+            <time datetime="2013-06-14">Jun 14, 2013</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Craig Spaeth</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><h2>TL;DR</h2>
+<p>Write fast, headless, tests for Backbone using Node.js. See this project as an example  <a href="https://github.com/craigspaeth/backbone-headless-testing">https://github.com/craigspaeth/backbone-headless-testing</a>.</p>
+<h2>A Brief History</h2>
+<p>Artsy is mostly a thick client <a href="http://backbonejs.org/">Backbone</a> app that sits on <a href="http://rubyonrails.org/">Rails</a> and largely depends on <a href="http://jnicklas.github.io/capybara/">Capybara</a> (<a href="http://docs.seleniumhq.org/">Selenium</a> backed bot that clicks around Firefox) for testing it&#39;s javascript. This leads to some seriously brittle and slow integration tests. <a href="http://artsy.github.io/blog/2012/02/03/reliably-testing-asynchronous-ui-w-slash-rspec-and-capybara/">Despite being able to wrangle Capybara</a> to do most of our client-side testing, we knew there must be a better way.</p>
+<p>When building a CMS app for our gallery partners to manage their Artsy inventory, we built a new Backbone app on top of <a href="http://nodejs.org/">node.js</a>. The result was a headless test suite that runs around 60 times faster.</p>
+<p>Let&#39;s take a look at how it&#39;s done.</p>
+<h2>Setting Up The Environment</h2>
+<p>The trick to testing client-side code in node.js is creating an environment that mimics the browser. <a href="https://github.com/tmpvar/jsdom">Jsdom</a> does just that by bringing a pure javascript implementation of the DOM to node.js.</p>
+<pre><code class="language-javascript">jsdom.env({
+  html: &quot;&lt;html&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;&quot;,
+  done: function(errs, window) {
+    global.window = window;
+    // ...
+    callback();
+  }
+});
+</code></pre>
+<p>At this point we&#39;ve globally exposed the <code>window</code> object of our jsdom browser. However the DOM isn&#39;t the only global dependency in most of our client-side code. We&#39;ll also need to expose our common libraries like Backbone, Underscore, and jQuery.</p>
+<pre><code class="language-javascript">global.window = window;
+global.Backbone = require(&#39;../app/javascripts/vendor/backbone.js&#39;);
+global.Underscore = require(&#39;../app/javascripts/vendor/underscore.js&#39;);
+global.jQuery = require(&#39;../app/javascripts/vendor/jQuery.js&#39;);
+</code></pre>
+<p>We can simply require Backbone, Underscore, and jQuery like any node module because they follow <a href="http://wiki.CommonJS.org/wiki/Modules/1.1.1">CommonJS</a> convention. However not all libraries are CommonJS compatible, and in this case you might have to expose their attachment to <code>window</code>.</p>
+<pre><code class="language-javascript">global.window = window;
+require(&#39;../app/javascripts/vendor/zepto.js&#39;);
+global.Zepto = window.Zepto;
+</code></pre>
+<p>Finally you probably have a namespace like <code>App</code> which your components attach to.</p>
+<pre><code class="language-javascript">global.window = window;
+// Libraries
+global.Backbone = require(&#39;../app/javascripts/vendor/backbone.js&#39;);
+global.Underscore = require(&#39;../app/javascripts/vendor/underscore.js&#39;);
+global.jQuery = require(&#39;../app/javascripts/vendor/jQuery.js&#39;);
+// Namespace
+global.App = {};
+// We&#39;re ready to test some Backbone components
+</code></pre>
+<p>Try to keep global dependencies to a minimum. This reduces setup/teardown, increases modularity, and makes it easier to test your code.</p>
+<p>For example, instead of attaching a view to <code>App</code> it might be better to pass that view in to the options of another so you can call <code>this.options.header.doSomething()</code>.</p>
+<h2>Unit Testing Models</h2>
+<p>Because all good javascript guides are based off Todo apps, let&#39;s pretend we&#39;re testing a Todo model.</p>
+<pre><code class="language-javascript">App.Todo = Backbone.Models.extend({
+
+  urlRoot: &#39;/api/todo&#39;,
+
+  complete: function() {
+    var self = this;
+    $.ajax({
+      url: &#39;/api/todos/&#39; + this.get(&#39;id&#39;) + &#39;/complete&#39;,
+      type: &#39;PUT&#39;,
+      success: function() { self.set({ completed: true }); }
+    });
+  }
+});
+</code></pre>
+<p>Let&#39;s test that <code>#complete</code> makes the proper API PUT and <code>completed</code> is updated to true. After we setup our jsdom environment we need to stub <code>$.ajax</code> using <a href="http://sinonjs.org/docs/#stubs">sinon</a> as we won&#39;t be sending XHRs in node.</p>
+<pre><code class="language-javascript">before(function(done) {
+  jsdom.env({
+    html: &quot;&lt;html&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;&quot;,
+    done: function(errs, window) {
+      global.$ = require(&#39;../../app/javascripts/vendor/jquery.js&#39;);
+      //...
+    }
+  });
+});
+
+beforeEach(function(done) {
+  ajaxStub = sinon.stub($, &#39;ajax&#39;);
+  todo = new App.Todo({ title: &#39;Feed the cat&#39;, id: &#39;feed-the-cat&#39; });
+});
+</code></pre>
+<p>Now we can simply assert that <code>$.ajax</code> was called with the right params and completed changed.</p>
+<pre><code class="language-javascript">it(&#39;PUTs to the API&#39;, function() {
+  todo.complete();
+  $.ajax.args[0][0].type.should.equal(&#39;PUT&#39;);
+  $.ajax.args[0][0].url.should
+    .equal(&#39;/api/todos/feed-the-cat/complete&#39;);
+});
+
+it(&#39;updates the item to be completed&#39;, function() {
+  todo.set(&#39;completed&#39;, false);
+  $.ajax.args[0][0].success();
+  todo.get(&#39;completed&#39;).should.equal(true);
+});
+</code></pre>
+<h2>Unit Testing Views</h2>
+<p>Models are easy to unit test because they&#39;re mostly self-contained javascript. However a Backbone view might expect some server-side rendered HTML, use client-side templates, communicate to other views, and so on. This makes it harder to test but manageable given our set up.</p>
+<p>Let&#39;s pretend we have a view that renders our todo list inside a server-side rendered element, and uses a client-side template to fill in the actual list items.</p>
+<p>Our DOM might look something like this:</p>
+<pre><code class="language-html">&lt;div id=&#39;todos&#39;&gt;
+  &lt;h1&gt;Things I need to do today&lt;/h1&gt;
+  &lt;ul class=&#39;todos-list&#39;&gt;&lt;/ul&gt;
+&lt;/div&gt;
+</code></pre>
+<p>and our view might look something like this:</p>
+<pre><code class="language-javascript">App.TodosListView = Backbone.View.extend({
+
+  el: &#39;#todos&#39;,
+
+  template: JST[&#39;todos/list_items&#39;],
+
+  initialize: function() {
+    this.collection.bind(&#39;add remove&#39;, this.render);
+  },
+
+  render: function() {
+    this.$(&#39;.todos-list&#39;)
+      .html(this.template({ todos: this.collection.models }));
+  }
+})
+</code></pre>
+<p>We can render the server-side <code>#todos</code> element by compiling the express view into html and injecting it straight in jsdom with our globally exposed jQuery.</p>
+<pre><code class="language-javascript">filename = path.resolve(__dirname, &#39;../app/views/index.jade&#39;);
+template = fs.readFileSync(filename).toString();
+html = jade.compile(template, { filename: filename })();
+$(&#39;html&#39;).html(html);
+</code></pre>
+<p>Next we need to expose our client-side templates. In this case I&#39;m assuming client-side templates are pre-compiled into functions namespaced under a global JST object like in the <a href="http://guides.rubyonrails.org/asset_pipeline.html">Rail&#39;s asset pipeline</a> (if you&#39;re looking for a node.js tool <a href="https://github.com/craigspaeth/nap">nap</a> is what Artsy uses).</p>
+<p>We need to mimic what the JST functions are expecting so that when calling <code>JST[&#39;foo/bar&#39;]({ foo: &#39;some-data&#39; })</code> we get back a string of html.</p>
+<pre><code class="language-javascript">global.JST = {};
+var filename = path.resolve(
+  __dirname,
+  &#39;../app/javascripts/templates/todos/list.jade&#39;
+);
+JST[&#39;todos/list&#39;] = jade.compile(
+  fs.readFileSync(filename).toString(),
+  { filename: filename }
+);
+</code></pre>
+<p>With our server-side HTML injected and our client-side templates ready to use, all that&#39;s needed is to require any other dependent Backbone components. This boilerplate can get pretty repetitive and would be good to wrap up into a helper.</p>
+<pre><code class="language-javascript">var clientenv = require(&#39;../helpers/clientenv&#39;);
+
+before(function(done) {
+  clientenv.setup(function() {
+    global.App.Todo = require(&#39;../app/javascripts/models/todo.js&#39;);
+    global.App.Todos = require(&#39;../app/javascripts/collections/todos.js&#39;);
+    done();
+  });
+});
+
+beforeEach(function(done) {
+  var templateFilename = path.resolve(
+        __dirname,
+        &#39;../../views/index.jade&#39;
+      ),
+      html = require(&#39;jade&#39;).compile(
+        fs.readFileSync(templateFilename).toString(),
+        { filename: templateFilename }
+      )();
+  $(&#39;html&#39;).html(html);
+  view = new App.TodosListView();
+  done();
+});
+
+it(&#39;renders items as they are added&#39;, function() {
+  view.collection.add([
+    new App.Todo({ title: &#39;clean the kitchen&#39; })
+  ]);
+  view.$el.html().should.include(&#39;clean the kitchen&#39;);
+});
+</code></pre>
+<p>With a little bit more work, testing views in node can be almost as easy as testing models.</p>
+<h2>Integration Tests</h2>
+<p>Although I encourage writing way more unit test coverage as they&#39;re faster and less brittle, it is necessary to have integration tests to cover longer scenarios. At Artsy we use some tricks to make integration testing less painful.</p>
+<h3>Stubbing the API Layer</h3>
+<p>In Artsy&#39;s case we&#39;re consuming a JSON API service that already has ample test coverage, so it makes sense to cut off integration at this point and stub our API responses.</p>
+<p>To do this we can conditionally check which environment we&#39;re running in and swap out the API to use a real API or an <a href="http://expressjs.com/">express</a> app serving a stubbed API.</p>
+<pre><code class="language-javascript">if(app.get(&#39;env&#39;) == &#39;test&#39;) {
+  app.set(&#39;api url&#39;, &#39;http://localhost:5000&#39;);
+  // Create a mock api server in your test helpers
+  // and run it on 5000 in a before block
+} else {
+  app.set(&#39;api url&#39;, &#39;http://api.my-app.com&#39;);
+}
+// Bootstrap in your server-side view so the client app
+// knows where to point
+app.locals.API_URL_ROOT = app.get(&#39;api url&#39;);
+</code></pre>
+<p>If our API was hosted on the same server as our client app, or we&#39;re proxying API calls because of lack of <a href="http://en.wikipedia.org/wiki/Cross-Origin_Resource_Sharing">CORS</a> support, this could be as easy as swapping out middleware.</p>
+<pre><code class="language-javascript">if(app.get(&#39;env&#39;) == &#39;test&#39;) {
+  app.use(&#39;/api&#39;, require(&#39;./test/helpers/mock_api&#39;));
+} else {
+  app.use(&#39;/api&#39;, require(&#39;./routes/api&#39;));
+}
+</code></pre>
+<p>This speeds up integration tests and simplifies the stack by not populating a database or booting an API server.</p>
+<h3>Headless Integration Tests with Zombie.js</h3>
+<p>Selenium has to actually boot up Firefox and poll the UI to wait for things to appear. This disconnect means extra seconds of &quot;wait_util we&#39;re sure&quot; time.  <a href="http://zombie.labnotes.org/">Zombie.js</a> is backed by our friend jsdom and alleviates these issues by giving us a fast headless browser that we can programmatically access.</p>
+<p>Of course the caveat to headless testing is that you can&#39;t visually see how a test is actually failing. Using <code>{ debug: true }</code> in your options will spit every Zombie action to stdout. In most cases this is enough, but sometimes you need to go a step further and actually visualize what the test is doing.</p>
+<p>A trick we use is to write tests using the browser&#39;s <code>jQuery</code>. This is more familiar than Zombie&#39;s DSL and lets you copy and paste test code directly in your browser&#39;s console to see if it&#39;s actually doing what you want.</p>
+<p>.e.g</p>
+<pre><code class="language-javascript">Browser.visit(&#39;http://localhost:5000&#39;, function(err, browser) {
+  var $ = browser.window.$;
+
+  // From here we can run `NODE_ENV=test node app.js` and copy
+  // this code right into our browser&#39;s console.
+  $(&#39;#add-todo&#39;).val(&#39;Foo&#39;).change();
+  });
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p>Using these techniques has greatly increased productivity and developer happiness for testing client-side code. For an example implementation of this see <a href="https://github.com/craigspaeth/backbone-headless-testing">https://github.com/craigspaeth/backbone-headless-testing</a>.</p>
+<p>Looking forward, testing client-side code can be made even better by using a package manager that adds require functionality like <a href="https://github.com/substack/node-browserify">browserify</a>, <a href="https://github.com/component/component">component</a>, or <a href="http://requirejs.org/">require.js</a>. But I&#39;ve gone far enough for now, maybe in another blog post (leave a comment if you&#39;re interested).</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Craig Spaeth</span><span class="fn"><a href="https://github.com/craigspaeth" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/craigspaeth" target="_blank">@craigspaeth</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/javascript">Javascript</a>, <a href="/blog/categories/backbone-js">Backbone.js</a>, <a href="/blog/categories/node-js">Node.js</a>, <a href="/blog/categories/testing">testing</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

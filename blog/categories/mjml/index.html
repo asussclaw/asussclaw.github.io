@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mjml — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>mjml</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/11/19/mjml/">
+        <h2 class="entry-title">How hard could it be to create an email?</h2>
+        <time datetime="2018-11-19">Nov 19, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Erik Stockmeier</span></span></div><span class="fn">matt-dole</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <!-- OUTLINE --><p>Let&#39;s talk about email HTML.</p>
+<p>If you&#39;ve never worked on emails before, you might think the process works something like this:</p>
+<ol>
+<li>Write some HTML, but maybe with a few more tables than you usually use since emails like those.</li>
+<li>Render it in your browser. Nice! Looking great.</li>
+<li>Send yourself a quick test. Just like in your browser! Sweet!</li>
+<li>Send that PR and move on to the next thing.</li>
+</ol>
+<p><img loading="lazy" src="/blog/images/2018-11-19-mjml/example.png" alt="/images/2018-11-19-mjml/example.png"></p>
+<p>In reality, it&#39;s more like this:</p>
+<ol>
+<li>Write some HTML with more tables than you think could possibly be necessary. There&#39;s no way it&#39;ll break with all
+these tables, right?</li>
+<li>Render it in the browser. Cool, looks fine.</li>
+<li>Send yourself a test, and send one to a service like <a href="https://www.litmus.com">Litmus</a> or
+<a href="https://www.emailonacid.com">Email on Acid</a> that renders the email in dozens of clients</li>
+<li>Looking good in Gmail...good in Apple mail...wait why is it completely broken in Outlook 2007 (and 2010, 2013,
+and 2019)? And Yahoo Mail on Internet Explorer? Shoot.</li>
+<li>Better add some more tables. That&#39;s usually the solution.</li>
+<li>Well...that didn&#39;t work. Find a post from 2009 in a forum for Netscape enthusiasts that implies you might want
+to add an extra Outlook-only table using <code>&lt;!--[if mso | IE]&gt;</code> with
+<code>role=&quot;presentation&quot; and cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;</code>. Maybe that&#39;ll work.</li>
+<li>Outlook 2007 is fixed! Nice! Oh...but now it looks broken on iPhones. Back to the drawing board.</li>
+</ol>
+<p><img loading="lazy" src="/blog/images/2018-11-19-mjml/outlook-2019-broken.png" alt="/images/2018-11-19-mjml/outlook-2019-broken.png"></p>
+
+    <p><a href="/blog/2018/11/19/mjml/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

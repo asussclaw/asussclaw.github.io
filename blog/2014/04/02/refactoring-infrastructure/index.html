@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Refactoring Infrastructure - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2014/04/02/refactoring-infrastructure/">
+            <h2 class="entry-title">Refactoring Infrastructure</h2>
+            <time datetime="2014-04-02">Apr 2, 2014</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p><a href="http://martinfowler.com/books/refactoring.html">Refactoring</a> usually describes chages to <em>code</em>. Specifically, small changes that bring a codebase closer to the desired state. By making these changes incrementally and without modifying the end-to-end behavior, we avoid risk and the intermediate broken states that usually plague large-scale changes. But refactoring need not be limited to code. It&#39;s also an effective way to make infrastructure improvements.</p>
+<p>Take the most common--and simplest--example: database schema changes. Environments that demand constant uptime have long had to chunk schema changes into steps that allow for a graceful transition. In the simple case of replacing a column, this might look like:</p>
+<ol>
+<li>Add the new column</li>
+<li>Redirect code references there from the old column</li>
+<li>Migrate data as necessary, and finally</li>
+<li>Remove the old column</li>
+</ol>
+<p>The same sequencing applies to making larger infrastructure changes gracefully. Some recent examples from our own experience:</p>
+<h2>Splitting databases</h2>
+<p>When MongoDB&#39;s <a href="http://docs.mongodb.org/manual/faq/concurrency/">database-level write-lock</a> started to impact our API performance, we explored switching certain batch insertions to a separate database. We made the transition seamless by first adding a version number to the batch logic. Existing batches would default to &quot;v1&quot; treatment and be read from the main database, while new batches would get &quot;v2&quot; treatment and be inserted into (and then read from) a secondary database. (See <a href="https://gist.github.com/joeyAghion/9955727">this gist</a> for a more concrete demonstration.) After a few cycles, legacy collections had all been replaced by more recent batches in the new database and could be removed.</p>
+<h2>Extracting a web front-end from a monolithic app</h2>
+<p>The <a href="https://artsy.net">artsy.net</a> site was recently extracted from our main Rails application into a dedicated Node.js app and a true client of our API. We rolled it out almost page-by-page; we simply configured <a href="http://wiki.nginx.org/Main">Nginx</a> to proxy requests for an allowlist of paths to the new site. That allowed us to start with the simplest of pages and incorporate new ones as they were developed. Nginx supports <a href="http://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass">sophisticated proxying rules</a>, but our example can be as simple as:</p>
+<pre><code>location ^~ /about|press {
+  proxy_pass http://next.artsy.net;
+}
+</code></pre>
+<p>Once the new app was feature-complete, we removed the proxying layer and updated DNS so it would handle all requests.</p>
+<h2>New hosting environment</h2>
+<p>When we <a href="http://artsy.github.io/blog/2013/08/27/introduction-to-aws-opsworks/">switched hosting providers</a> for our main application, it required changes to <em>many</em> related tools and services (for logs, deploys, background queues, etc.). To mitigate risk, we set up a &quot;double-deploy&quot; to the legacy and new environments as soon as the basic elements were in place. The environments ran the same code and shared a data store. First, we targeted the new environment from only a few internal apps. As we surfaced and fixed bugs, we directed more client applications away from the old, eventually winding it down altogether. The process was spread over months, but since each individual change was small and low-risk, we were confident and could adjust course as necessary.</p>
+<h2>Full application rewrite</h2>
+<p>Occasionally--but rarely--it&#39;s awkward to partially roll out a new system. Maybe it&#39;s a significant enough re-imagining that it won&#39;t play nicely with the legacy application (e.g., a clashing UI that&#39;s difficult to back-port). It&#39;s <em>still</em> possible to take a refactoring approach. When the new application is minimally viable, new customers can be directed to it. As more customers join and the new application reaches feature parity (and beyond), the user base naturally shifts toward the new and away from the old. Legacy customers can be transitioned when it&#39;s more convenient.</p>
+<p>Trying a refactoring approach over the course of these large infrastructure changes has convinced me of the following lessons:</p>
+<p><strong>1. There&#39;s <em>always</em> a more incremental approach.</strong> Repeat after me.</p>
+<p><strong>2. Your culture will benefit.</strong> Just as the tools and vocabulary of code refactoring yield benefits to development workflow, there are cultural benefits to viewing infrastructure as more dynamic and flexible. We&#39;re able to make more aggressive changes, and with greater confidence in the result. Nothing is sacred, &quot;fixed,&quot; or can&#39;t be undone.</p>
+<p><strong>3. Ship sooner.</strong> By exercising the ability to roll out infrastructure changes incrementally, bugs and mistaken assumptions are surfaced earlier.</p>
+<p><strong>4. Transitions can be ugly.</strong> There will likely be some embarrassing intermediate stages. Embrace it. As a rule of thumb, it&#39;s OK to compromise the old system&#39;s integrity (i.e., <em>hack</em>) to ease the transition as you work toward the new ideal.</p>
+<p>The tools for managing infrastructure have been improving steadily (see <a href="http://www.getchef.com/chef/">Chef</a>, <a href="http://www.ansible.com/home">Ansible</a>, <a href="https://www.docker.io/">Docker</a>), making infrastructure changes more lightweight, testable, and repeatable--closer to code. Refactoring infrastructure is the natural extension of this. From <a href="https://twitter.com/KentBeck">Kent Beck</a>:</p>
+<blockquote class="twitter-tweet" lang="en"><p>for each desired change, make the change easy (warning: this may be hard), then make the easy change</p>&mdash; Kent Beck (@KentBeck) <a href="https://twitter.com/KentBeck/statuses/250733358307500032">September 25, 2012</a></blockquote>
+<script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script><hr>
+<p><em>Editor&#39;s Note: This post has been updated as part of an effort to adopt more inclusive language across Artsy&#39;s
+GitHub repositories and editorial content (<a href="https://github.com/artsy/README/issues/427">RFC</a>).</em></p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span><span class="fn"><a href="http://joey.aghion.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/joeyAghion" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/joeyAghion" target="_blank">@joeyAghion</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/dev-ops">dev-ops</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

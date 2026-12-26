@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>Blog</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/18/octopress-and-jekyll/">
+        <h2 class="entry-title">Octopress and Jekyll</h2>
+        <time datetime="2012-01-18">Jan 18, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This blog is powered by static pages.</p>
+<p>I think it&#39;s quite ironic that, while we spend a lot of time building complex large scale dynamic websites, our new favorite publishing platform is a system that compiles static content. But, in many ways, <a href="http://octopress.org/">Octopress</a> and <a href="https://github.com/mojombo/jekyll">Jekyll</a> fit our philosophy and developer workflow perfectly. Writing an article for this blog means using the same tools and processes as contributing to a project on Github. And everyone is welcome to browse and learn from <a href="https://github.com/artsy/artsy.github.com/tree/source">the source</a> of this blog, and even fork it and contribute fixes to the layout or even blog features.</p>
+<p>Here&#39;s what Artsy engineers do to get setup (once) and publish a new post.</p>
+<pre><code class="language-bash">    $ git clone git@github.com:artsy/artsy.github.com.git
+     Cloning into artsy.github.com...
+
+    $ cd artsy.github.com
+
+    artsy.github.com$ git checkout source
+     Branch source set up to track remote branch source from origin.
+     Switched to a new branch &#39;source&#39;
+
+    artsy.github.com$ mkdir _deploy
+
+    artsy.github.com$ cd _deploy
+
+    artsy.github.com/_deploy$ git init
+     Initialized empty Git repository in artsy.github.com/_deploy/.git/
+
+    artsy.github.com/_deploy$ git remote add origin git@github.com:artsy/artsy.github.com.git
+
+    artsy.github.com/_deploy$ git pull origin master
+     From github.com:artsy/artsy.github.com
+      * branch            master     -&gt; FETCH_HEAD
+
+    artsy.github.com/_deploy$ cd ..
+
+    artsy.github.com$ rake create_post[&quot;Octopress and Jekyll&quot;]
+     Creating new post: source/_posts/2012-01-18-octopress-and-jekyll.md
+
+    artsy.github.com$ git commit -am &quot;Octopress and Jekyll&quot;
+     1 files changed, 52 insertions(+), 0 deletions(-)
+     create mode 100644 source/_posts/2012-01-18-octopress-and-jekyll.md
+
+    artsy.github.com$ rake deploy
+</code></pre>
+<p>(If you&#39;re confused by the setup, check out <a href="http://code.dblock.org/octopress-setting-up-a-blog-and-contributing-to-an-existing-one">this post</a>).</p>
+<p>We believe in simple systems and love the opportunity to understand technology in-depth. Everything you see, short of the blog content and styles, is written in Ruby by very smart people. The source is open and free, which helps us learn and make progress, together.</p>
+
+    <p><a href="/blog/2012/01/18/octopress-and-jekyll/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/05/hello-world/">
+        <h2 class="entry-title">Hello World</h2>
+        <time datetime="2012-01-05">Jan 5, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">The Artsy Engineering Team</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We&#39;ve been building cool stuff at <a href="http://artsy.net">Artsy</a> and are looking forward to sharing all things tech with you.</p>
+
+    <p><a href="/blog/2012/01/05/hello-world/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

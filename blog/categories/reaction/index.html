@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>reaction — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>reaction</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/03/05/custom-editorial-features/">
+        <h2 class="entry-title">The Anatomy of an Editorial Feature</h2>
+        <time datetime="2019-03-05">Mar 5, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Eve Essex</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><img loading="lazy" src="http://files.artsy.net/images/2018-visual-culture-screengrab.gif" alt="The Year in Visual Culture 2018" title="The Year in Visual Culture 2018"></p>
+<p>On select occasions since 2015, Artsy Editorial has created a number of custom, one-off articles featuring unique layouts, styles and experiences. After trying a number of implementations, the <a href="https://github.com/artsy/reaction/tree/master/src/Components/Publishing/EditorialFeature"><code>EditorialFeature</code></a> component was introduced to the process during Artsy’s 2018 year-in-review projects.  </p>
+<p>By moving the implementation of custom articles to Artsy’s component library, we were able to remove some of the friction and time investment necessary for engineers to spin up these articles, and enable bespoke layouts to be housed in Artsy.net’s Article domain rather than a custom Express app. Acting essentially as a wrapper to accept article data, any component can be rendered as a child of the <code>EditorialFeature</code> component, allowing for flexible combinations of new and existing features, and for minimal or maximal interventions.</p>
+
+    <p><a href="/blog/2019/03/05/custom-editorial-features/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/04/17/making-a-components-pod/">
+        <h2 class="entry-title">Making a React Native Components Pod</h2>
+        <time datetime="2018-04-17">Apr 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When we talk about our React Native setup in abstract, there are two kinds of &quot;<a href="http://2.bp.blogspot.com/_PekcT72-PGE/SK3PTKwW_eI/AAAAAAAAAGY/ALg_ApHyzR8/s1600-h/1219140692800.jpg">now draw The Tick</a>&quot; for
+iOS developers:</p>
+<ul>
+<li>How do I build this React Native as a CocoaPods setup?</li>
+<li>How do I get all the JavaScript tooling setup up?</li>
+</ul>
+<p>We&#39;re going to address the first part in this post. By the end of this post we&#39;re going to get an <a href="/blog/2016/08/24/On-Emission/">Emission-like
+repo</a> set up for an existing OSS Swift iOS app called <a href="https://github.com/GitHawkApp/GitHawk">GitHawk</a>. The aim being to introduce no
+JavaScript tooling into GitHawk itself, and to only expose iOS-native <code>UIViewControllers</code> via a CocoaPod which is
+consumed by GitHawk.</p>
+<p>To do this we&#39;re going to use the CocoaPods&#39; <code>pod lib create</code> template, and React Native&#39;s <code>react-native init</code> to
+make a self-contained React Native repo. It will export a JS file, and some native code which Podspec will
+reference. This keeps the tooling complexity for iOS and React Native separate. Read on to start digging in.</p>
+
+    <p><a href="/blog/2018/04/17/making-a-components-pod/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/03/17/two-years-of-react-native/">
+        <h2 class="entry-title">React Native, 2 years later</h2>
+        <time datetime="2018-03-17">Mar 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://twitter.com/alloy/">@alloy</a> first mentioned React Native as an option for Artsy back <a href="https://github.com/artsy/mobile/issues/22">in March 2015</a>, and in February 2016 he
+made <a href="https://github.com/artsy/emission/commit/b9154d4145feb49b38e713ee84594de04ea377e3#diff-9879d6db96fd29134fc802214163b95a">our first commit</a> to get the ball rolling. Since then, we&#39;ve grown a new codebase, <a href="https://github.com/artsy/emission/">Emission</a>,
+which has slowly taken over the responsibility for creating the UIViewControllers presented inside our iOS app.</p>
+<p>We&#39;ve come quite far from where we started, and I was asked if I could give a talk to summerize what we&#39;ve learned in
+the last 2 years as a set of native developers using React Native.</p>
+<p>The <a href="https://speakerdeck.com/orta/react-native-2-years-later">slides are on speakerdeck</a>, and I&#39;ve <a href="https://github.com/artsy/artsy.github.io/issues/420">opened comments</a> for this post if people have questions. Jump
+through to get to the video or watch it <a href="https://www.prolificinteractive.com/iosoho/">on Prolific&#39;s site</a> for <a href="https://www.meetup.com/iOSoho/">iOSoho</a>.</p>
+
+    <p><a href="/blog/2018/03/17/two-years-of-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/09/05/Modernizing-Force/">
+        <h2 class="entry-title">Modernizing Force</h2>
+        <time datetime="2017-09-05">Sep 5, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://github.com/artsy/force">Force</a> is Artsy&#39;s main website, <a href="https://www.artsy.net">artsy.net</a>. In the three years since it was <a href="http://artsy.github.io/blog/2014/09/05/we-open-sourced-our-isomorphic-javascript-website/">open-sourced</a>, it has provided a solid foundation to build features on top of without a lot of the costs associated with growth. It is an early example of Isomorphic (&quot;universal&quot;) JavaScript, built on top of Express, Backbone, CoffeeScript, Stylus and Jade. It is also highly modular, adopting patterns laid down by its parent project,  <a href="https://github.com/artsy/ezel">Ezel</a>.</p>
+<p>When first developed these technologies made a lot of sense; CoffeeScript fixed many of the problems with JavaScript pre-ES6, and Jade / Stylus made working with HTML / CSS much more elegant. As time progressed and new technologies became a thing these solutions starting feeling more burdensome to continue building features with and many of our developers longed to start using next-generation tools like React.</p>
+
+    <p><a href="/blog/2017/09/05/Modernizing-Force/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/07/06/React-Native-for-iOS-devs/">
+        <h2 class="entry-title">Intro to React Native for an iOS Developer</h2>
+        <time datetime="2017-07-06">Jul 6, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>React Native is a new native library that vastly changes the way in which you can create applications. The majority of the information and tutorials on the subject come from the angle of <em>&quot;you are a web developer, and want to do native&quot;</em>.</p>
+<p>This makes sense, given that the size of the JavaScript/web audience is much bigger than native developers, and far more open in the idea of writing apps using JavaScript. For web developers it opens a new creative space to work, however for native developers it provides a way to work with different tools on the same problem. Considering that most developers with a few years on the platform will be comfortable with the Xcode suites of tools, recommending a change this drastic is a tough sell.</p>
+<p>We&#39;ve been using React Native now for about a year and a half, and have started to slow down on sweeping changes inside the codebase. This is great because it means we&#39;re spending less time trying to get things to work, and more time building on top of a solid foundations. Now that we&#39;re settled, it&#39;s time to start deeply understanding what happens with React Native.</p>
+<p>I&#39;d like cover a lot of the common questions we get asked about from the perspective of native developers:</p>
+<ul>
+<li>What is React Native?</li>
+<li>How do you use React Native?</li>
+<li>When is React Native a good technology choice?</li>
+</ul>
+<p>This article covers an awful lot, so free up at least 45 minutes, make a tea and then come back to this on your computer. It&#39;s worth your time if you&#39;re interested in all the hype around React Native.</p>
+
+    <p><a href="/blog/2017/07/06/React-Native-for-iOS-devs/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

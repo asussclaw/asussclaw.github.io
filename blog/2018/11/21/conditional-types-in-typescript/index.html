@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Conditional types in TypeScript - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/11/21/conditional-types-in-typescript/">
+            <h2 class="entry-title">Conditional types in TypeScript</h2>
+            <time datetime="2018-11-21">Nov 21, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Steve Hicks</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>This year TypeScript gained a new feature that punches far above its weight.</p>
+<blockquote>
+<p>Working through our (enormous) backlog of unsorted TypeScript &quot;Suggestions&quot; and it&#39;s remarkable how many of them
+are solved by conditional types.</p>
+</blockquote>
+<p>-- <a href="https://twitter.com/SeaRyanC/status/1029846761718702081">Ryan Cavanaugh</a>, TypeScript maintainer</p>
+<p>Conditional types probably aren&#39;t something you&#39;ll write every day, but you might end up using them indirectly all
+the time. That&#39;s because they&#39;re great for &#39;plumbing&#39; or &#39;framework&#39; code, for dealing with API boundaries and
+other behind-the-scenes kinda stuff. So, dear reader, read on! It&#39;s always good to learn how the sausage is made.
+Then you can make sausage of your own.</p>
+<p>Typewurst! 🌭</p>
+<p><em>Note: This is a straightforward adaptation of a 35-minute presentation given at
+<a href="https://www.meetup.com/Futurice-London-Beer-Tech/events/255295412/">Futurice London&#39;s TypeScript Night meetup</a>,
+and therefore provides more context than an ordinary blog post might. I hope a lot of that context is interesting
+and useful even for seasoned TypeScript developers. If you&#39;d prefer a no-frills experience, check out the
+<a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html">TypeScript 2.8 Release notes</a> .</em></p>
+<h2>Your first conditional type</h2>
+<p>Here&#39;s some plain JavaScript</p>
+<pre><code class="language-ts">function process(text) {
+  return text &amp;&amp; text.replace(/f/g, &quot;p&quot;)
+}
+
+process(&quot;foo&quot;).toUpperCase()
+</code></pre>
+<p>Reading the code, it&#39;s clear to a human that the <code>.toUpperCase()</code> method call is safe. We can tell that whenever a
+string is passed in to <code>process</code>, a string will be returned.</p>
+<p>But notice that we could also pass something like <code>null</code> into the function, in which case <code>null</code> would be returned.
+Then calling <code>.toUpperCase()</code> on the result would be an error.</p>
+<p>Let&#39;s add basic types to this function so we can let TypeScript worry about whether we are using it safely or not.</p>
+<pre><code class="language-ts">function process(text: string | null): string | null {
+  return text &amp;&amp; text.replace(/f/g, &quot;p&quot;)
+}
+</code></pre>
+<p>Seems sensible. What happens if we try to use it like before?</p>
+<pre><code class="language-ts">//            ⌄ Type Error! :(
+process(&quot;foo&quot;).toUpperCase()
+</code></pre>
+<p>TypeScript complains because it thinks that the result of <code>process(&quot;foo&quot;)</code> might be <code>null</code>, even though we clever
+humans know that it won&#39;t be. It can&#39;t figure out the runtime semantics of the function on its own.</p>
+<p>One way of helping TS understand the function better is to use &#39;overloading&#39;. Overloading involves providing
+multiple type signatures for a single function, and letting TypeScript figure out which one to use in any given
+context.</p>
+<pre><code class="language-ts">function process(text: null): null;
+function process(text: string): string;
+function process(text: any) {
+  ...
+}
+</code></pre>
+<p>Here we&#39;ve said that if we pass a <code>string</code>, it returns a <code>string</code>, and if we pass <code>null</code>, it returns <code>null</code>. <em>(The
+<code>any</code> type is ignored but still needs to be there for some reason</em> 🤷‍️*)*</p>
+<p>That works nicely:</p>
+<pre><code class="language-ts">// All clear!
+process(&quot;foo&quot;).toUpperCase()
+//           ⌄ Type Error! :)
+process(null).toUpperCase()
+</code></pre>
+<p>But there&#39;s another use case that doesn&#39;t work:</p>
+<pre><code class="language-ts">declare const maybeFoo: string | null
+
+//      ⌄ Type Error! :(
+process(maybeFoo)
+</code></pre>
+<p>TypeScript won&#39;t let us pass something that is of type <code>string | null</code> because it&#39;s not smart enough to collapse
+the overloaded signatures when that&#39;s possible. So we can either add yet another overload signature for the
+<code>string | null</code> case, or we can be like <span style="white-space: nowrap; font-family: sans-serif;">(╯°□°)╯︵
+┻━┻</span> and switch to using <strong>conditional types</strong>.</p>
+<pre><code class="language-ts">function process&lt;T extends string | null&gt;(
+  text: T
+): T extends string ? string : null {
+  ...
+}
+</code></pre>
+<p>Here we&#39;ve introduced a type variable <code>T</code> for the <code>text</code> parameter. We can then use <code>T</code> as part of a conditional
+return type: <code>T extends string ? string : null</code>. You probably noticed that this looks just like a ternary
+expression! Indeed, it&#39;s doing the same kind of thing, but within the type system at compile time.</p>
+<p>And that takes care of all our use cases:</p>
+<pre><code class="language-ts">typeof process(&quot;foo&quot;) // =&gt; string
+typeof process(null) // =&gt; null
+typeof process(maybeFoo) // =&gt; string | null
+</code></pre>
+<p>So that&#39;s what a conditional type is! A kind of ternary type expression. It always has this form:</p>
+<pre><code>A extends B ? C : D
+</code></pre>
+<p><code>A</code>, <code>B</code>, <code>C</code>, and <code>D</code> can be any old type expressions, but all the important stuff is happening on the left there.
+In the <code>A extends B</code> condition.</p>
+<h2>Assignability</h2>
+<p>This <code>extends</code> keyword is the heart of a conditional type. <code>A extends B</code> means precisely that any value of type <code>A</code>
+can safely be assigned to a variable of type <code>B</code>. In type system jargon we can say that &quot;A is <em>assignable</em> to B&quot;.</p>
+<pre><code class="language-ts">declare const a: A
+const b: B = a
+// type check succeeds only if A is assignable to B
+</code></pre>
+<p>TypeScript decides which types are assignable to each other using an approach called &#39;structural typing&#39;. This kind
+of type system started appearing in mainstream languages relatively recently (in the last 10 years or so), and
+might be a little counterintuitive if you come from a Java or C# background.</p>
+<p>You may have heard of &#39;duck typing&#39; in relation to dynamically-typed languages. The phrase &#39;duck typing&#39; comes from
+the proverb</p>
+<blockquote>
+<p>If it looks like a duck, swims like a duck, and quacks like a duck, then it probably is a duck.</p>
+</blockquote>
+<p>In duck typing, you judge a thing by how it behaves, rather than what it is called or who its parents are. It&#39;s a
+kind of meritocracy. Structural typing is a way of applying that same idea to a static compile-time type system.</p>
+<p>So TypeScript only cares about what types can do, not what they are called or where they exist in a type hierarchy.</p>
+<p>Take this simple example:</p>
+<pre><code class="language-ts">class A {}
+class B {}
+
+const b: B = new A() // ✔ all good
+const a: A = new B() // ✔ all good
+
+new A() instanceof B // =&gt; false
+</code></pre>
+<p>TypeScript is happy treating two completely unrelated classes as equivalent because they have the same <em>structure</em>
+and the same <em>capabilities</em>. Meanwhile, when checking the types at runtime, we discover that they are actually not
+equivalent.</p>
+<p>This is a notable example of where the semantics of TypeScript are at odds with JavaScript. It might seem like a
+problem, but in practice structural typing is a lot more flexible than Java-esque &#39;nominal&#39; typing, where names and
+hierarchy matter. The two aren&#39;t mutually exclusive, however. Some languages, like Scala and Flow, allow you to mix
+and match to suit particular problems.</p>
+<p>Aside from that, the way that assignability works with structural typing is very intuitive.</p>
+<pre><code class="language-ts">interface Shape {
+  color: string
+}
+
+class Circle {
+  color: string
+  radius: number
+}
+
+// ✔ All good! Circles have a color
+const shape: Shape = new Circle()
+// ✘ Type error! Not all shapes have a radius!
+const circle: Circle = shape
+</code></pre>
+<p>Speaking structurally we can say that <code>A extends B</code> is a lot like &#39;<code>A</code> is a superset of <code>B</code>&#39;, or, to be more
+verbose, &#39;<code>A</code> has all of <code>B</code>&#39;s properties, <em>and maybe some more</em>&#39;.</p>
+<p>There&#39;s one minor caveat though, and that&#39;s with &#39;literal&#39; types. In TypeScript you can use literal values of
+primitive types as types themselves.</p>
+<pre><code class="language-ts">let fruit: &quot;banana&quot; = &quot;banana&quot;
+
+// Type Error! &quot;apple&quot; is not assignable to &quot;banana&quot;
+fruit = &quot;apple&quot;
+</code></pre>
+<p>The string <code>&quot;banana&quot;</code> doesn&#39;t have more properties than any other <code>string</code>. But the type <code>&quot;banana&quot;</code> is still more
+<em>specific</em> than the type <code>string</code>.</p>
+<p>So another way to think of <code>A extends B</code> is like &#39;<code>A</code> is a possibly-more-specific version of <code>B</code>&#39;.</p>
+<p>Which brings us to &#39;top&#39; and &#39;bottom&#39; types: the <em>least</em> and <em>most</em> specific types, respectively.</p>
+<p>In type theory a &#39;top&#39; type is one which all other types are assignable to. It is the type you use to say &quot;I have
+absolutely no information about what this value is&quot;. Think of it as the union of all possible types:</p>
+<pre><code class="language-ts">type Top = string | number | {foo: Bar} | Baz[] | ... | ∞
+</code></pre>
+<p>TypeScript has two top types: <code>any</code> and <code>unknown</code>.</p>
+<ul>
+<li>Using <code>any</code> is like saying &quot;I have no idea what this value looks like. So, TypeScript, please assume I&#39;m using it
+correctly, and don&#39;t complain if anything I do seems dangerous&quot;.</li>
+<li>Using <code>unknown</code> is like saying &quot;I have no idea what this value looks like. So, TypeScript, please make sure I
+check what it is capable of at run time.&quot;</li>
+</ul>
+<p>A &#39;bottom&#39; type is one which no other types are assignable to, and that no values can be an instance of. Think of
+it as the empty union type:</p>
+<pre><code class="language-ts">type Bottom = ∅
+</code></pre>
+<p>TypeScript has one bottom type: <code>never</code>. That&#39;s a nice descriptive name because it literally means <em>this can never
+happen</em>.</p>
+<p>Top and bottom types are useful to know about when working with conditional types. <code>never</code> is especially useful
+when using conditional types to refine unions...</p>
+<h2>Refining unions with distributive conditional types</h2>
+<p>Conditional types let you filter out particular members of a union type. To illustrate, let&#39;s say we have a union
+type called <code>Animal</code>:</p>
+<pre><code class="language-ts">type Animal = Lion | Zebra | Tiger | Shark
+</code></pre>
+<p>And imagine that we needed to write a function that used only those animals which are also cats. We might write
+some helper type called <code>ExtractCat</code> to do that:</p>
+<pre><code class="language-ts">type ExtractCat&lt;A&gt; = A extends { meow(): void } ? A : never
+
+type Cat = ExtractCat&lt;Animal&gt;
+// =&gt; Lion | Tiger
+</code></pre>
+<p><em>I know lions and tigers don&#39;t meow, but how cute would it be if they did</em> ^_^</p>
+<p>This seemed vague and magical to me at first. Let&#39;s see what TypeScript is doing under the hood when it evaluates
+<code>ExtractCat&lt;Animal&gt;</code>.</p>
+<p>First, it applies <code>ExtractCat</code> recursively to all the members of <code>Animal</code>:</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">type Cat =
+  | ExtractCat&lt;Lion&gt;
+  | ExtractCat&lt;Zebra&gt;
+  | ExtractCat&lt;Tiger&gt;
+  | ExtractCat&lt;Shark&gt;
+</code></pre>
+<p>Then it evaluates the conditional types:</p>
+<pre><code class="language-ts">type Cat = Lion | never | Tiger | never
+</code></pre>
+<p>And then something fun happens... Remember that no values can ever be of type <code>never</code>? That makes it totally
+meaningless to include <code>never</code> in a union type, so TypeScript just gets rid of it.</p>
+<pre><code class="language-ts">type Cat = Lion | Tiger
+</code></pre>
+<p>The TypeScript jargon for this kind of conditional type is <strong>distributive conditional type</strong>.</p>
+<p>That &#39;distribution&#39;, where the union is unrolled recursively, only happens when the thing on the left of the
+<code>extends</code> keyword is a plain type variable. We&#39;ll see what that means and how to work around it in the next
+section.</p>
+<h2>A real use-case for distributive conditional types.</h2>
+<p>A while ago I was building a Chrome extension. It had a &#39;background&#39; script and a &#39;view&#39; script that ran in
+different execution contexts. They needed to communicate and share state, and the only way to do that is via
+serializable message passing. I took inspiration from Redux and defined a global union of interfaces called
+<code>Action</code> to model the messages that I wanted to be able to pass between the contexts.</p>
+<pre><code class="language-ts">type Action =
+  | {
+      type: &quot;INIT&quot;
+    }
+  | {
+      type: &quot;SYNC&quot;
+    }
+  | {
+      type: &quot;LOG_IN&quot;
+      emailAddress: string
+    }
+  | {
+      type: &quot;LOG_IN_SUCCESS&quot;
+      accessToken: string
+    }
+// ...
+</code></pre>
+<p>And then there was a global <code>dispatch</code> function that I could use directly to broadcast messages across contexts</p>
+<pre><code class="language-ts">declare function dispatch(action: Action): void
+
+// ...
+
+dispatch({
+  type: &quot;INIT&quot;
+})
+
+// ...
+
+dispatch({
+  type: &quot;LOG_IN&quot;,
+  emailAddress: &quot;david.sheldrick@artsy.net&quot;
+})
+
+// ...
+
+dispatch({
+  type: &quot;LOG_IN_SUCCESS&quot;,
+  accessToken: &quot;038fh239h923908h&quot;
+})
+</code></pre>
+<p><a
+target="_blank"
+style="font-size: 0.8em"
+href="https://www.typescriptlang.org/play/#src=type%20Action%20%3D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22INIT%22%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22SYNC%22%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22LOG_IN%22%0D%0A%20%20%20%20%20%20emailAddress%3A%20string%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22LOG_IN_SUCCESS%22%0D%0A%20%20%20%20%20%20accessToken%3A%20string%0D%0A%20%20%20%20%7D%0D%0A%0D%0Adeclare%20function%20dispatch(action%3A%20Action)%3A%20void%0D%0A%0D%0Adispatch(%7B%0D%0A%20%20type%3A%20%22INIT%22%0D%0A%7D)%0D%0A%0D%0Adispatch(%7B%0D%0A%20%20type%3A%20%22LOG_IN%22%2C%0D%0A%20%20emailAddress%3A%20%22david.sheldrick%40artsy.net%22%0D%0A%7D)%0D%0A%0D%0Adispatch(%7B%0D%0A%20%20type%3A%20%22LOG_IN_SUCCESS%22%2C%0D%0A%20%20accessToken%3A%20%22038fh239h923908h%22%0D%0A%7D)">
+<em>Try it in the TypeScript playground</em> </a></p>
+<p>This API is typesafe and it plays well with my IDE&#39;s autocomplete and I could have left it there. I could have
+moved on to other things.</p>
+<p>But there&#39;s this little voice inside my head. I think most developers have this voice.</p>
+<pre style="background: transparent; color: #333; border: 0; box-shadow: none; padding: 0;">
+INT. HIPSTER CO-WORKING SPACE - DAY
+
+DAVID sits on an oddly-shaped orange chair.
+His MacBook rests askew on a lumpy reclaimed
+wood desk. He stares at colorful text on a
+dark screen.
+
+A tiny whisper.
+
+              VOICE (V.O.)
+    Psst!
+
+David looks around for a moment and then
+stares back at the laptop.
+
+              VOICE (V.O.)
+    Psst! Hey!
+
+Startled this time, David looks around
+again. He speaks to nobody in particular.
+
+              DAVID
+    Is someone there?
+
+              VOICE (V.O.)
+    It's me, the DRY devil.
+
+David heaves a painful sigh of recognition.
+
+              DAVID
+    Not you again! Leave me alone!
+
+              DRY DEVIL (V.O.)
+    DRY stands for "Don't Repeat Yourself"
+
+              DAVID
+    I know, you say that every time! Now
+    get lost!
+
+              DRY DEVIL (V.O.)
+    I've noticed an issue with your code.
+
+              DAVID
+    Seriously, go away! I'm busy solving
+    user problems to create business value.
+
+              DRY DEVIL (V.O.)
+    Every time you call `dispatch` you
+    are typing 6 redundant characters.
+
+              DAVID
+    Oh snap! You're right! I must fix this.
+
+MONTAGE
+
+David spends the next 2 hours wrestling
+with TypeScript, accumulating a pile of
+empty coffee cups and protein ball wrappers.
+</pre><p>We&#39;ve all been there.</p>
+<p>I wanted the dispatch function to work like this:</p>
+<pre><code class="language-ts">// first argument is the &#39;type&#39;
+// second is any extra parameters
+dispatch(&quot;LOG_IN_SUCCESS&quot;, {
+  accessToken: &quot;038fh239h923908h&quot;
+})
+</code></pre>
+<p>Deriving the type for that first argument is easy enough.</p>
+<pre><code class="language-ts">type ActionType = Action[&quot;type&quot;]
+// =&gt; &quot;INIT&quot; | &quot;SYNC&quot; | &quot;LOG_IN&quot; | &quot;LOG_IN_SUCCESS&quot;
+</code></pre>
+<p>But the type of the second argument <em>depends on</em> the first argument. We can use a type variable to model that
+dependency.</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">declare function dispatch&lt;T extends ActionType&gt;(
+  type: T,
+  args: ExtractActionParameters&lt;Action, T&gt;
+): void
+</code></pre>
+<p><em>Woah woah woah, what&#39;s this</em> <code>ExtractActionParameters</code> <em>voodoo?</em></p>
+<p>It&#39;s a conditional type of course! Here&#39;s a first attempt at implementing it:</p>
+<pre><code class="language-ts">type ExtractActionParameters&lt;A, T&gt; = A extends { type: T } ? A : never
+</code></pre>
+<p>This is a lot like the <code>ExtractCat</code> example from before, where we were were refining the <code>Animals</code> union by
+searching for something that can <code>meow()</code>. Here, we&#39;re refining the <code>Action</code> union type by searching for an
+interface with a particular <code>type</code> property. Let&#39;s see if it works:</p>
+<pre><code class="language-ts">type Test = ExtractActionParameters&lt;Action, &quot;LOG_IN&quot;&gt;
+// =&gt; { type: &quot;LOG_IN&quot;, emailAddress: string }
+</code></pre>
+<p>Almost there! We don&#39;t want to keep the <code>type</code> field after extraction because then we would still have to specify
+it when calling <code>dispatch</code>. And that would somewhat defeat the purpose of this entire exercise.</p>
+<p>We can omit the <code>type</code> field by combining a <strong>mapped type</strong> with a conditional type and the <code>keyof</code> operator.</p>
+<p>A <strong>mapped type</strong> lets you create a new interface by &#39;mapping&#39; over a union of keys. You can get a union of keys
+from an existing interface by using the <code>keyof</code> operator. And finally, you can remove things from a union using a
+conditional type. Here&#39;s how they play together (with some inline test cases for illustration):</p>
+<pre><code class="language-ts">type ExcludeTypeKey&lt;K&gt; = K extends &quot;type&quot; ? never : K
+
+type Test = ExcludeTypeKey&lt;&quot;emailAddress&quot; | &quot;type&quot; | &quot;foo&quot;&gt;
+// =&gt; &quot;emailAddress&quot; | &quot;foo&quot;
+
+// here&#39;s the mapped type
+type ExcludeTypeField&lt;A&gt; = { [K in ExcludeTypeKey&lt;keyof A&gt;]: A[K] }
+
+type Test = ExcludeTypeField&lt;{ type: &quot;LOG_IN&quot;; emailAddress: string }&gt;
+// =&gt; { emailAddress: string }
+</code></pre>
+<p>Then we can use <code>ExcludeTypeField</code> to redefine <code>ExtractActionParameters</code>.</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">type ExtractActionParameters&lt;A, T&gt; = A extends { type: T }
+  ? ExcludeTypeField&lt;A&gt;
+  : never
+</code></pre>
+<p>And now the new version of <code>dipsatch</code> is typesafe!</p>
+<pre><code class="language-ts">// All clear! :)
+dispatch(&quot;LOG_IN_SUCCESS&quot;, {
+  accessToken: &quot;038fh239h923908h&quot;
+})
+
+dispatch(&quot;LOG_IN_SUCCESS&quot;, {
+  // Type Error! :)
+  badKey: &quot;038fh239h923908h&quot;
+})
+
+// Type Error! :)
+dispatch(&quot;BAD_TYPE&quot;, {
+  accessToken: &quot;038fh239h923908h&quot;
+})
+</code></pre>
+<p><a
+target="_blank"
+style="font-size: 0.8em"
+href="https://www.typescriptlang.org/play/#src=type%20Action%20%3D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22INIT%22%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22SYNC%22%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22LOG_IN%22%0D%0A%20%20%20%20%20%20emailAddress%3A%20string%0D%0A%20%20%20%20%7D%0D%0A%20%20%7C%20%7B%0D%0A%20%20%20%20%20%20type%3A%20%22LOG_IN_SUCCESS%22%0D%0A%20%20%20%20%20%20accessToken%3A%20string%0D%0A%20%20%20%20%7D%0D%0A%0D%0Atype%20ActionType%20%3D%20Action%5B%22type%22%5D%0D%0A%0D%0Adeclare%20function%20dispatch%3CT%20extends%20ActionType%3E(%0D%0A%20%20%20%20type%3A%20T%2C%0D%0A%20%20%20%20args%3A%20ExtractActionParameters%3CAction%2C%20T%3E%0D%0A)%3A%20void%0D%0A%0D%0Atype%20ExcludeTypeKey%3CK%3E%20%3D%20K%20extends%20%22type%22%20%3F%20never%20%3A%20K%0D%0A%0D%0Atype%20ExcludeTypeField%3CA%3E%20%3D%20%7B%20%5BK%20in%20ExcludeTypeKey%3Ckeyof%20A%3E%5D%3A%20A%5BK%5D%20%7D%0D%0A%0D%0Atype%20ExtractActionParameters%3CA%2C%20T%3E%20%3D%20A%20extends%20%7B%20type%3A%20T%20%7D%0D%0A%20%20%20%20%3F%20ExcludeTypeField%3CA%3E%0D%0A%20%20%20%20%3A%20never%0D%0A%20%20%0D%0A%2F%2F%20All%20clear!%20%3A)%0D%0Adispatch(%22LOG_IN_SUCCESS%22%2C%20%7B%0D%0A%20%20%20%20accessToken%3A%20%22038fh239h923908h%22%0D%0A%7D)%0D%0A%0D%0Adispatch(%22LOG_IN_SUCCESS%22%2C%20%7B%0D%0A%20%20%20%20%2F%2F%20Type%20Error!%20%3A)%0D%0A%20%20%20%20badKey%3A%20%22038fh239h923908h%22%0D%0A%7D)%0D%0A%0D%0A%2F%2F%20Type%20Error!%20%3A)%0D%0Adispatch(%22BAD_TYPE%22%2C%20%7B%0D%0A%20%20%20%20accessToken%3A%20%22038fh239h923908h%22%0D%0A%7D)">
+<em>Try it in the TypeScript playground</em> </a></p>
+<p>But there&#39;s one more very serious problem to address: If the action has no extra parameters, I still have to pass a
+second empty argument.</p>
+<pre><code class="language-ts">dispatch(&quot;INIT&quot;, {})
+</code></pre>
+<p>That&#39;s four whole wasted characters! Cancel my meetings and tell my partner not to wait up tonight! We need to
+<em>fix. this</em>.</p>
+<p>The naïve thing to do would be to make the second argument optional. That would be unsafe because, e.g. it would
+allow us to dispatch a <code>&quot;LOG_IN&quot;</code> action without specifying an <code>emailAddress</code>.</p>
+<p>Instead, let&#39;s overload the <code>dispatch</code> function.</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">// And let&#39;s say that any actions that don&#39;t require
+// extra parameters are &#39;simple&#39; actions.
+declare function dispatch(type: SimpleActionType): void
+// this signature is just like before
+declare function dispatch&lt;T extends ActionType&gt;(
+  type: T,
+  args: ExtractActionParameters&lt;Action, T&gt;
+): void
+
+type SimpleActionType = ExtractSimpleAction&lt;Action&gt;[&#39;type&#39;]
+</code></pre>
+<p>How can we define this <code>ExtractSimpleAction</code> conditional type? We know that if we remove the <code>type</code> field from an
+action and the result is an empty interface, then that is a simple action. So something like this might work</p>
+<pre><code class="language-ts">type ExtractSimpleAction&lt;A&gt; = ExcludeTypeField&lt;A&gt; extends {} ? A : never
+</code></pre>
+<p>Except that doesn&#39;t work. <code>ExcludeTypeField&lt;A&gt; extends {}</code> is always going to be true, because <code>{}</code> is like a top
+type for interfaces. <em>Pretty much everything</em> is more specific than <code>{}</code>.</p>
+<p>We need to swap the arguments around:</p>
+<pre><code class="language-ts">type ExtractSimpleAction&lt;A&gt; = {} extends ExcludeTypeField&lt;A&gt; ? A : never
+</code></pre>
+<p>Now if <code>ExcludeTypeField&lt;A&gt;</code> is empty, the condition will be true, otherwise it will be false.</p>
+<p>But this still doesn&#39;t work! On-the-ball readers might remember this:</p>
+<blockquote>
+<p>That &#39;distribution&#39;, where the union is unrolled recursively, only happens when the thing on the left of the
+<code>extends</code> keyword is a plain type variable. We&#39;ll see what that means and how to work around it in the next
+section.</p>
+</blockquote>
+<p>-- Me, in the previous section</p>
+<p>Type variables are always defined in a generic parameter list, delimited by <code>&lt;</code> and <code>&gt;</code>. e.g.</p>
+<pre><code class="language-ts">type Blah&lt;These, Are, Type, Variables&gt; = ...
+
+function blah&lt;And, So, Are, These&gt;() {
+  ...
+}
+</code></pre>
+<p>And if you want a conditional type to distribute over a union, the union a) needs to have been bound to a type
+variable, and b) that variable needs to appear alone to the left of the <code>extends</code> keyword.</p>
+<p>e.g. this is a distributive conditional type:</p>
+<pre><code class="language-ts">type Blah&lt;Var&gt; = Var extends Whatever ? A : B
+</code></pre>
+<p>and these are not:</p>
+<pre><code class="language-ts">type Blah&lt;Var&gt; = Foo&lt;Var&gt; extends Whatever ? A : B
+type Blah&lt;Var&gt; = Whatever extends Var ? A : B
+</code></pre>
+<p>When I discovered this limitation I thought that it exposed a fundamental shortcoming in the way distributive
+conditional types work under the hood. I thought it might be some kind of concession to algorithmic complexity. I
+thought that my use case was too advanced, and that TypeScript had just thrown its hands up in the air and said,
+&quot;Sorry mate, you&#39;re on your own&quot;.</p>
+<p>But it turns out I was wrong. It is just a pragmatic language design decision to avoid extra syntax, and you can
+work around it easily:</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">type ExtractSimpleAction&lt;A&gt; = A extends any
+  ? {} extends ExcludeTypeField&lt;A&gt;
+    ? A
+    : never
+  : never
+</code></pre>
+<p>All we did is wrap the meat of our logic in a flimsy tortilla of inevitability, since the outer condition
+<code>A extends any</code> will, of course, always be true.</p>
+<p>And finally we can delete those four characters 🎉🕺🏼💃🏽🎈</p>
+<pre><code class="language-ts">dispatch(&quot;INIT&quot;)
+</code></pre>
+<p>That&#39;s one yak successfully shaved ✔</p>
+<hr>
+<p>TypeScript provides a couple of built-in types that we could have used in this section:</p>
+<pre><code class="language-ts">// Exclude from U those types that are assignable to T
+type Exclude&lt;U, T&gt; = U extends T ? never : U
+
+// Extract from U those types that are assignable to T
+type Extract&lt;U, T&gt; = U extends T ? U : never
+</code></pre>
+<p>e.g. instead of defining <code>ExcludeTypeField</code> like this:</p>
+<pre><code class="language-ts">type ExcludeTypeField&lt;A&gt; = { [K in ExcludeTypeKey&lt;keyof A&gt;]: A[K] }
+</code></pre>
+<p>we could have done this:</p>
+<pre><code class="language-ts">type ExcludeTypeField&lt;A&gt; = { [K in Exclude&lt;keyof A, &quot;type&quot;&gt;]: A[K] }
+</code></pre>
+<p>And instead of defining <code>ExtractActionParameters</code> like this:</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">type ExtractActionParameters&lt;A, T&gt; = A extends { type: T }
+  ? ExcludeTypeField&lt;A&gt;
+  : never
+</code></pre>
+<p>we could have done this:</p>
+<pre><code class="language-ts">type ExtractActionParameters&lt;A, T&gt; = ExcludeTypeField&lt;Extract&lt;A, { type: T }&gt;&gt;
+</code></pre>
+<h2>💡 Exercise for the intrepid reader</h2>
+<p>Notice that this still works.</p>
+<pre><code class="language-ts">dispatch(&quot;INIT&quot;, {})
+</code></pre>
+<p>Use what you&#39;ve learned so far to make it an error to supply a second argument for &#39;simple&#39; actions.</p>
+<h2>Destructuring types with <code>infer</code></h2>
+<p>Conditional types have another trick up their sleeve: the <code>infer</code> keyword. It can be used anywhere in the type
+expression to the right of the <code>extends</code> keyword. It gives a name to whichever type would appear in that place.
+e.g.</p>
+<pre><code class="language-ts">type Unpack&lt;A&gt; = A extends Array&lt;infer E&gt; ? E : A
+
+type Test = Unpack&lt;Apple[]&gt;
+// =&gt; Apple
+type Test = Unpack&lt;Apple&gt;
+// =&gt; Apple
+</code></pre>
+<p>It handles ambiguity gracefully:</p>
+<pre><code class="language-ts">type Stairs = Unpack&lt;Apple[] | Pear[]&gt;
+// =&gt; Apple | Pear
+</code></pre>
+<p>You can even use <code>infer</code> multiple times.</p>
+<pre><code class="language-ts">type Flip&lt;T&gt; = T extends [infer A, infer B] ? [B, A] : never
+type Stairs = Flip&lt;[Pear, Apple]&gt;
+// =&gt; [Apple, Pear]
+
+type Union&lt;T&gt; = T extends [infer A, infer A] ? A : never
+type Stairs = Union&lt;[Apple, Pear]&gt;
+// =&gt; Apple | Pear
+</code></pre>
+<h2>Other built-in conditional types</h2>
+<p>We&#39;ve already seen <code>Exclude</code> and <code>Extract</code>, and TypeScript provides a few other conditional types out of the box.</p>
+<!-- prettier-ignore -->
+<pre><code class="language-ts">// Exclude null and undefined from T
+type NonNullable&lt;T&gt; =
+  T extends null | undefined ? never : T
+
+// Obtain the parameters of a function type in a tuple
+type Parameters&lt;T&gt; =
+  T extends (...args: infer P) =&gt; any ? P : never
+
+// Obtain the parameters of a constructor function type in a tuple
+type ConstructorParameters&lt;T&gt; =
+  T extends new (...args: infer P) =&gt; any ? P : never
+
+// Obtain the return type of a function type
+type ReturnType&lt;T&gt; =
+  T extends (...args: any[]) =&gt; infer R ? R : any
+
+// Obtain the return type of a constructor function type
+type InstanceType&lt;T&gt; =
+  T extends new (...args: any[]) =&gt; infer R ? R : any
+</code></pre>
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html">TypeScript 2.8 release notes</a></li>
+<li><a href="https://github.com/Microsoft/TypeScript/pull/21316">Microsoft/Typescript#21316</a> Conditional types pull request</li>
+<li><a href="https://github.com/Microsoft/TypeScript/pull/21496">Microsoft/Typescript#21496</a> <code>infer</code> pull request</li>
+<li><a href="https://github.com/Microsoft/TypeScript/blob/a2205ad53d8f65a129a552b752d1e06fee3d41fc/lib/lib.es5.d.ts#L1446">lib.es5.d.ts#L1446</a>
+built-in conditional type definitions</li>
+</ul>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Steve Hicks</span><span class="fn"><a href="https://stevenhicks.me" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/pepopowitz" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/pepopowitz" target="_blank">@pepopowitz</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/programming">programming</a>, <a href="/blog/categories/typescript">typescript</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

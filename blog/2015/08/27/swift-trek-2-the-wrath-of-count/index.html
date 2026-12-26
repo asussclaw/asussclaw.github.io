@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Swift Trek 2: The Wrath of count() - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2015/08/27/swift-trek-2-the-wrath-of-count/">
+            <h2 class="entry-title">Swift Trek 2: The Wrath of count()</h2>
+            <time datetime="2015-08-27">Aug 27, 2015</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>On Tuesday at our mobile practice standup, I mentioned that I was in-between projects and looking for something to do. Orta suggested migrating Eidolon, the Artsy bidding kiosk app, to Swift 2.</p>
+<p>Our CI is <a href="https://github.com/artsy/eidolon/pull/466">broken anyway</a>, so now is the perfect opportunity to make changes that would break CI. Additionally, Swift 2 seems to have more-or-less stabilized in the latest betas, so we don&#39;t expect many gotchas leading up to the GM. Finally, this is an enterprise-distributed app, so we don&#39;t have to worry about submitting to the App Store using betas of Xcode.</p>
+<p>So Swift 2 it is!</p>
+<p><img loading="lazy" src="http://media1.giphy.com/media/7PzALWNJotBxS/giphy.gif" alt="When your boss tells you that you can use the new Swift version."></p>
+<p>I didn&#39;t think it would take long, but Orta was less optimistic. I knew that we would need to start with the dependencies, which was tricky since I was updating to the latest beta (only one day old at this point). Our <a href="https://github.com/artsy/eidolon/commit/b77a9c2add780a52aac2c48b9cd3a5eb257ab003#diff-4a25b996826623c4a3a4910f47f10c30R59">Podfile needed some changes</a>, but a lot of this was work I had done before when initially moving Eidolon to CocoaPods frameworks, then to Swift 1.2.</p>
+<p>Dependencies are weird. Different libraries take different approaches to Swift changes, so I had to evaluate each one individually. Usually it was a matter of telling CocoaPods to use the branch that the library was using for Swift 2 support. It took about an hour or two, but I got our dependencies working.</p>
+<p><img loading="lazy" src="http://i.imgur.com/IO1QU8E.gif" alt="When pod update works."></p>
+<p>Two of our dependencies, <a href="https://github.com/Quick/Quick">Quick</a> and <a href="https://github.com/Quick/Nimble">Nimble</a>, were a breeze to update – even though we were using way out-of-date versions. We&#39;re really impressed by the well thought-out foundations of their libraries.</p>
+<p>The next thing was getting <em>our own</em> code to work. This was a lot more work than I had anticipated, since the automatic migrator in Xcode didn&#39;t work.</p>
+<p><img loading="lazy" src="http://i.imgur.com/abykDJa.gif" alt="When the Xcode migrator fails."></p>
+<p>No problem – a lot of the time, Xcode&#39;s autosuggest worked fine, like adding labels to function calls. But it doesn&#39;t catch everything. It turns out that a few hours of manually changing <code>count(array)</code> to <code>array.count</code> etc was a great way to zone out and enjoy a summer afternoon.</p>
+<p>After the low-hanging fruit, it was time to move on to the more... esoteric problems. For example, Swift was getting confused by the ambiguity of the <code>&lt;~</code> we use for ReactiveCocoa 2.x bindings, vs the <code>&lt;~</code> operator ReactiveCocoa 3.x uses for bindings. Weird.</p>
+<p>I tracked down the problem to precedence. ReactiveCocoa&#39;s <code>&lt;~</code> has a <a href="https://github.com/ReactiveCocoa/ReactiveCocoa/blob/5b19af9b2777462e37ead2dfea95e1fea74b7d63/ReactiveCocoa/Swift/Property.swift#L193">precedence of 93</a>. After I changed <a href="https://github.com/ashfurrow/Swift-RAC-Macros/commit/57b041d8a99a3e2a90583709ed7ed91f8ca271b8">ours to match</a>, everything was fine.</p>
+<p><img loading="lazy" src="http://media3.giphy.com/media/PrAMyghZaYjm/giphy.gif" alt="When your code compiles but you don&#39;t know why."></p>
+<p>I noticed a lot of changes surrounding the way Swift handles strings. Apple themselves <a href="https://developer.apple.com/swift/blog/?id=30">have discussed changes</a>, which were fine. I tried to use their <code>.isEmpty</code> property where I could, but I often had to test if a string <em>wasn&#39;t</em> empty. <code>!str.isEmpty</code> doesn&#39;t really sit well with me, so we used <code>str.isEmpty == false</code>.</p>
+<p>However, the problem was further compounded by the changes to <code>UITextField</code>, whose <code>text</code> property now returns an <em>optional</em> string. So there was a lot of this code:</p>
+<pre><code class="language-swift">if (textField.text ?? &quot;&quot;).isEmpty == false { ...
+</code></pre>
+<p><em>Gross</em>. We&#39;ve since moved onto <a href="https://github.com/artsy/eidolon/pull/498">something nicer</a>, an experiment with Swift 2&#39;s power protocols. The above code can now be written as:</p>
+<pre><code class="language-swift">if textField.text.isNotNilNotEmpty
+</code></pre>
+<p>Very neat.</p>
+<p><img loading="lazy" src="https://38.media.tumblr.com/tumblr_m8mpwh1gTe1qciljio1_500.gif" alt="It works!"></p>
+<p>While Orta and I reviewed the <a href="https://github.com/artsy/eidolon/pull/496">pull request</a>, we noted some things we liked, and some things we didn&#39;t like. I <em>really</em> like that UIKit now uses Objective-C generic NSArrays so I don&#39;t have to cast so much. I really <em>don&#39;t</em> like that libraries, mostly the ones that we maintain, don&#39;t use that feature of Objective-C yet. That&#39;s now <a href="https://github.com/artsy/mobile/issues/54">on our todo list</a>.</p>
+<p><img loading="lazy" src="http://media3.giphy.com/media/52VjAeGgj78GY/giphy.gif" alt="When you put it on your todo list."></p>
+<p>I am amazed at how quickly Swift is changing – as a community, we are still seeing new patterns and methodologies emerge. Not all of them will catch on, of course. But what I&#39;m really excited about is that Swift&#39;s engineers are building tools that let us do <em>so much</em>. They aren&#39;t making architectural decisions for us, but letting us experiment and discover for ourselves what works and what doesn&#39;t. The future of iOS development has never felt more exciting.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span><span class="fn"><a href="http://ashfurrow.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/ashfurrow" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashfurrow" target="_blank">@ashfurrow</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/ios">ios</a>, <a href="/blog/categories/open-source">open source</a>, <a href="/blog/categories/mobile">mobile</a>, <a href="/blog/categories/swift">swift</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

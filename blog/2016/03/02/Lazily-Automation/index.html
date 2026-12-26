@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Being a Better Programmer When You're Actually Lazy. - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2016/03/02/Lazily-Automation/">
+            <h2 class="entry-title">Being a Better Programmer When You're Actually Lazy.</h2>
+            <time datetime="2016-03-02">Mar 2, 2016</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>I juggle a bunch of projects, both in Artsy and in the Open Source community. If you don&#39;t work with me directly, you&#39;d be mistaken for believing that I was an organized person. I&#39;m pretty far from that, and <a href="https://github.com/artsy/mobile/issues/68">don&#39;t really</a> plan on changing that.</p>
+<p>However, I work with other people and very strongly believe that programming is mostly a social problem once you&#39;re good enough at writing code. It&#39;d be hypocritical of me to not improve the people process side, so I try to automate processes that makes me a better team-mate.</p>
+<p>I&#39;m going to cover four things I&#39;ve worked on lately to improve this: <a href="https://github.com/danger/danger/">Danger</a>, <a href="https://github.com/orta/github-clippers">GitHub-Clippers</a> and improving how I write commits and prefixing my name on branches.</p>
+<h3>Danger</h3>
+<p><a href="https://github.com/danger/danger/">Danger</a> is a tool I co-created with a friend (<a href="https://github.com/krausefx/">Felix Krause</a>), and it&#39;s namesake, <a href="https://github.com/dangermcshane">Gem &quot;Danger&quot; McShane</a>. It came out of frustration that we couldn&#39;t easily hold ourselves accountable to better team processes. Requiring a code-reviewer to  also remember details like &quot;Add a CHANGELOG Entry&quot; isn&#39;t much to ask, but it is &quot;Yet Another Thing To Remember&quot; for both the submitter and reviewer.</p>
+<p>It&#39;s turning into a really important part of our code-review, and the ideas it generates once we had it in place make it fun to add new rules. It means we can fail fast, and not have to think about process so much. Danger will tell us if we&#39;ve missed something.</p>
+<p><img loading="lazy" src="/blog/images/2016-03-02-Lazily-Automation/danger.png" alt="Danger Example"></p>
+<p>I expect to write a more serious post on <a href="https://github.com/danger/danger/">Danger</a> once it&#39;s more fleshed out. For now though, the README covers what it does well.</p>
+<h3>Clippers</h3>
+<p>In every big team I operate in, other people care about keeping the repo clean of merged branches. I totally respect their opinion, but it&#39;s so low on things I care about that I just don&#39;t register the &quot;Delete Branch&quot; button on a GitHub pull request. I&#39;d rather be finding a <a href="https://github.com/orta/gifs">good response GIF</a>.</p>
+<p>So I created <a href="https://github.com/orta/github-clippers">a Safari Extension</a> that handles automatically deleting branches on specific repos for me. It&#39;s not a biggie, it&#39;s not fancy, it&#39;s under a <a href="https://github.com/orta/github-clippers/blob/master/GitHub-Clippers.safariextension/github_clippers.js">hundred lines of code</a> - but it automates something that annoyed others about my behavior. That counts for something.</p>
+<h3>Commit Automation</h3>
+<p>I write <em>reasonable</em> commit messages, they&#39;re not <a href="http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html">amazing</a>, they&#39;re <a href="http://www.whatthecommit.com">not terrible</a>. They&#39;re just, <a href="https://github.com/artsy/energy/commits/master?author=orta">alright</a>. I wanted to start trying to hold everyone accountable for doing better, so I advocated for copying the person with the <a href="https://github.com/artsy/eigen/commits/master?author=alloy">best commit style</a> on our team.</p>
+<p>Their style is to have commits in a format like <code>[Context] Thing I did.</code> - it is much better that <code>Thing I did.</code>. So I looked into how I could automate this, because I would very quickly forget to do this. Here&#39;s what I did:</p>
+<pre><code class="language-sh">
+// Helper function to get the branch info
+function git_branch_info() {
+  ref=$(command git symbolic-ref HEAD 2&gt; /dev/null) || \
+  ref=$(command git rev-parse --short HEAD 2&gt; /dev/null) || return
+  echo &quot;${ref#refs/heads/}&quot;
+}
+
+function branch() {
+  git checkout master;
+  git pull upstream master;
+  git checkout -b $1
+  git config branch.$1.description $2
+}
+
+function commit() {
+  local BRANCH=$(git_branch_info)
+  local INFO=$(git config branch.$(echo $BRANCH).description)
+  git commit -m &quot;[$(echo $INFO)] $argv&quot;
+}
+
+// And if I forget to set my context
+function context() {
+  local BRANCH=$(git_branch_info)
+  git config branch.$(echo $BRANCH).description $1
+}
+</code></pre>
+<p>Or if you&#39;re a fish user like me, <a href="https://gist.github.com/orta/902d8e576a2b75afe2df">this gist</a>.</p>
+<p>I created two shell functions, one that makes a branch that includes a context type. So for example, say I&#39;m working on artwork notifications, I&#39;d start a new branch with <code>$ branch artwork_notifications Notifications</code>. This saves the context as <code>Notifications</code> on the git branch metadata. Then everytime I want to commit my changes, I use <code>$ commit This is the thing I changed.</code> - and it will be prefixed with <code>[Notifications]</code>. It makes it easier for someone looking through the history to have an idea about the context, and makes me feel like I&#39;m improving my process without remembering the context.</p>
+<h3>Branch Prefixes</h3>
+<p>We use a Makefile in all our projects to try and help automate per-project simple tasks like running <a href="https://github.com/artsy/energy/blob/e5db035225490fb53c65c74a6c1bdd660f305ab6/Makefile#L44">mogenerator</a>, updating <a href="https://github.com/artsy/energy/blob/e5db035225490fb53c65c74a6c1bdd660f305ab6/Makefile#L49">storyboard identifiers</a> and updating <a href="https://github.com/artsy/eigen/blob/12fe9de4d927eea27f4942d15e74b89016a6345f/Makefile#L102-L103">embedded resources</a>.</p>
+<p>I also applied some standard make commands in our projects so that I can prefix my <a href="https://github.com/artsy/eigen/blob/10106210196f096a27412a70af61dcae7fda285c/Makefile#L110-L117">branches with my name</a>.</p>
+<pre><code class="language-sh">LOCAL_BRANCH = $(shell git rev-parse --abbrev-ref HEAD)
+BRANCH = $(shell echo host=github.com | git credential fill | sed -E &#39;N; s/.*username=(.+)\n?.*/\1/&#39;)-$(shell git rev-parse --abbrev-ref HEAD)
+
+pr:
+	if [ &quot;$(LOCAL_BRANCH)&quot; == &quot;master&quot; ]; then echo &quot;In master, not PRing&quot;; else git push upstream &quot;$(LOCAL_BRANCH):$(BRANCH)&quot;; open &quot;https://github.com/artsy/eigen/pull/new/artsy:master...$(BRANCH)&quot;; fi
+
+push:
+	if [ &quot;$(LOCAL_BRANCH)&quot; == &quot;master&quot; ]; then echo &quot;In master, not pushing&quot;; else git push upstream $(LOCAL_BRANCH):$(BRANCH); fi
+
+fpush:
+	if [ &quot;$(LOCAL_BRANCH)&quot; == &quot;master&quot; ]; then echo &quot;In master, not pushing&quot;; else git push upstream $(LOCAL_BRANCH):$(BRANCH) --force; fi
+</code></pre>
+<p>This works by some funky shell work to pull out your current branch into <code>LOCAL_BRANCH</code>, then to do the same thing but prefixed with your login name for <code>BRANCH</code>. Then the make commands handle pushing to the server. This means that everyone in the team can provide have logically named branches without having to have their local repo filled with <code>[my_name]-thing</code> branches.</p>
+<h2>On-going</h2>
+<p>This is a work in progress, as the mobile team grows, we need to add more process when it&#39;s appropriate. This <em>doesn&#39;t</em> mean that we have to sacrifice speed, and we can continue thinking about the problem at hand rather than devoting energy to process.</p>
+<p>It&#39;s a time trade-off that has worked out well for me so far, and I&#39;d love to know other people&#39;s hacks for having useful process, but automating it so that it&#39;s not considered overhead.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/automation">automation</a>, <a href="/blog/categories/culture">culture</a>, <a href="/blog/categories/teams">teams</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

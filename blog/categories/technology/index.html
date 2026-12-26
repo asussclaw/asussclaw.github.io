@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Technology — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>Technology</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/15/cocoapods-keys-react-native/">
+        <h2 class="entry-title">Managing Secrets in a React Native App</h2>
+        <time datetime="2018-06-15">Jun 15, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Erik Stockmeier</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <!--
+Iɴᴛʀᴏᴅᴜᴄᴛɪᴏɴ
+--><p>Hi! I&#39;m Erik, a software engineer on the Purchase team. One of the most visible payoffs from Artsy&#39;s investments in React Native <a href="https://artsy.github.io/search/?q=react+native">over the past two years</a> has been the opening up of our mobile codebase to contributors like myself coming primarily from web stacks. It&#39;s nice to be able to build mobile interfaces with the same declarative API used by so many of our web projects, but sometimes we still need to bridge the divide to our Objective-C and Swift ecosystem. One such case: replacing the app secrets typically loaded from a deploy environment or web developer&#39;s <a href="https://www.npmjs.com/package/dotenv">dotenv</a> file.</p>
+
+    <p><a href="/blog/2018/06/15/cocoapods-keys-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/04/17/making-a-components-pod/">
+        <h2 class="entry-title">Making a React Native Components Pod</h2>
+        <time datetime="2018-04-17">Apr 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When we talk about our React Native setup in abstract, there are two kinds of &quot;<a href="http://2.bp.blogspot.com/_PekcT72-PGE/SK3PTKwW_eI/AAAAAAAAAGY/ALg_ApHyzR8/s1600-h/1219140692800.jpg">now draw The Tick</a>&quot; for
+iOS developers:</p>
+<ul>
+<li>How do I build this React Native as a CocoaPods setup?</li>
+<li>How do I get all the JavaScript tooling setup up?</li>
+</ul>
+<p>We&#39;re going to address the first part in this post. By the end of this post we&#39;re going to get an <a href="/blog/2016/08/24/On-Emission/">Emission-like
+repo</a> set up for an existing OSS Swift iOS app called <a href="https://github.com/GitHawkApp/GitHawk">GitHawk</a>. The aim being to introduce no
+JavaScript tooling into GitHawk itself, and to only expose iOS-native <code>UIViewControllers</code> via a CocoaPod which is
+consumed by GitHawk.</p>
+<p>To do this we&#39;re going to use the CocoaPods&#39; <code>pod lib create</code> template, and React Native&#39;s <code>react-native init</code> to
+make a self-contained React Native repo. It will export a JS file, and some native code which Podspec will
+reference. This keeps the tooling complexity for iOS and React Native separate. Read on to start digging in.</p>
+
+    <p><a href="/blog/2018/04/17/making-a-components-pod/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/03/17/two-years-of-react-native/">
+        <h2 class="entry-title">React Native, 2 years later</h2>
+        <time datetime="2018-03-17">Mar 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://twitter.com/alloy/">@alloy</a> first mentioned React Native as an option for Artsy back <a href="https://github.com/artsy/mobile/issues/22">in March 2015</a>, and in February 2016 he
+made <a href="https://github.com/artsy/emission/commit/b9154d4145feb49b38e713ee84594de04ea377e3#diff-9879d6db96fd29134fc802214163b95a">our first commit</a> to get the ball rolling. Since then, we&#39;ve grown a new codebase, <a href="https://github.com/artsy/emission/">Emission</a>,
+which has slowly taken over the responsibility for creating the UIViewControllers presented inside our iOS app.</p>
+<p>We&#39;ve come quite far from where we started, and I was asked if I could give a talk to summerize what we&#39;ve learned in
+the last 2 years as a set of native developers using React Native.</p>
+<p>The <a href="https://speakerdeck.com/orta/react-native-2-years-later">slides are on speakerdeck</a>, and I&#39;ve <a href="https://github.com/artsy/artsy.github.io/issues/420">opened comments</a> for this post if people have questions. Jump
+through to get to the video or watch it <a href="https://www.prolificinteractive.com/iosoho/">on Prolific&#39;s site</a> for <a href="https://www.meetup.com/iOSoho/">iOSoho</a>.</p>
+
+    <p><a href="/blog/2018/03/17/two-years-of-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/03/15/integrating-redux-and-socketio/">
+        <h2 class="entry-title">Integrating Redux and Socket.io</h2>
+        <time datetime="2018-03-15">Mar 15, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Luc Succes</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>On the engineering team at Artsy, we&#39;ve built a CMS for both internal and external editors to write and publish <a href="https://www.artsy.net/article/artsy-editorial-brooklyn-born-sisters-diego-rivera-dubbed-the-greatest-living-women-mural-painters">articles</a>. We have a team of a dozen in-house editors creating new content on a daily basis. As many people starting using the app simultaneously, something became apparent. Editors would unintentionally go and override each other’s work because there was no way to tell if someone else was currently editing an article. As a workaround, team members would be forced to edit drafts in another editor such as google docs and copy their work over once ready. This made for a lackluster collaborative experience.</p>
+<p>So we decided to implement a system that would make our editors more confident in our CMS by ensuring only one editor could go in and edit an article at any given time. I was tasked with coming up with an elegant technical solution for this feature. Here&#39;s the approach I took....</p>
+
+    <p><a href="/blog/2018/03/15/integrating-redux-and-socketio/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/07/06/React-Native-for-iOS-devs/">
+        <h2 class="entry-title">Intro to React Native for an iOS Developer</h2>
+        <time datetime="2017-07-06">Jul 6, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>React Native is a new native library that vastly changes the way in which you can create applications. The majority of the information and tutorials on the subject come from the angle of <em>&quot;you are a web developer, and want to do native&quot;</em>.</p>
+<p>This makes sense, given that the size of the JavaScript/web audience is much bigger than native developers, and far more open in the idea of writing apps using JavaScript. For web developers it opens a new creative space to work, however for native developers it provides a way to work with different tools on the same problem. Considering that most developers with a few years on the platform will be comfortable with the Xcode suites of tools, recommending a change this drastic is a tough sell.</p>
+<p>We&#39;ve been using React Native now for about a year and a half, and have started to slow down on sweeping changes inside the codebase. This is great because it means we&#39;re spending less time trying to get things to work, and more time building on top of a solid foundations. Now that we&#39;re settled, it&#39;s time to start deeply understanding what happens with React Native.</p>
+<p>I&#39;d like cover a lot of the common questions we get asked about from the perspective of native developers:</p>
+<ul>
+<li>What is React Native?</li>
+<li>How do you use React Native?</li>
+<li>When is React Native a good technology choice?</li>
+</ul>
+<p>This article covers an awful lot, so free up at least 45 minutes, make a tea and then come back to this on your computer. It&#39;s worth your time if you&#39;re interested in all the hype around React Native.</p>
+
+    <p><a href="/blog/2017/07/06/React-Native-for-iOS-devs/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/04/14/artsy-technology-stack-2017/">
+        <h2 class="entry-title">Artsy's Technology Stack, 2017</h2>
+        <time datetime="2017-04-14">Apr 14, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div><span class="fn">artsy-engineering</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <h1>History</h1>
+<p>Artsy was <a href="http://www.nytimes.com/2012/10/09/arts/design/artsy-is-mapping-the-world-of-art-on-the-web.html">launched in 2012 as the &quot;Art Genome Project&quot;</a> and grew exponentially ever since.</p>
+<p>By 2014 we had 230,000 works of art from 600 museums and institutions and launched our first business, a subscription service for commercial galleries, bringing over 80,000 works for sale and partnerships with 37 art fairs and a handful of benefit auctions. That year collectors from 82 countries inquired on over $5.5B of art.</p>
+<p>By 2015 we doubled our &quot;for sale&quot; inventory and aggregated 4,000 of the world&#39;s leading galleries and 60 art fairs. We also launched two new businesses: commercial auctions and online media.</p>
+<p>Finally, in 2016 we, again, doubled our paid gallery network size to become the largest gallery network in the world and grew to become the most-read online art publication as our highly engaging editorial traffic ballooned 320%. We also launched a platform to bid in live auctions and a consignments service with all major auction houses.</p>
+<h1>The Artsy Business in 2017</h1>
+<p>Artsy in 2017 is a very wide platform and it can be challenging to characterize simply. But when you boil it down to its essence, Artsy offers information and a marketplace. Our written content and fair coverage keep people informed about the art world, and the Art Genome powers our tools for exploration. Through our partnerships with the major player in the art market, galleries and auction houses, we offer our users a unified platform for buying and selling art.</p>
+<p>Internally we consider Artsy to have three businesses: <em>Auctions</em>, <em>Content</em> and <em>Listings</em>.</p>
+<ul>
+<li><p><em>Auctions</em>: Auction houses and charities use Artsy as a sales channel for a commission because collectors want to discover and buy art in a single, central platform that excels at surfacing the art they want from a global market.</p>
+</li>
+<li><p><em>Content</em>: Brands pay Artsy to reach the first art audience at scale by enabling evergreen content online and for offline engagement during art world events.</p>
+</li>
+<li><p><em>Listings</em>: Galleries, Fairs and Institutions subscribe to Artsy for a fee because we bring a very large audience of art collectors and enthusiasts to their virtual doors.</p>
+</li>
+</ul>
+<p>The Artsy team is now 166 employees across three offices in New York, Berlin and London. The Engineering organization is now 28 engineers, including 4 leads, 3 directors and a CTO. In this post, we&#39;d like to comprehensively cover what, and how we make the technical and human sides of Artsy businesses work.</p>
+
+    <p><a href="/blog/2017/04/14/artsy-technology-stack-2017/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2015/03/23/artsy-technology-stack-2015/">
+        <h2 class="entry-title">Artsy's Technology Stack, 2015</h2>
+        <time datetime="2015-03-23">Mar 23, 2015</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Artsy has now grown past 100 team members and our Engineering organization is now 20 strong. For a brief overview of what the company has accomplished in the last two years, check out our <a href="http://2013.artsy.net">2013</a> and <a href="http://2014.artsy.net">2014</a> reviews.</p>
+<p>This is a good opportunity to describe our updated technology stack. Last time <a href="/blog/2012/10/10/artsy-technology-stack">we did this</a> was when Artsy launched publicly in 2012.</p>
+<center><img loading="lazy" src='/images/2015-03-23-artsy-technology-stack-2015/stats.png'></center><p>Three years ago Artsy was a classic <a href="http://rubyonrails.org">Ruby-on-Rails</a> monolith with a handful of adjacent processes and tools. We&#39;ve since broken it up into many independent services, and continue to heavily be a Ruby and JavaScript shop, using Rails where appropriate, with native code on mobile devices and some JVM-based experiments in micro-services.</p>
+<center><img loading="lazy" src='/images/2015-03-23-artsy-technology-stack-2015/languages.png'></center>
+    <p><a href="/blog/2015/03/23/artsy-technology-stack-2015/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/10/10/artsy-technology-stack/">
+        <h2 class="entry-title">Artsy's Technology Stack</h2>
+        <time datetime="2012-10-10">Oct 10, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The public launch of Artsy via the
+<a href="http://www.nytimes.com/2012/10/09/arts/design/artsy-is-mapping-the-world-of-art-on-the-web.html">New York Times</a>
+is a good opportunity to describe our current technology stack.</p>
+<p>What you see when you go to <a href="http://artsy.net">Artsy</a> is a website built with <a href="http://backbonejs.org/">Backbone.js</a>
+and written in <a href="http://coffeescript.org/">CoffeeScript</a>. It renders JSON data from
+<a href="http://rubyonrails.org/">Ruby on Rails</a>, <a href="https://github.com/intridea/grape">Ruby Grape</a> and
+<a href="http://nodejs.org/">Node.js</a> services. Text search is powered by <a href="http://lucene.apache.org/solr/">Apache Solr</a>. We
+also have an <a href="https://developer.apple.com/devcenter/ios/index.action">iOS</a> application that talks to the same
+back-end Ruby API. We run all our web processes on <a href="http://www.heroku.com/">Heroku</a> and all job queues on
+<a href="http://aws.amazon.com/">Amazon EC2</a>. Our data store is <a href="http://www.mongodb.org/">MongoDB</a>, operated by
+<a href="https://mongohq.com/">MongoHQ</a> and we have some <a href="http://redis.io/">Redis</a> instances. Our assets, including images,
+are served from <a href="http://aws.amazon.com/s3/">Amazon S3</a> via the <a href="http://aws.amazon.com/cloudfront/">CloudFront CDN</a>.
+We heavily rely on <a href="http://memcached.org/">Memcached</a> Heroku addon and we use <a href="http://sendgrid.com/">SendGrid</a> and
+<a href="http://mailchimp.com/">MailChimp</a> to send e-mail. Systems are monitored by a combination of
+<a href="http://newrelic.com/">New Relic</a> and <a href="https://www.pingdom.com/">Pingdom</a>. All of this is built, tested and
+deployed with <a href="http://jenkins-ci.org/">Jenkins</a>.</p>
+<img loading="lazy" src="/blog/images/2012-10-10-artsy-technology-stack/artsy-infrastructure.png"><p>In this post I&#39;ll go in depth in our current system architecture and tell you the story about how these parts all
+came together.</p>
+
+    <p><a href="/blog/2012/10/10/artsy-technology-stack/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

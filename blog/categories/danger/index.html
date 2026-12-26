@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>danger — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>danger</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/08/10/On-Context-Switching/">
+        <h2 class="entry-title">Context Switching</h2>
+        <time datetime="2018-08-10">Aug 10, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Programming generally requires getting into a good <a href="https://en.wikipedia.org/wiki/Flow_(psychology)">flow state</a> and working on a tricky problem for some time.
+In the last 2 years, most of my work at Artsy (and in the OSS world) has been less about longer-term building of
+hard things, but working on many smaller tasks across a lot of different areas.</p>
+<p>Somehow, during this period I managed to end up in the top of &quot;most active&quot; <a href="https://gist.github.com/paulmillr/2657075">GitHub members</a>, I feel like a
+lot of this is due to doing <a href="http://artsy.github.io/series/open-source-by-default/">Open Source by Default</a> at Artsy and second to being good at context switching. I
+want to try and talk though some of my techniques for handling context switching, as well as a bit of philosophy
+around adopting and owning your tools.</p>
+
+    <p><a href="/blog/2018/08/10/On-Context-Switching/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/18/On-Obsessive-Statelessness/">
+        <h2 class="entry-title">On the obsessive statelessness of Peril</h2>
+        <time datetime="2018-06-18">Jun 18, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We&#39;re at 9 months of serious usage <a href="/blog/2017/09/04/Introducing-Peril/">of Peril in Artsy</a>. However, I&#39;ve been worried.</p>
+<p>To get you up to speed on Peril, Peril is a tool that takes GitHub webhooks, and makes it easy to build one-off
+actions. It does this by having a per-account settings JSON, that connects JavaScript files to events from webhooks.
+So, for example, you can write a rule which runs when closing an issue in GitHub that looks for associated Jira
+tickets and resolves them. Peril provides no implicit actions like that, it instead offers a JavaScript runtime
+environment optimised to this domain so you can make actions to fit your needs. Like a collection of single-file
+<a href="https://probot.github.io">probots</a>.</p>
+<p>Three months ago I started building out a &quot;true&quot; staging environment for Peril, one that allows any user or org on
+GitHub to click a button and have Peril running on their account. Pulling this off has two real interesting
+problems. Problem number one, security. Problem number two, my wallet.</p>
+<p>Both of these issues stem from one simple problem: I need to run other people&#39;s code on my machines and I think they
+should be able to store data. Which to be quite frank, is horrifying for a side-project. So, this post explores one
+of main aspects which I&#39;ve architected Peril to make this problem tractable. Avoiding storing state in the form of
+data.</p>
+
+    <p><a href="/blog/2018/06/18/On-Obsessive-Statelessness/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/01/24/kubernetes-and-hokusai/">
+        <h2 class="entry-title">In the 'Whelp!' of the Great Wave</h2>
+        <time datetime="2018-01-24">Jan 24, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This past week has found me working on a brand new Rails project. Now, if I was building this project for my personal needs, I would without a doubt deploy it to <a href="https://www.heroku.com">Heroku</a> – for both the ease of use and the high level of abstraction that <a href="https://www.heroku.com/dynos">Dynos</a> afford. But I&#39;m not building this for myself, I&#39;m building it for my team.</p>
+
+    <p><a href="/blog/2018/01/24/kubernetes-and-hokusai/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/09/04/Introducing-Peril/">
+        <h2 class="entry-title">Introducing Peril to the Artsy Org</h2>
+        <time datetime="2017-09-04">Sep 4, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Once Danger Ruby was stable enough for everyday use in 2015, it became obvious that running Danger on CI was both a 
+positive and a negative. On the positive side, Danger has access to all artifacts created during testing - and on the negative 
+side it takes a long time to get feedback. It was obvious that Danger could <a href="https://github.com/danger/danger/issues/42">run on a server</a>, but it was a big unknown what that could look like.</p>
+<p>Eventually, <a href="/blog/2017/06/30/danger-one-oh-again/">I came to the conclusion</a> that we would need a JavaScript replacement of Danger - and so I applied
+constraints to Danger JS that made a server-side version of Danger a possibility. It was a stroke of luck that around the 
+time Danger JS became usable for day to day usage, that GitHub introduced <a href="https://developer.github.com/changes/2016-09-14-Integrations-Early-Access/">GitHub Apps</a> - so I started work on Peril. Peril is server-side Danger. The rest of this post talks about how we use it Artsy today, how you can use it yourself and where it&#39;s heading.</p>
+
+    <p><a href="/blog/2017/09/04/Introducing-Peril/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/06/30/danger-one-oh-again/">
+        <h2 class="entry-title">Danger</h2>
+        <time datetime="2017-06-30">Jun 30, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Danger came out of two needs. One from the needs of a growing dev team working together full-time, and the other from the needs of a completely asymmetric large Open Source project.</p>
+<p>A work environment dev team is a complex place. You naturally grow, and to grow safely you add process. Process is a mixed bag, it&#39;s a net benefit at the trade-off of individual&#39;s time vs team cohesion. You want to grow your team guided by smart applications of process. </p>
+<p>On the other hand, working on a large open source project, it&#39;s easy to feel overwhelmed at the amount of work that needs to get done on a daily basis. The growth of your OSS team probably doesn&#39;t tie to the amount of work that needs to be done. Especially if you&#39;re like me, and you don&#39;t want to be maintaining OSS as a 2nd full-time job.</p>
+<p>So what do you do? Well in a work environment you don&#39;t really have a choice, as a team you hold each other to the rules that you set. In OSS, you sacrifice your spare time or you can find time at work, you could stop or you could burn out.</p>
+<p>And this is the environment in which the idea of Danger was incubated.</p>
+<p>Today mark version 1.0 of the second version of Danger. I&#39;m going to cover what they are, how they continue to grow and what I see their trajectory as.</p>
+
+    <p><a href="/blog/2017/06/30/danger-one-oh-again/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/11/14/JS-Glossary/">
+        <h2 class="entry-title">JavaScript Glossary for 2017</h2>
+        <time datetime="2016-11-14">Nov 14, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Getting to grips with the entire JavaScript ecosystem is a tough job when you&#39;re getting started. Coming from the native mobile space, there&#39;s a lot to learn. I&#39;ve spent a few months immersed in the environment now, and can try summerize a lot of topics. This should make it easier to find more information when you need it. This post is semi-opinionated, with links for further reading so you can get a different perspective too.</p>
+<p>This post focus specifically on the JavaScript tooling around React Native projects, but is applicable to all JavaScript projects. </p>
+
+    <p><a href="/blog/2016/11/14/JS-Glossary/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/08/15/vscode/">
+        <h2 class="entry-title">Using VS Code for JavaScript</h2>
+        <time datetime="2016-08-15">Aug 15, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <center>
+ <img loading="lazy" src="/blog/images/vscode/vscode_logo_artsy.svg" style="width:300px;">
+</center><p>I&#39;m an old school TextMate user, who has also been using Xcode for the last decade. These two sit at a very
+opposite ends of an &quot;editor&quot; spectrum.</p>
+<p>TextMate is extremely bare bones at the core, but introduced the idea of bundles as plugins. Making it really easy
+for others to build their own plugins for their own contexts. Xcode on the other-hand includes a 3D scene editor,
+the best interface builder I&#39;ve seen, super rich debugging tools and close to zero support for improving it
+yourself.</p>
+<p>As we agreed on moving to React Native, we needed to decide what the team should use for <a href="https://github.com/artsy/emission/blob/master/docs/vscode.md">working in that
+environment</a>. After experimentation with many editors, we decided on Microsoft&#39;s <a href="https://code.visualstudio.com/">Visual
+Studio Code</a>.</p>
+<p>We wanted to keep a lot of the best features from Xcode, while working in a completely JavaScript environment. For
+example: debuggers, inline errors, auto-complete, symbol mapping and to ideally have them all inside a single
+editor.</p>
+<p>Let&#39;s dig into the principals of how Visual Studio Code works, what makes it a better option for us, and what parts
+of it really shine.</p>
+
+    <p><a href="/blog/2016/08/15/vscode/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/07/03/handling-big-projects/">
+        <h2 class="entry-title">Handling Large OSS Projects Defensively</h2>
+        <time datetime="2016-07-03">Jul 3, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>I help maintain big OSS projects: from a third-party <a href="https://cocoapods.org">dependency manager</a> used in most iOS apps (<a href="https://github.com/CocoaPods/cocoapods.org">CocoaPods</a>), to the most popular Objective-C <a href="http://cocoapods.org/pods/Specta">testing framework</a> and the most popular Swift <a href="http://cocoapods.org/pods/Moya">networking API client</a>. I&#39;ve been doing this for years.</p>
+<p>Projects with this much impact are big time-sinks. This time comes from ensuring infrastructure continues to work, support tickets need replies, new code needs reviewing and releases need coordinating.</p>
+<p><img loading="lazy" src="/blog/images/2016-07-03-big-oss/danger_logo_black@2x.png" alt=""></p>
+<p>Last September, almost a year ago, I started work on a new project, <a href="https://github.com/danger/danger/">Danger</a>. Danger fixes a problem we were seeing in the Artsy mobile team around adding &quot;<a href="https://github.com/artsy/mobile/issues/31">process</a>&quot; to our team.</p>
+<p>As a part of discussing Danger internally, I&#39;ve referenced that building CocoaPods has greatly influenced Danger. This blog post is about the way I&#39;ve built Danger, knowing fully well that I cannot afford the level of time to maintain it at the scale it may get to.</p>
+
+    <p><a href="/blog/2016/07/03/handling-big-projects/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

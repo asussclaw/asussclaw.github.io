@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bringing Artsy to Google Assistant \&quot;Home\&quot; with Actions - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2017/03/04/bringing-artsy-to-google-actions-assistant-home/">
+            <h2 class="entry-title">Bringing Artsy to Google Assistant \&quot;Home\&quot; with Actions</h2>
+            <time datetime="2017-03-04">Mar 4, 2017</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Last month we <a href="/blog/2016/11/30/bringing-artsy-to-amazon-echo-alexa/">brought Artsy to Amazon Alexa</a>. In this post we&#39;ll repeat that process and enable Artsy for Google Assistant, including Google Home.</p>
+<p>tl;dr You can try Artsy on your Google Home now, say &quot;Ok Google, talk to Artsy&quot; or see <a href="http://assistant.artsy.net">assistant.artsy.net</a> for more info.</p>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/i9EpF18xZqQ?ecver=1" frameborder="0" allowfullscreen></iframe><h3>Conversation Actions</h3>
+<p>Actions are two-way dialogs with users. A user invokes an action, which calls so-called <em>fulfillment</em> code - a REST endpoint.</p>
+<p>If you&#39;ve never worked with Google Actions, read the <a href="https://developers.google.com/actions/develop/conversation">conversation actions intro</a>.</p>
+<h3>Actions SDK</h3>
+<p>To write an action get the <a href="https://developers.google.com/actions/develop/sdk/getting-started">actions SDK</a>, which is a node.js client library, describe the actions in JSON and use a command-line tool called <code>gactions</code> or a web simulator to invoke the action code.</p>
+<h3>Actions Server</h3>
+<p>The actions SDK can be called from any node.js application, or with some help from <a href="https://github.com/manekinekko/google-actions-server">google-actions-server</a> (GAS) via boilerplate code in the <a href="https://github.com/manekinekko/google-actions-starter">google-actions-starter</a> library.</p>
+<p>An <code>action.json</code> that describes the actions, including the invocation trigger for each action and the text-to-speech voice for the agent to use.</p>
+<pre><code class="language-json">{
+  &quot;versionLabel&quot;: &quot;1.0.0&quot;,
+  &quot;agentInfo&quot;: {
+    &quot;languageCode&quot;: &quot;en-US&quot;,
+    &quot;projectId&quot;: &quot;biesenbach-one&quot;,
+    &quot;invocationNames&quot;: [&quot;artsy&quot;],
+    &quot;voiceName&quot;: &quot;female_1&quot;
+  },
+  &quot;actions&quot;: [{
+    &quot;initialTrigger&quot;: {
+      &quot;intent&quot;: &quot;assistant.intent.action.MAIN&quot;
+    },
+    &quot;httpExecution&quot;: {
+      &quot;url&quot;: &quot;https://biesenbach-one.appspot-preview.com&quot;
+    }
+  }]
+}
+</code></pre>
+<p>The action implementation lives in <code>lib/action.js</code> that imports and creates a new instance of <code>google-actions-server</code>, binds intents to functions and issues questions with <code>agent.ask</code> or sends final responses with <code>assistant.tell</code>.</p>
+<pre><code class="language-js">import { ActionServer } from &#39;@manekinekko/google-actions-server&#39;;
+
+class ArtsyAction {
+  constructor() {
+    this.agent = new ActionServer();
+
+    this.agent.setGreetings([
+      `What is the name of the artist you would like to hear about?`
+    ]);
+  }
+
+  welcomeIntent(assistant) {
+    return this.agent.randomGreeting();
+  }
+
+  textIntent(assistant) {
+    var query = assistant.getRawInput();
+
+    // TODO: respond to a query
+
+    assistant.tell(&#39;You said &#39; + query + &#39;.&#39;);
+  }
+
+  listen() {
+    // the welcome intent is invoked when the user says &quot;talk to Artsy&quot;
+    this.agent.welcome(this.welcomeIntent.bind(this));
+    // the text action is invoked for any spoken text
+    this.agent.intent(ActionServer.intent.action.TEXT, this.textIntent.bind(this));
+    return this.agent.listen();
+  }
+}
+
+module.exports = (new ArtsyAction()).listen();
+</code></pre>
+<p>With tests.</p>
+<pre><code>let request = require(&#39;supertest&#39;)
+
+describe(&#39;Artsy&#39;, () =&gt; {
+  let action;
+
+  beforeEach(() =&gt; {
+    action = require(&#39;../action&#39;);
+  });
+
+  afterEach(() =&gt; {
+    action.close();
+  });
+
+  it(&#39;asks the name of the artist when launched&#39;, () =&gt; {
+    return request(action)
+      .post(&#39;/&#39;)
+      .send({
+        inputs: [{
+          intent: &#39;assistant.intent.action.MAIN&#39;,
+          raw_inputs: [{
+            input_type: 2,
+            query: &quot;OK Google, talk to Artsy.&quot;
+          }]
+        }]
+      })
+      .expect(200).then((response) =&gt; {
+        var ssml = response.body.expected_inputs[0].input_prompt.initial_prompts[0].ssml;
+        expect(ssml).to.eql(`What is the name of the artist you would like to hear about?`);
+      });
+  });
+
+  it(&#39;repeats a query&#39;, () =&gt; {
+    return request(action)
+      .post(&#39;/&#39;)
+      .send({
+        inputs: [{
+          intent: &#39;assistant.intent.action.TEXT&#39;,
+          raw_inputs: [{
+            input_type: 2,
+            query: &quot;hello world&quot;
+          }],
+          arguments: []
+        }]
+      })
+      .expect(200).then((response) =&gt; {
+        expect(response.body.expect_user_response).to.equal(false);
+        var ssml = response.body.final_response.speech_response.text_to_speech;
+        expect(ssml).to.equal(&#39;You said hello world.&#39;);
+      });
+  });
+});
+</code></pre>
+<p>Find the <a href="https://github.com/artsy/biesenbach">complete source code of the Artsy action on Github</a>.</p>
+<h3>Local Simulator</h3>
+<p>GAS does a good job at enabling running of a local development version.</p>
+<ul>
+<li>Run <code>ngrok</code> to proxy requests to the outside world.</li>
+<li>Run <code>npm run server</code> to start the local instance.</li>
+<li>Deploy a preview version of the app with <code>npm run action:autopreview</code>.</li>
+<li>Run <code>npm run action:simulate</code> for a local simulator, use <a href="https://developers.google.com/actions/tools/web-simulator">the web version</a> or even a Google Home device registered under your development account.</li>
+</ul>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/_biW8TDbBGo" frameborder="0" allowfullscreen></iframe><h3>Certification</h3>
+<h4>Fulfillment Endpoint</h4>
+<p>The certification process requires that you deploy the node.js application into a production environment, first. We deployed ours into Google Cloud, which involved creating a <code>vm.yaml</code>, creating a new deployment with <code>gcloud deployment-manager deployments create production --config vm.yaml</code>, transpiling JavaScript with <code>npm run build</code> and deploying the app with <code>gcloud app deploy</code>. You can just push the app to Heroku or AWS Lambda as well.</p>
+<h4>Google Actions API Project</h4>
+<p>Create a Google Actions API project from the <a href="https://console.developers.google.com/apis/dashboard">API Dashboard</a> and configure the project in &quot;Directory Listing&quot;. It&#39;s important to get the sample invocations right, eg. <em>&quot;Ok Google, ask my first action to ...&quot;</em>.</p>
+<h4>Deploy Action</h4>
+<p>Deploying the action makes it usable by others by submitting it for approval with Google. Once submitted you have to wait for your action to be rejected or approved, there&#39;s no way to un-submit an action without contacting support.</p>
+<p>Change the <code>httpExecution</code> URL(s) in <code>action.json</code> to the deployed fulfillment URL, eg. <code>https://my-first-action.appspot-preview.com</code>, ensure the correct action ID is used in <code>package.json</code>, and run <code>npm run action:deploy</code>, which will register and deploy your action.</p>
+<p>The application will appear under &quot;Deployment History&quot; in the API dashboard.</p>
+<center><img loading="lazy" src='/images/2017-03-04-bringing-artsy-to-google-actions-assistant-home/actions-api.png'></center><h3>Help</h3>
+<p>I found that the best place to ask questions was <a href="https://stackoverflow.com/questions/tagged/actions-on-google">stack overflow#actions-on-google</a> and their unusually responsive <a href="https://developers.google.com/actions/support/?requesttype=support&amp;prio=low">support team</a>.</p>
+<h3>Code</h3>
+<p>Find the <a href="https://github.com/artsy/biesenbach">complete source code on Github</a>.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/google-home">Google Home</a>, <a href="/blog/categories/google-assistant">Google Assistant</a>, <a href="/blog/categories/google-actions">Google Actions</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Augmenting Artworks: AR at Artsy - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/03/18/ar/">
+            <h2 class="entry-title">Augmenting Artworks: AR at Artsy</h2>
+            <time datetime="2018-03-18">Mar 18, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>In 2017, Apple released ARKit to universal acclaim. It&#39;s a solid foundation for application developers to build
+Augmented Reality (AR) experiences without learning a whole new skillset in computer vision. Like a lot of Apple&#39;s
+technology, it&#39;s a clever blend of existing projects: <a href="https://developer.apple.com/documentation/scenekit">SceneKit</a>, <a href="https://developer.apple.com/documentation/coremotion">CoreMotion</a>, <a href="https://developer.apple.com/documentation/coreml">CoreML</a> and some very
+clever camera work. From the developer&#39;s perspective, ARKit has an API which fits perfectly with the rest of Apple&#39;s
+APIs. You spend most of your time working with a few delegate functions and you&#39;re good to go.</p>
+<p>For the last 2 months, I&#39;ve been working with ARKit on a replacement for our <a href="https://ortastuff.s3.amazonaws.com/vids/eigen-vir.mp4">View in Room</a> feature on modern
+iOS devices to support a &quot;View in <em>My</em> Room&quot;. I&#39;m going to try cover how we approached the project, the abstractions we
+created and give you a run through of how it works.</p>
+<p>We believe that our implementation is a solid improvement over similar features in other apps that allow users to place
+artworks on walls, and we&#39;re making <a href="https://github.com/artsy/eigen/tree/f897b3438bd07470bd88a790fc6d6a524f5756cb/Artsy/View_Controllers/ARVIR">the source code available</a> free and open-source under the MIT
+license.</p>
+<h2>How does ARKit work?</h2>
+<p>You start up ARKit by creating an <a href="https://developer.apple.com/documentation/arkit/arsession">AR Session</a> and passing it to an view on your screen. This will trigger
+ARKit to open your camera looking through the phone&#39;s camera for reference points to determine where the phone is in the
+world. Your app will use the reference points to attach SceneKit objects to places through the AR viewport. Let&#39;s look
+at this as a diagram:</p>
+<article class="diagram">
+<div style='flex:1;'>
+  <ol class="workflow" data-id="What-is-AR">
+    <li>You have a phone in a room</li>
+    <li>ARSession starts</li>
+    <li>It detects some feature points</li>
+    <li>You can then attach objects to those points</li>
+  </ol>
+</div>
+<div style='flex:1'>{% include svg/ar/what-is-ar.svg %}</div>
+</article><p>With ARKit at release in iOS 11.0, if enough feature points are detected in a series horizontally, then ARKit will also
+send you some information about the what it considers to be a horizontal plane.</p>
+<p>Planes are what most AR apps use on iOS, the apps react to discovering a flat horizontal surface and then allows putting
+3d objects on to it. You would then interact with these object by doing a hit test for the closest plane or feature
+point to handle user interactions.</p>
+<h3>Quick glossary</h3>
+<ul>
+<li><p><a href="https://developer.apple.com/documentation/arkit/arframe/2887449-rawfeaturepoints">Feature Point</a> - A physical point of reference created by ARKit. A feature point is found in a frame of the
+camera&#39;s image. The point is converted into a 3D world coordinate space by image analysis that ARKit performs to track
+the device&#39;s position, orientation, and movement. Taken together, these points roughly correlate to real-world objects
+through the view of the camera.</p>
+</li>
+<li><p><a href="https://developer.apple.com/documentation/arkit/aranchor">Anchor</a> - An anchor is a developer tool for building on top of feature points. Anchors allow connections
+between a real-world object and an augmented-reality object. Effectively, this provides the API to place objects in
+&quot;the room.&quot;</p>
+</li>
+<li><p><a href="https://developer.apple.com/documentation/arkit/arplaneanchor">Plane</a> - An anchor to a rectangle in 3D space. A set of feature points detected in a continuous direction. You
+can request for ARKit to find these for you, and common examples are tables, floors and walls.</p>
+</li>
+<li><p><a href="https://developer.apple.com/documentation/arkit/arskview/2875733-hittest">Hit Test</a> - Projects a line through the world from a location on the screen and oriented with the phone&#39;s world
+position and angle. This gives you a list of objects that intersect the line.</p>
+</li>
+</ul>
+<h2>AR at Artsy</h2>
+<p>We did some interesting work in the AR space already in 2017 with Microsoft, Studio Drift and the Armory Show using <a href="http://fortune.com/2017/03/02/microsoft-hololens-art-show/">the
+Holo Lens</a>. When ARKit came out, we explored whether we could reliably place an artwork on a wall, but came
+to the conclusion that the technology was a bit too immature for us to build it reliably. The core problem was that
+ARKit at release could only be used to find horizontal planes.</p>
+<p>Here&#39;s how our original approach worked:</p>
+<article class="desktop-only" style='display: flex; flex-flow:row; margin: 0px -60px;'>
+<div style='flex:1;'>
+  <ol class="workflow" data-id="v1">
+    <li>Open up ARKit and let it discover the world</li>
+    <li>Detect the edge of a floor by asking a user to point at the floor near the wall</li>
+    <li>Find the edge furthest away</li>
+    <li>Attach a work to the floor closest to the wall</li>
+  </ol>
+</div>
+<div style='flex:1'>{% include svg/ar/v1.svg %}</div>
+</article><p>This could work, but it was hard to explain for a first time user. A user spent most of their time with their phone
+pointed at the floor, then we had no way to know if feature points had been detected all the way to the floor edges.</p>
+<p>From there, we experimented with using the location of the iPhone as a point of reference:</p>
+<article class="desktop-only" style='display: flex; flex-flow:row; margin: 0px -60px;'>
+<div style='flex:1;'>
+  <ol class="workflow" data-id="v2">
+  <li>Open up ARKit and let it discover the world</li>
+  <li>Ask a user to put their phone against the wall</li>
+  <li>When the camera is fully osbscured, use the last known point as an anchor</li>
+  <li>When the user pulls back and reconnects, place the work</li>
+  </ol>
+</div>
+<div style='flex:1'>{% include svg/ar/v2.svg %}</div>
+</article><p>We got this to a point where it was working most of the time. One of the core issues was that there&#39;s a lot of
+guess-work at the end of the process. The artwork would usually be at the position of your phone, but it was rarely
+oriented correctly. We experimented by placing the artwork a meter away, but in user testing very few people could do
+that roughly in their head, and we opted to use the exact position of the phone. This meant that you had to move to
+touch the wall, then come back to see if the artwork was placed correctly.</p>
+<p>This user flow was hard to explain, and it felt like we weren&#39;t setting people up to win. It was quite a debate about
+whether we could ship with this or not because we wanted to ship <a href="https://github.com/artsy/meta/blob/master/meta/what_is_artsy.md#quality-worthy-of-art">Quality worthy of Art</a>. Then we read about the
+upcoming changes in ARKit 1.5. <strong>Vertical plane detection</strong>. Or, <em>mostly</em> wall detection. The debate over whether our
+initial approach was good enough became moot.</p>
+<p>With the advent of vertical wall detection, we could change our flow to be a lot like what someone would have thought it
+should be:</p>
+<article class="desktop-only" style='display: flex; flex-flow:row; margin: 0px -60px;'>
+<div style='flex:1;'>
+  <ol class="workflow" data-id="v3">
+    <li>Open up ARKit and let it discover the world</li>
+    <li>Ask a user to point at a wall</li>
+    <li>Use the feature detection to detect a plane</li>
+    <li>Use that plane to place an artwork</li>
+  </ol>
+</div>
+<div style='flex:1'>{% include svg/ar/v3.svg %}</div>
+</article><p>This seems almost perfect, except that it only works in theory. In practice, you don&#39;t get enough feature points on a
+blank wall. Recommending user point their phone at a blank wall (the kind of wall you&#39;d place an artwork on) is likely
+to end up in frustration. So instead, our user flow is:</p>
+<article class="desktop-only" style='display: flex; flex-flow:row; margin: 0px -60px;'>
+<div style='flex:1;'>
+  <ol class="workflow" data-id="v4">
+    <li>Open up ARKit and let it discover the world</li>
+    <li>Ask a user to point at an existing object on a wall</li>
+    <li>Expand the discovered plane in all directions</li>
+    <li>Use the extended plane to place an artwork</li>
+  </ol>
+</div>
+<div style='flex:1'>{% include svg/ar/v4.svg %}</div>
+</article><p>🎉 - you have the Artsy workflow for putting a work on the wall.</p>
+<h2>Abstractions</h2>
+<p>While we were not initially sure about how well ARKit would work out for us, we thought the best way to get our feet wet
+would be to work with a contractor. We knew <a href="http://www.lazerwalker.com">@lazerwalker</a> through the iOS dev community and asked if he
+was interested in prototyping it out. He built out a demo application of the first design iteration, you can <a href="https://github.com/lazerwalker/art-on-walls-prototype">see it
+here</a> as it&#39;s MIT licensed.</p>
+<p>I took his prototype and <a href="https://github.com/artsy/eigen/pull/2501">merged it into our app</a> Eigen. From there, I started to turn the prototype into
+production code. We effectively had two state machines: one that was handling the internal state of the AR world, and
+another which handled the user interface from the UIKit world. We kept these in sync by having two protocols:
+<code>ARVIRInteractive</code> and <code>ARVIRDelegate</code>.</p>
+<p>They didn&#39;t end up being that complex, you can see them in <a href="https://github.com/artsy/eigen/blob/f897b3438bd07470bd88a790fc6d6a524f5756cb/Artsy/View_Controllers/ARVIR/AR/ARAugmentedVIRInteractionController.h"><code>ARAugmentedVIRInteractionController.h</code></a>. In fact,
+the story of AR at Artsy is that most of this is not too complex. Which I think is a testament to how well thought-out
+ARKit is.</p>
+<p>So to make it work, we have a reasonably complicated UIViewController subclass,
+<a href="https://github.com/artsy/eigen/blob/f897b3438bd07470bd88a790fc6d6a524f5756cb/Artsy/View_Controllers/Core/ARViewInRoomViewController.m"><code>ARAugmentedVIRViewController.m</code></a> which handles presenting a user interface above the camera, then an
+interaction controller <a href="https://github.com/artsy/eigen/blob/f897b3438bd07470bd88a790fc6d6a524f5756cb/Artsy/View_Controllers/ARVIR/AR/ARAugmentedVIRInteractionController.m"><code>ARAugmentedVIRInteractionController.m</code></a> which handles all of the interactions inside
+AR. By using protocols to communicate between two, I could test out different AR interactions by duplicating the
+existing interaction controller and iterating on a new object for a while. This made it possible to prototype a few
+ideas, then switch between them - saving on dev time as this project wasn&#39;t a good fit for <a href="http://artsy.github.io/series/react-native-at-artsy/">React Native</a>.</p>
+<p>React Native is really great for <a href="http://artsy.github.io/blog/2018/03/17/two-years-of-react-native/">nearly every screen we deal with</a> typically. We tend to basically build pretty
+screens of JSON. This experience is far from that. It requires constantly changing states between two very separate but
+linked worlds. One of the biggest advantages to doing it in React Native would have been using it for cross-platform
+work, but that&#39;s speculative as only ARKit supports vertical plane detection today. We&#39;d have had to either use <a href="https://github.com/react-native-ar/react-native-arkit">a
+dependency</a>, or build our own simpler bridge from ARKit to JS and maintain that. It just felt like a lot of work
+for a one-off section of the app.</p>
+<p>Testing this code turned out to not be too valuable, I have tests that <a href="https://github.com/artsy/eigen/tree/master/Artsy_Tests/View_Controller_Tests/ARVIR">cover a lot of the UIKit level</a> work but
+I avoided writing tests for ARKit code. It was changing too often, and was often exploratory. Also, our tests run on iOS
+10, which doesn&#39;t support ARKit anyway. So those tests would not run on CI.</p>
+<h2>Demo</h2>
+<p>Wonder what it looks like in production? Click through for a video of it in action in my &quot;cosy&quot; manhattan bedroom:</p>
+<center>
+<a href="http://files.artsy.net/videos/eigen-arvir-demo.mp4">
+<img loading="lazy" src="/blog/images/ar/ar-vir-demo.png" width=325>
+</a>
+</center><p>We explicitly aimed to try and have this project as free as possible from dependencies so that others could re-use this
+code. It&#39;s not <em>quite</em> generic enough to warrant making it&#39;s own CocoaPod, but it&#39;s MIT licensed and most of the
+dependencies are to do with user-interface styling and testing, which should be easily replaced in another codebase. Let
+us know if you&#39;ve explored adding something it to your app or have questions!</p>
+ <style type="text/css">
+.workflow li {
+  width: 230px;
+  padding: 20px;
+  list-style:none;
+  color: #80D7DA;
+  border: 1px solid #80D7DA;
+  margin-top:-1px;
+}
+.workflow li.active {
+  border-left: 1px solid black;
+  border-right: 1px solid black;
+  color: black;
+}
+.diagram {
+  display: flex; 
+  flex-flow:row; 
+  margin: 0px -60px;
+}
+ol {
+  padding-left: 0;
+  margin-top: -20px;
+}
+@media screen and (min-width: 900px) {
+  body > div {
+    background-image: url(/images/ar/cover.svg);
+    background-repeat: no-repeat;
+    background-position: 0px 00px;
+  }
+}
+</style><script>
+  $(() => {
+    // When hovering on an .workflow li, use it's index
+    // to disable groups in a correlating SVG. Groups in the SVG
+    // all are prefixed with `start-end_name`.
+    $(".workflow li").hover(function() {
+        var thisIndex = $(this).index()  + 1
+        var parentDataID = $(this).parent().data("id")
+        $(this).parent().children().removeClass('active')
+        $(this).addClass('active')
+
+        $('g#' + parentDataID +' g').toArray().forEach(g => {
+          if (!g.id.includes("-")) { return }
+
+          var before = parseInt(g.id.split("-")[0])
+          var after = parseInt(g.id.split("-")[1].split("_")[0])
+          var shouldShow = before <= thisIndex && thisIndex <= after
+
+          g.style.display = shouldShow ? "block" : "none"
+        })
+    });
+    
+    // Select the first item in every SVG li
+    $(".workflow li:first-child").mouseenter()
+})</script></div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span><span class="fn"><a href="http://orta.io" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/orta" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/orta" target="_blank">@orta</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/native">native</a>, <a href="/blog/categories/ios">ios</a>, <a href="/blog/categories/arkit">arkit</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

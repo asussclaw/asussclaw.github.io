@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GraphQL: Union vs. Interface - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/01/14/graphql-union-vs-interface/">
+            <h2 class="entry-title">GraphQL: Union vs. Interface</h2>
+            <time datetime="2019-01-14">Jan 14, 2019</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>At Artsy we’ve been moving towards GraphQL for all of our new services. Acknowledging GraphQL is a relatively new
+technology, we faced some challenging questions as we were developing one of our most recent services.</p>
+<p>Naively as my first attempt to define GraphQL types and schemas, I naturally tried to map our database models to
+GraphQL types. While this may work for lot of cases, we may not be utilizing some of the useful features that come
+with GraphQL that can make the consuming of our data a lot easier.</p>
+<h2>GraphQL: Interface or Union?</h2>
+<p>Think of the case where we are trying to expose search functionality and the result of our search can be either a
+<code>Book</code> , <code>Movie</code> or <code>Album</code>. One way to think about this is to have our search query return something like:</p>
+<pre><code class="language-js">search(term: &quot;something&quot;) {
+  books {
+    id
+    title
+    author
+  }
+  movies {
+    id
+    title
+    director
+  }
+  albums {
+    id
+    name
+  }
+}
+</code></pre>
+<p>While ☝️ works, we can’t rank the result based on relevance in one result set. Ideally, we would return one result
+set that can have different types in it. A naive approach for this could be to only return one type in the results:</p>
+<pre><code class="language-js">search(term: &quot;something&quot;) {
+  results {
+    id
+    name
+    author   // when a book
+    director // when a movie
+    title    // when a movie/book
+  }
+}
+
+</code></pre>
+<p>We could have a single object that has all these values as optional properties:</p>
+<pre><code class="language-js">type Result {
+  id: ID!
+  name: String!
+
+  // All of the optional data, available as nullable types
+  author: String
+  director: String
+  title: String
+}
+</code></pre>
+<p>But returning these Result objects would be very messy on the server and for clients, plus it would undermine using
+GraphQL&#39;s type system.</p>
+<p>There are two main solutions in the GraphQL toolkit for this problem:
+<a href="https://graphql.org/learn/schema/#union-types">Unions</a> and
+<a href="https://graphql.org/learn/schema/#interfaces">Interfaces</a>.</p>
+<h3>Union</h3>
+<p>GraphQL interfaces are useful to solve problems like above where we want to have the returned type possibly from
+different types.</p>
+<p>For this to work, we can define a <code>Union</code> type that can resolve to either one of <code>Book</code>, <code>Movie</code> or <code>Album</code> and
+then each type can have its own set of fields.</p>
+<p>In <code>graphql-ruby</code> you can define Unions with:</p>
+<pre><code class="language-ruby">class Types::Movie &lt; Types::BaseObject
+  field :id, ID, null: false
+  field :title, String, null: false
+  field :director, String, null: false
+end
+
+class Types::Book &lt; Types::BaseObject
+  field :id, ID, null: false
+  field :title, String, null: false
+end
+
+class Types::Album &lt; Types::BaseObject
+  field :id, ID, null: false
+  field :name, String, null: false
+end
+
+class SearchResultUnionType &lt; Types::BaseUnion
+  description &#39;Represents either a Movie, Book or Album&#39;
+  possible_types Book, Movie, Album
+  def self.resolve_type(object, _context)
+    case object
+    when Movie then Types::Movie
+    when Book then Types::Book
+    when Album then Types::Album
+    else
+      raise &quot;Unknown search result type&quot;
+    end
+  end
+end
+</code></pre>
+<p>With the above change you can now query for search results and use specific fragments for different result types:</p>
+<pre><code class="language-js">query {
+  search(term: &quot;something&quot;) {
+    ... on Movie {
+      __typename
+      id
+      title
+    }
+    ... on Book {
+      __typename
+      id
+      title
+    }
+    ... on Album {
+      __typename
+      id
+      name
+    }
+  }
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;__typename&quot;: &quot;Movie&quot;,
+      &quot;id&quot;: 1,
+      &quot;title&quot;: &quot;Close-Up&quot;
+    },
+    {
+      &quot;__typename&quot;: &quot;Album&quot;,
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Dark Side Of The Moon&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>Interface</h3>
+<p>Unions are useful when we are trying to group different types together in one field. Now let’s think of the case
+where we are trying to expose models of the same Type that can have different fields populated.</p>
+<p>For example a music <code>Instrument</code> can have strings or not. If it has strings we want to mention how many strings it
+has in <code>numberOfStrings</code> field. For any non-string instrument this field would be <code>null</code> in the database.</p>
+<p>One way to do this is to have the <code>Instrument</code> Type always have <code>numberOfStrings</code> and in the case of non-string
+instruments return <code>nil</code>. Sample result for this would be:</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Guitar&quot;,
+      &quot;numberOfStrings&quot;: 6
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Drums&quot;,
+      &quot;numberOfStrings&quot;: null
+    }
+  ]
+}
+</code></pre>
+<p>The above solution would work, but it will add extra work on the clients to decide if <code>numberOfStrings</code> is even
+applicable to this current instrument or not.</p>
+<p>The more GraphQL approach for this would be to use an <code>Interface</code>. We can define a generic <code>Instrument</code> interface and
+have all the common fields between all instruments defined there. Then we can have each specific category of
+instruments define its own special fields and then access those specific fields using fragments.</p>
+<p>In <code>graphql-ruby</code> you can define an Interface with:</p>
+<pre><code class="language-ruby">module Types::InstrumentInterface
+  include Types::BaseInterface
+
+  description &#39;A Musical Instrument&#39;
+  graphql_name &#39;Musical Instrument&#39;
+
+  field :id, ID, null: false
+  field :name, String, null: false
+  field :category, String, null: false
+
+  definition_methods do
+    def resolve_type(object, _context)
+      case object.category
+      when &quot;string&quot; then Types::StringInstrument
+      when &quot;drums&quot; then Types::DrumInstrument
+      else
+        raise &#39;Unknown instrument type&#39;
+      end
+    end
+  end
+end
+</code></pre>
+<p>Then we can have our specific types implementing this interface.</p>
+<pre><code class="language-ruby">class Types::StringInstrument &lt; Types::BaseObject
+  implements Types:: InstrumentInterface
+
+  field :number_of_strings, Integer, null: false
+end
+</code></pre>
+<p>For types that don’t have any extra field, they can just reuse everything from interface.</p>
+<pre><code class="language-ruby">class Types::DrumInstrument &lt; Types::BaseObject
+  implements Types:: InstrumentInterface
+end
+</code></pre>
+<p>This way the query for getting instruments can look like</p>
+<pre><code class="language-ruby">query {
+  instruments {
+    id
+    name
+    category
+    ... on StringInstrument {
+       numberOfStrings
+    }
+  }
+}
+</code></pre>
+<p>Sample response can look like</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Guitar&quot;,
+      &quot;category&quot;: &quot;StringInstrument&quot;,
+      &quot;numberOfStrings&quot;: 6
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Drums&quot;,
+      &quot;category&quot;: &quot;StringInstrument&quot;
+    }
+  ]
+}
+</code></pre>
+<p>One issue we found after doing the above was, since this way we don’t reference <code>StringInstrument</code> and <code>DrumInstrument</code>
+types anywhere in our schema, they actually don’t end up showing in the generated schema. For them to show up we
+have to add them as <code>orphan_types</code> in the interface. So the interface definition will look like:</p>
+<pre><code class="language-ruby">module Types::InstrumentInterface
+  include Types::BaseInterface
+
+  description &#39;A Music Album&#39;
+  graphql_name &#39;Album&#39;
+
+  field :id, ID, null: false
+  field :name, String, null: false
+  field :category, String, null: false
+
+  ## Changes
+  orphan_types Types::StringInstrument, Types::DrumInstrument
+
+  definition_methods do
+    def resolve_type(object, _context)
+      case object.category
+      when &quot;string&quot; then Types::StringInstrument
+      when &quot;drums&quot; then Types::DrumInstrument
+      else
+        raise &#39;Unknown instrument type&#39;
+      end
+    end
+  end
+end
+</code></pre>
+<h2>Conclusion</h2>
+<p>The biggest learning experience for us was realizing that with GraphQL we have the option to decouple our database
+modeling with how the data is exposed to consumers. This way when designing our persistence layer, we can focus on
+the needs of that layer and then separately think about what&#39;s the best way to expose the data to the outside world.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span><span class="fn"><a href="https://github.com/ashkan18" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/ashkinas" target="_blank">@ashkinas</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/graphql">graphql</a>, <a href="/blog/categories/ruby">ruby</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

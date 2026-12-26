@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/01/21/graphql-relay-windowed-pagination/">
+        <h2 class="entry-title">Effortless Pagination with GraphQL and Relay? Really!</h2>
+        <time datetime="2020-01-21">Jan 21, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt Zikherman</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>It&#39;s the year 2020. You use a modern front-end stack of <a href="https://relay.dev/">Relay</a>,
+<a href="https://graphql.org/">GraphQL</a>, <a href="https://reactjs.org/">React</a> and <a href="https://www.typescriptlang.org/">TypeScript</a>.
+You can build an infinite scroll &#39;feed&#39; type UI totally out of the box with these tools, by mostly putting together
+boilerplate (proper <a href="https://facebook.github.io/relay/graphql/connections.htm#sec-Connection-Types">connections</a>,
+along with a <a href="https://relay.dev/docs/en/pagination-container">pagination container</a>). You have a design system, and
+are rapidly building up a component library. Things are great!</p>
+<p>Then you take a look at the latest design comps for a &#39;browse&#39; type page, and you see that the
+<a href="https://medium.com/simple-human/7-reasons-why-infinite-scrolling-is-probably-a-bad-idea-a0139e13c96b">controversial</a>
+infinite scroll has been replaced by a more traditional pagination bar.</p>
+<p>You know the one. Like the following, from <a href="https://www.amazon.com">Amazon</a>:</p>
+<img loading="lazy" src="/blog/images/2020-01-21-graphql-relay-windowed-pagination/amazon.png"><p>You start to realize that the cursor-based setup of a connection, along with a Relay pagination container, does not
+lend itself to this more traditional UI. For one thing, a user can arbitrarily &#39;jump&#39; to any page by including a
+<code>?page=X</code> query param (typically). For another, the user can only actually see the current page of content, versus
+a feed. As you go to sleep and dream of REST, Rails controllers, <a href="https://github.com/kaminari/kaminari">kaminari</a>,
+<a href="https://github.com/mislav/will_paginate">will_paginate</a>, and a simpler time, you start to have a vision...</p>
+
+    <p><a href="/blog/2020/01/21/graphql-relay-windowed-pagination/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/01/15/ios-logout-button-at-last/">
+        <h2 class="entry-title">At Long Last: A Log Out Button</h2>
+        <time datetime="2020-01-15">Jan 15, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In 2013, Artsy shipped the first version of our iOS app. Typical for an early-day startup, the app was a &quot;minimum
+viable product&quot; (with a big emphasis on &quot;minimum&quot;). One of the features that didn&#39;t make the cut was something you
+expect to see in most apps: a log out button.</p>
+<p>When I joined Artsy a year later, there was still no log out button. And there would be no log out button for
+another six years, until today.</p>
+<p>I want to talk about this quirk of our app, from both product and technical perspectives. Why wasn&#39;t this already
+in our app? Why was it so difficult to build? These are interesting questions, and their answers shed light on how
+products mature over time. I also want to talk about how we finally managed to prioritize this kinda weird feature
+request (spoilers: it was our company-wide hackathon). Let&#39;s go!</p>
+
+    <p><a href="/blog/2020/01/15/ios-logout-button-at-last/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/01/13/graphql-custom-directives/">
+        <h2 class="entry-title">Better GraphQL Error Handling I - Using Custom Directives</h2>
+        <time datetime="2020-01-13">Jan 13, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt Zikherman</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This will be the first in a series of posts about how we used advanced GraphQL tooling and functionality to better
+handle errors occurring during query resolution, and better equip clients to reason about such errors.</p>
+<p>The goal is to describe our current approach, but also do a deep dive into specific ways we&#39;ve extended our
+<a href="https://github.com/artsy/metaphysics">GraphQL server</a> to help us accomplish that. If you are an interested GraphQL
+user, you may find this useful, even if some of the larger context specifically around how we are using it to help
+standardize error handling doesn&#39;t apply.</p>
+
+    <p><a href="/blog/2020/01/13/graphql-custom-directives/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/01/06/is-this-you/">
+        <h2 class="entry-title">Is this you? No, really, is this you?</h2>
+        <time datetime="2020-01-06">Jan 6, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Mykola Bilokonsky</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>You are a software engineer.</p>
+<p>You consider yourself an introvert, and you really appreciate &quot;engineering time&quot;, where you prefer to work for
+extended uninterrupted periods because interruptions wreck you. You are used to being misunderstood. Ever since you
+can remember the people around you have been kind of baffling: they constantly fail to notice stuff that&#39;s really
+obvious and important to you, and then they have the audacity to get frustrated with you for not understanding
+<em>them</em>.</p>
+<p>But whatever, you can deal with this, right? This is just how life goes, right? Everyone&#39;s like this, right?</p>
+<p>Right?</p>
+
+    <p><a href="/blog/2020/01/06/is-this-you/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/12/03/ios-learning-group/">
+        <h2 class="entry-title">iOS Learning Group</h2>
+        <time datetime="2019-12-03">Dec 3, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Regular readers of our blog might be familiar with <a href="https://www.cultureamp.com">Culture Amp</a>, a tool Artsy uses to
+collect anonymous feedback and take action on cultural issues (we most recently discussed the tool
+<a href="https://artsy.github.io/blog/2019/04/19/having-a-coffee-with-every-engineer/">in this blog post</a>). At a
+company-wide level, Culture Amp has helped guide everything from Artsy&#39;s evolving culture, to our physical work
+spaces, to our support for remote work. At an engineering-team level, we&#39;ve also been using Culture Amp to guide
+our choices in technology, documentation, and training.</p>
+<p>In this blog post I&#39;ll be detailing a recent learning course we ran to share knowledge about how Artsy builds iOS
+software for our entire engineering team.</p>
+
+    <p><a href="/blog/2019/12/03/ios-learning-group/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/11/14/diagnosing-our-radiation-problems/">
+        <h2 class="entry-title">Diagnosing our Radiation Problems</h2>
+        <time datetime="2019-11-14">Nov 14, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>Email! Electronic mail! What a concept! Like many companies, Artsy has built products on top of email, but this is
+a decision that (like many companies) Artsy periodically regrets. But overall, our email systems work well!</p>
+<p>But what about when it doesn&#39;t? Well that&#39;s what today&#39;s blog post is about: what happens when things break and you
+don&#39;t know why?</p>
+
+    <p><a href="/blog/2019/11/14/diagnosing-our-radiation-problems/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/10/29/css-is-hard-and-vanguard-2019-learnings/">
+        <h2 class="entry-title">CSS is Hard and Other Things I Learned Working on the 2019 Artsy Vanguard</h2>
+        <time datetime="2019-10-29">Oct 29, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashley Jelks</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The Artsy Vanguard is an annual editorial series where we feature up-and-coming, notable, and praiseworthy artists and their contributions to the art world. 2019 was the second year that Artsy published this special feature, although we have been publishing custom editorial segments multiple times per year since 2015.</p>
+<p><em>In this post, I&#39;ll discuss my recent experience working on the <a href="https://www.artsy.net/series/artsy-vanguard-2019">2019 Artsy Vanguard</a> editorial feature. I&#39;ll start by introducing the technology stack behind our articles and then discuss what I learned from both a team/organization and technical perspective.</em></p>
+
+    <p><a href="/blog/2019/10/29/css-is-hard-and-vanguard-2019-learnings/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/10/29/css-is-hard-and-vanguard-2019-learnings/">
+        <h2 class="entry-title">CSS is Hard and Other Things I Learned Working on the 2019 Artsy Vanguard</h2>
+        <time datetime="2019-10-29">Oct 29, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashley Jelks</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The Artsy Vanguard is an annual editorial series where we feature up-and-coming, notable, and praiseworthy artists
+and their contributions to the art world. 2019 was the second year that Artsy published this special feature,
+although we have been publishing custom editorial segments multiple times per year since 2015.</p>
+<p><em>In this post, I’ll discuss my recent experience working on the
+<a href="https://www.artsy.net/series/artsy-vanguard-2019">2019 Artsy Vanguard</a> editorial feature. I’ll start by
+introducing the technology stack behind our articles and then discuss what I learned from both a team/organization
+and technical perspective.</em></p>
+
+    <p><a href="/blog/2019/10/29/css-is-hard-and-vanguard-2019-learnings/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/10/18/kubernetes-and-hokusai/">
+        <h2 class="entry-title">Kubernetes and Hokusai</h2>
+        <time datetime="2019-10-18">Oct 18, 2019</time>
+        <p class="meta-author"><span class="fn">matt-dole</span></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When I joined Artsy Engineering a few months ago, I had roughly zero knowledge of Kubernetes. I&#39;d heard the term
+thrown around a few times, but had no idea how it worked or what it was used for.</p>
+<p>Kubernetes is still a bit of a mystery to me, but I&#39;m able to do a lot of Kubernetes operations quickly and easily
+thanks to an open-source tool developed at Artsy: <a href="https://github.com/artsy/hokusai">Hokusai</a>.</p>
+<p>In this post, I&#39;ll give some background on <a href="https://kubernetes.io">Kubernetes</a>, a brief history of Hokusai, a
+description of its functionality, and some pointers for how to get started using it.</p>
+
+    <p><a href="/blog/2019/10/18/kubernetes-and-hokusai/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/09/10/unbearable-lightness-of-refactoring/">
+        <h2 class="entry-title">Unbearable Lightness of Refactoring</h2>
+        <time datetime="2019-09-10">Sep 10, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ashkan Nasseri</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>As engineers we are constantly in the process of building new features and improving our existing ones. Nowadays, with the help of tools and processes like code reviews one could argue the quality of the code being written has risen. At Artsy a pull request normally has one Assignee and possibly one or more Reviewers, so why do we still do a lot of refactoring?</p>
+<blockquote>
+<p>There is no means of testing which decision is better, because there is no basis for comparison. We live everything as it comes, without warning, like an actor going on cold. And what can life be worth if the first rehearsal for life is life itself?</p>
+<p>― Milan Kundera, <a href="https://en.wikipedia.org/wiki/The_Unbearable_Lightness_of_Being">The Unbearable Lightness of Being</a></p>
+</blockquote>
+<p>Part of me wants to end this blogpost by Kundra’s quote, but for now let&#39;s get deeper.</p>
+
+    <p><a href="/blog/2019/09/10/unbearable-lightness-of-refactoring/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/3/" class="previous">Newer</a>
+    <span class="page_number">Page: 4 of 28</span>
+    <a href="/blog/5/" class="next">Older</a>
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

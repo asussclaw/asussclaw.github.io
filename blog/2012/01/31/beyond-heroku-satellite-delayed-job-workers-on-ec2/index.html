@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Beyond Heroku: &quot;Satellite&quot; Delayed Job Workers on EC2 - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2012/01/31/beyond-heroku-satellite-delayed-job-workers-on-ec2/">
+            <h2 class="entry-title">Beyond Heroku: &quot;Satellite&quot; Delayed Job Workers on EC2</h2>
+            <time datetime="2012-01-31">Jan 31, 2012</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>[TL;DR: To supplement Heroku-managed app servers, we launched custom EC2 instances to host Delayed Job worker processes. See the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a> for rake tasks and Chef recipes that make it easy.]</p>
+<p><a href="http://artsy.net">Artsy</a> engineers are big users and abusers of <a href="http://heroku.com">Heroku</a>. It&#39;s a neat abstraction of server resources, so we were conflicted when parts of our application started to bump into Heroku&#39;s limitations. While we weren&#39;t eager to start managing additional infrastructure, we found that--with a few good tools--we could migrate some components away from Heroku without fragmenting the codebase or over-complicating our development environments.</p>
+<p>There are a number of reasons your app might need to go beyond Heroku. It might rely on a locally installed tool (not possible on Heroku&#39;s locked-down servers), or require heavy file-system usage (limited to <code>tmp/</code> and <code>log/</code>, and not permanent or shared). In our case, the culprit was Heroku&#39;s 512 MB RAM limit--reasonable for most web processes, but quickly exceeded by the image-processing tasks of our <a href="https://github.com/collectiveidea/delayed_job">delayed_job</a> workers. We considered building a specialized image-processing service, but decided instead to supplement our web apps with a custom <a href="http://aws.amazon.com/ec2/">EC2</a> instance dedicated to processing background tasks. We call these servers &quot;satellites.&quot;</p>
+<p>We&#39;ll walk through the pertinent sections here, but you can find Rake tasks that correspond with these scripts, plus all of the necessary cookbooks, in the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a>. Now, on to the code!</p>
+<p>First, generate a key-pair from <a href="https://console.aws.amazon.com/ec2/home?#s=KeyPairs">Amazon&#39;s AWS Management Console</a>. Then we&#39;ll use <a href="http://fog.io">Fog</a> to spawn the EC2 instance.</p>
+<pre><code class="language-ruby">require &#39;fog&#39;
+
+# Update these values according to your environment...
+S3_ACCESS_KEY_ID = &#39;XXXXXXXXXXXXXXXXXXXX&#39;
+S3_SECRET_ACCESS_KEY = &#39;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&#39;
+KEY_NAME = &#39;satellite_keypair&#39;
+KEY_PATH = &quot;#{ENV[&#39;HOME&#39;]}/.ssh/#{KEY_NAME}.pem&quot;
+IMAGE_ID = &#39;ami-c162a9a8&#39;  # 64-bit Ubuntu 11.10
+FLAVOR_ID = &#39;m1.large&#39;
+
+connection = Fog::Compute.new(provider: &#39;AWS&#39;,
+  aws_access_key_id: S3_ACCESS_KEY_ID,
+  aws_secret_access_key: S3_SECRET_ACCESS_KEY)
+
+server = connection.servers.bootstrap(
+  key_name: KEY_NAME,
+  private_key_path: KEY_PATH,
+  image_id: IMAGE_ID,
+  flavor_id: FLAVOR_ID)
+</code></pre>
+<p>Next, we&#39;ll do some basic server prep and install our preferred Ruby version. We&#39;ll again use Fog, this time to SSH into the new instance and run the following commands:</p>
+<pre><code class="language-ruby">[ %{sudo sh -c &quot;grep &#39;^[^#].*us-east-1\.ec2&#39; /etc/apt/sources.list | sed &#39;s/us-east-1\.ec2/us/g&#39; &gt; /etc/apt/sources.list.d/better.list&quot;},
+  %{sudo apt-get update; sudo apt-get install -y make gcc rsync curl zlib1g-dev libssl-dev libreadline-dev libreadline5},
+  %{mkdir -p /tmp/bootstrap},
+  %{cd /tmp/bootstrap &amp;&amp; curl -L &#39;ftp://ftp.ruby-lang.org/pub/ruby/1.9/ruby-1.9.2-p290.tar.gz&#39; | tar xvzf - &amp;&amp; cd ruby-1.9.2-p290 &amp;&amp; ./configure &amp;&amp; make &amp;&amp; sudo make install},
+  %{cd /tmp/bootstrap &amp;&amp; curl -L &#39;http://production.cf.rubygems.org/rubygems/rubygems-1.6.2.tgz&#39; | tar xvzf - &amp;&amp; cd rubygems* &amp;&amp; sudo ruby setup.rb --no-ri --no-rdoc},
+  %{sudo gem install rdoc chef ohai --no-ri --no-rdoc --source http://gems.rubyforge.org}
+].each do |command|
+  server.ssh command
+end
+</code></pre>
+<p>The first command replaces some broken links in the AMI&#39;s <code>/etc/apt/sources.list</code>, so that the later package installation commands have a chance. We then install a few necessary packages, download and install Ruby 1.9.2 from source, and install RubyGems. Finally, we install <a href="http://www.opscode.com/chef/">Chef</a> so we can let <code>chef-solo</code> drive the remainder of the configuration (and manage it going forward).</p>
+<p>Chef deserves a few blog posts of its own, but know that it provides a platform-independent DSL for specifying an environment&#39;s configuration. <a href="http://www.opscode.com">Opscode</a> supplies a deep set of related tools, but for our purposes, <code>chef-solo</code>--which applies a local set of configuration &quot;cookbooks&quot; to an individual server--will be plenty. These lines copy our local cookbooks folder (originally in <code>config/satellite</code>) up to a temporary location on the server, then execute the <code>chef-solo</code> command via SSH:</p>
+<pre><code class="language-ruby">system &quot;rsync -rlP --rsh=\&quot;ssh -i #{KEY_PATH}\&quot; --delete --exclude &#39;.*&#39; ./config/satellite ubuntu@#{server.dns_name}:/tmp/chef/&quot;
+server.ssh &quot;cd /tmp/chef/satellite; RAILS_ENV=staging sudo -H -E chef-solo -c solo.rb -j configure.json -l info&quot;
+</code></pre>
+<p>The first file referenced in that command simply declares where cookbooks will be found. In our case, they&#39;re stored alongside <code>solo.rb</code> in the temporary directory.</p>
+<pre><code class="language-ruby">cookbook_path File.expand_path(File.join(File.dirname(__FILE__), &quot;cookbooks&quot;))
+</code></pre>
+<p>The next file, <code>configure.json</code>, specifies that Chef should apply the <code>configure</code> recipe found in the <code>example_app</code> cookbook.</p>
+<pre><code class="language-javascript">{&quot;recipes&quot;: [&quot;example_app::configure&quot;]}
+</code></pre>
+<p>Finally, let&#39;s look at the <code>example_app::configure</code> recipe. First it will make sure necessary packages and gems are installed. These, of course, might be different for your app.</p>
+<pre><code class="language-ruby">[ &#39;build-essential&#39;,
+  &#39;binutils-doc&#39;,
+  &#39;autoconf&#39;,
+  &#39;flex&#39;,
+  &#39;bison&#39;,
+  &#39;openssl&#39;,
+  &#39;libreadline5&#39;,
+  &#39;libreadline-dev&#39;,
+  &#39;git-core&#39;,
+  &#39;zlib1g&#39;,
+  &#39;zlib1g-dev&#39;,
+  &#39;libssl-dev&#39;,
+  &#39;libxml2-dev&#39;,
+  &#39;autoconf&#39;,
+  &#39;libxslt-dev&#39;,
+  &#39;imagemagick&#39;,
+  &#39;libmagick9-dev&#39;
+].each do |pkg|
+  package(pkg)
+end
+
+gem_package &#39;bundler&#39; do
+  version &#39;1.0.10&#39;
+end
+</code></pre>
+<p>Next, it will ensure that a user and group (named for <code>example_app</code>) are created and configured:</p>
+<pre><code class="language-ruby">group &#39;example_app&#39;
+
+user &#39;example_app&#39; do
+  gid &#39;example_app&#39;
+  home &#39;/home/example_app&#39;
+  shell &#39;/bin/bash&#39;
+  supports :manage_home =&gt; true
+end
+
+directory &#39;/home/example_app/.ssh&#39; do
+  owner &#39;example_app&#39;
+  group &#39;example_app&#39;
+  mode 0700
+end
+
+# Ensure example_app can sudo
+cookbook_file &#39;/etc/sudoers.d/example_app&#39; do
+  mode 0440
+end
+
+[ &#39;authorized_keys&#39;,  # place the keys you want to authorize for SSH in this file
+  &#39;id_dsa&#39;,  # a new private key file, authorized to pull from your git repo
+   &#39;config&#39;  # avoid prompt when pulling from github
+].each do |config_file|
+  cookbook_file &quot;/home/example_app/.ssh/#{config_file}&quot; do
+    owner &#39;example_app&#39;
+    group &#39;example_app&#39;
+    mode 0600
+  end
+end
+
+# Allow other developers to SSH as primary ubuntu account as well.
+cookbook_file &quot;/home/ubuntu/.ssh/authorized_keys&quot; do
+  owner &#39;ubuntu&#39;
+  group &#39;ubuntu&#39;
+  mode 0600
+end
+</code></pre>
+<p>Next, it creates supporting directories.</p>
+<pre><code class="language-ruby">[ &#39;/app&#39;,
+  &#39;/app/example_app&#39;,
+  &#39;/app/example_app/shared&#39;,
+  &#39;/app/example_app/shared/log&#39;,
+  &#39;/app/example_app/shared/pids&#39;,
+  &#39;/app/example_app/shared/config&#39;
+].each do |dir|
+  directory dir do
+    owner &#39;example_app&#39;
+    group &#39;example_app&#39;
+    mode 0755
+  end
+end
+</code></pre>
+<p>We rely heavily on the <a href="http://newrelic.com/">New Relic</a> plug-in, and want to enable it in our custom environment as well. Heroku usually takes care of injecting a <code>newrelic.yml</code> configuration file into our app servers, so we&#39;ll have to replicate that in our custom environment. Depending on what plug-ins you&#39;ve enabled (e.g., <a href="http://sendgrid.com">Sendgrid</a>), you might need to replicate other configuration files or initializers.</p>
+<pre><code class="language-ruby">cookbook_file &quot;/app/example_app/shared/config/newrelic.yml&quot; do
+  owner &#39;example_app&#39;
+  group &#39;example_app&#39;
+  mode 0755
+end
+</code></pre>
+<p><a href="http://mmonit.com/monit/">Monit</a> is a great tool for starting, managing, and monitoring long-running processes. It can be configured with all sorts of thresholds and alerting. (We&#39;ve included only a simple configuration in the <a href="https://github.com/joeyAghion/satellite_setup">github repo</a> for now.) Let&#39;s include the <code>monit</code> recipe, to ensure that monit is installed and running, and then add the necessary configuration for monit to start and monitor our delayed_job worker process.</p>
+<pre><code class="language-ruby">include_recipe &#39;monit&#39;
+monitrc &#39;delayed_job&#39;, {}, :immediately
+</code></pre>
+<p>To keep disk space from becoming a problem, we&#39;ll automatically rotate all of the logs in our app&#39;s shared <code>log/</code> directory.</p>
+<pre><code class="language-ruby">logrotate_app &quot;example_app&quot; do
+  path &quot;/app/example_app/shared/log/*.log&quot;
+  frequency &quot;daily&quot;
+  rotate 30
+end
+
+include_recipe &#39;example_app::deploy&#39;
+</code></pre>
+<p>That last line loads up the neighboring <code>deploy.rb</code> recipe, which is responsible for checking out the appropriate version of the codebase to the server and [re]starting the delayed_job worker:</p>
+<pre><code class="language-ruby">deploy &quot;/app/example_app&quot; do
+
+  repo &quot;git@github.com:my_org/example_app.git&quot;  # update this!
+  branch node[&#39;rails_env&#39;]  # assumes a branch named for this RAILS_ENV (e.g., staging, production)
+  shallow_clone true
+  environment node[&#39;rails_env&#39;]
+  symlinks &#39;pids&#39; =&gt; &#39;tmp/pids&#39;, &#39;log&#39; =&gt; &#39;log&#39;, &#39;config/newrelic.yml&#39; =&gt; &#39;config/newrelic.yml&#39;
+  before_restart do
+    current_release = release_path
+    execute(&quot;bundle install --without development test&quot;) do
+      cwd current_release
+      user &#39;example_app&#39;
+      group &#39;example_app&#39;
+      environment &#39;HOME&#39; =&gt; &#39;/home/example_app&#39;
+    end
+  end
+  restart_command { execute &quot;monit restart delayed_job&quot; }
+  user &#39;example_app&#39;
+  group &#39;example_app&#39;
+
+end
+</code></pre>
+<p>The <code>deploy</code> Chef command creates a new timestamped directory under <code>/app/example_app/releases</code> and cleans up any older release directories, leaving the most recent 5 (much in the style of <a href="https://github.com/capistrano/capistrano">Capistrano</a>). It also symlinks necessary directories and files and restarts the delayed_job worker.</p>
+<p>Did you notice how we ensure that Heroku and the satellite use the same version of the codebase? We&#39;ve formalized <code>staging</code> and <code>production</code> branches and update them with the commits we intend to deploy. Of course, we can&#39;t simply <code>git push heroku master</code> anymore. Instead, we push to the appropriate branch, then push that to heroku and re-run the satellite&#39;s <code>deploy</code> recipe. Here, we&#39;ve wrapped the process up into a single <code>deploy:[staging|production]</code> rake task. (The precise branches might vary depending on your development workflow.)</p>
+<pre><code class="language-ruby">namespace :deploy do
+  desc &#39;Merge master into a staging branch and deploy it to example_app-staging.&#39;
+  task :staging =&gt; &#39;git:tag:staging&#39; do
+    puts `git push git@heroku.com:example_app-staging.git origin/staging:master`
+    ENV[&#39;RAILS_ENV&#39;] = &#39;staging&#39;
+    task(&#39;satellite:deploy&#39;).invoke
+  end
+
+  desc &#39;Merge staging into a production branch and deploy it to example_app-production.&#39;
+  task :production =&gt; &#39;git:tag:production&#39; do
+    puts `git push git@heroku.com:example_app-production.git origin/production:master`
+    ENV[&#39;RAILS_ENV&#39;] = &#39;production&#39;
+    task(&#39;satellite:deploy&#39;).invoke
+  end
+end
+
+namespace :git do
+  task :tag, [:from, :to] =&gt; :confirm_clean do |t, args|
+    raise &quot;Must specify &#39;from&#39; and &#39;to&#39; branches&quot; unless args[:from] &amp;&amp; args[:to]
+    `git fetch`
+    `git branch -f #{args[:to]} origin/#{args[:to]}`
+    `git checkout #{args[:to]}`
+    `git reset --hard origin/#{args[:from]}`
+    puts &quot;Updating #{args[:to]} with these commits:&quot;
+    puts `git log origin/#{args[:to]}..#{args[:to]} --format=format:&quot;%h  %s  (%an)&quot;`
+    `git push -f origin #{args[:to]}`
+    `git checkout master`
+    `git branch -D #{args[:to]}`
+  end
+
+  task :confirm_clean do
+    raise &quot;Must have clean working directory&quot; unless `git status` =~ /working directory clean/
+  end
+
+  namespace :tag do
+    task :staging do
+      task(&#39;git:tag&#39;).invoke(&#39;master&#39;,  &#39;staging&#39;)
+    end
+    task :production do
+      task(&#39;git:tag&#39;).invoke(&#39;staging&#39;, &#39;production&#39;)
+    end
+  end
+end
+</code></pre>
+<p>Our satellite requires access to some of the same environment variables as our Heroku web apps (such as a database host or mail server credentials). To keep these synchronized, we rely on a <code>config/heroku.yml</code> file. (This duplication is an obvious hazard and deserves improvement, but we&#39;ve actually found it convenient to have these locally for easy access from Rake tasks, etc.)</p>
+<p>In the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup</a> github repo, we&#39;ve simplified this set-up into a few tasks that we use on an ongoing basis:</p>
+<pre><code class="language-bash">$ rake satellite:spawn RAILS_ENV=staging
+$ rake satellite:configure RAILS_ENV=staging
+$ rake satellite:info RAILS_ENV=staging
+	1 satellite server(s)
+		state: running (1)
+			i-f4583196	staging	ec2-170-179-113-159.compute-1.amazonaws.com	2012-01-03 14:48:11 UTC
+$ rake satellite:deploy RAILS_ENV=staging
+$ rake satellite:destroy RAILS_ENV=staging
+</code></pre>
+<p>This arrangement has worked for us so far. Satellite servers cost a little more, but can benefit from arbitrary customization and are served out of the same data-centers as our Heroku-based web apps and S3 storage. Since the same app is running transparently in 2 different environments, our developers&#39; workflow has hardly needed modification. In fact, the portability enforced by Heroku&#39;s design (elaborated in <a href="http://12factor.net">The Twelve-Factor App</a>) made this transition relatively straightforward.</p>
+<p>Some worthy enhancements might be:</p>
+<ul>
+<li>Improving monitoring and notifications</li>
+<li>Extending the recipes to manage multiple parallel workers</li>
+<li>Using Chef attributes to replace uses of <code>example_app</code> with a parameter</li>
+<li>Cleaning up the duplication of Heroku configuration values in <code>heroku.yml</code></li>
+</ul>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span><span class="fn"><a href="http://joey.aghion.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/joeyAghion" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/joeyAghion" target="_blank">@joeyAghion</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/heroku">Heroku</a>, <a href="/blog/categories/ec2">EC2</a>, <a href="/blog/categories/fog">Fog</a>, <a href="/blog/categories/chef">Chef</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

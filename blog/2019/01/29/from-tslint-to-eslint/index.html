@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>From TSLint to ESLint, or How I Learned to Lint GraphQL Code - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/01/29/from-tslint-to-eslint/">
+            <h2 class="entry-title">From TSLint to ESLint, or How I Learned to Lint GraphQL Code</h2>
+            <time datetime="2019-01-29">Jan 29, 2019</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>At the beginning of January we discovered an interesting note in <a href="https://github.com/Microsoft/TypeScript/issues/29288">TypeScript&#39;s roadmap</a> about linting:</p>
+<blockquote>
+<p>In a survey we ran in VS Code a few months back, the most frequent theme we heard from users was that the linting
+experience left much to be desired. Since part of our team is dedicated to editing experiences in JavaScript, our
+editor team set out to add support for both TSLint and ESLint. However, we noticed that there were a few
+architectural issues with the way TSLint rules operate that impacted performance. Fixing TSLint to operate more
+efficiently would require a different API which would break existing rules (unless an interop API was built like
+what wotan provides).</p>
+</blockquote>
+<blockquote>
+<p>Meanwhile, ESLint already has the more-performant architecture we&#39;re looking for from a linter. Additionally,
+different communities of users often have lint rules (e.g. rules for React Hooks or Vue) that are built for
+ESLint, but not TSLint.</p>
+</blockquote>
+<blockquote>
+<p>Given this, our editor team will be focusing on leveraging ESLint rather than duplicating work. For scenarios
+that ESLint currently doesn&#39;t cover (e.g. semantic linting or program-wide linting), we&#39;ll be working on sending
+contributions to bring ESLint&#39;s TypeScript support to parity with TSLint. As an initial testbed of how this works
+in practice, we&#39;ll be switching the TypeScript repository over to using ESLint, and sending any new rules
+upstream.</p>
+</blockquote>
+<p>At Artsy we&#39;ve been using TSLint for a few years now; it&#39;s worked well for us, and we&#39;ve even written our own
+<a href="https://github.com/relay-tools/tslint-plugin-relay">custom rules</a>. However, given the vastness of the JS ecosystem
+and how fast it moves, it&#39;s easy to recognize this announcement as an exciting moment for tooling simplicity.</p>
+<p>To give an example, anyone who has built a culture around Airbnb&#39;s
+<a href="https://github.com/airbnb/javascript">JavaScript style guide</a> will instantly recognize the conundrum they&#39;re in
+when migrating to TypeScript:</p>
+<img loading="lazy" width="100%" alt="a reddit user discovers their linting rules no longer work" src="https://user-images.githubusercontent.com/236943/51884369-d845b380-233b-11e9-9d2f-102cc8a3a78b.png"><p>This means that teams maintaining legacy JavaScript codebases will no longer have to <em>also</em> maintain
+<a href="https://github.com/palantir/tslint-react">two</a> <a href="https://github.com/yannickcr/eslint-plugin-react">versions</a> of often nearly <a href="https://github.com/prettier/tslint-plugin-prettier">identical</a>
+<a href="https://github.com/prettier/prettier-eslint">rule-sets</a>. All of the aggregate culture that builds up around linting can now be shared in a
+forward and backward facing way, making the often-daunting process of migrating a codebase from JavaScript to
+TypeScript a much easier sell.</p>
+<p>With this in mind we wanted to give the new officially-sanctioned <a href="https://github.com/typescript-eslint/typescript-eslint">typescript-eslint</a> project a
+spin and document our findings.</p>
+<h3>Setup</h3>
+<p>To get started, install the necessary dependencies:</p>
+<pre><code class="language-sh">$ yarn install -D eslint typescript @typescript-eslint/eslint-plugin
+</code></pre>
+<p>Then create a new <code>.eslintrc.js</code> and add a bit of setup:</p>
+<pre><code class="language-js">module.exports = {
+  parser: &quot;@typescript-eslint/parser&quot;,
+  plugins: [&quot;@typescript-eslint&quot;],
+  extends: [&quot;eslint:recommended&quot;, &quot;plugin:@typescript-eslint/recommended&quot;],
+  parserOptions: {
+    ecmaVersion: 6,
+    project: &quot;./tsconfig.json&quot;,
+    sourceType: &quot;module&quot;
+  }
+}
+</code></pre>
+<p>Note that <code>parserOptions.project</code> points to your <code>tsconfig.json</code> file:</p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {}
+}
+</code></pre>
+<p>Next, add a bit of TypeScript to a file</p>
+<pre><code class="language-sh">$ echo &quot;export const foo: any = &#39;bar&#39;&quot; &gt; index.ts
+</code></pre>
+<p>and run the linter:</p>
+<pre><code class="language-sh">$ yarn eslint . --ext .ts,.tsx
+
+~/index.ts
+  1:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 1 problem (0 errors, 1 warnings)
+</code></pre>
+<p>Very nice!</p>
+<p>Now lets expand the example a bit and add something more sophisticated, which in Artsy&#39;s use-case is commonly
+GraphQL:</p>
+<pre><code class="language-sh">$ yarn add -D eslint-plugin-graphql graphql-tag apollo
+</code></pre>
+<p>Update <code>tsconfig.json</code> and let it know we&#39;ll be using <code>node</code> for imports:</p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;moduleResolution&quot;: &quot;node&quot;
+  }
+}
+</code></pre>
+<p>In <code>.eslintrc.js</code> add these rules (while noting the addition of <code>graphql</code> to <code>plugins</code> and
+<code>graphql/template-strings</code> under <code>rules</code>):</p>
+<pre><code class="language-js">const path = require(&quot;path&quot;)
+
+module.exports = {
+  parser: &quot;@typescript-eslint/parser&quot;,
+  plugins: [&quot;@typescript-eslint&quot;, &quot;graphql&quot;],
+  extends: [&quot;eslint:recommended&quot;, &quot;plugin:@typescript-eslint/recommended&quot;],
+  parserOptions: {
+    ecmaVersion: 6,
+    project: &quot;./tsconfig.json&quot;,
+    sourceType: &quot;module&quot;
+  },
+  rules: {
+    &quot;graphql/template-strings&quot;: [
+      &quot;error&quot;,
+      {
+        schemaJsonFilepath: path.resolve(__dirname, &quot;./schema.json&quot;),
+        tagName: &quot;graphql&quot;
+      }
+    ]
+  }
+}
+</code></pre>
+<p>For GraphQL to know what to lint, we&#39;ll need a schema. Thankfully the
+<a href="https://etmdb.com/graphql">Ethiopian Movie Database</a> has our back :)</p>
+<pre><code class="language-sh">$ yarn apollo service:download --endpoint https://etmdb.com/graphql
+  ✔ Loading Apollo Project
+  ✔ Saving schema to schema.json
+✨  Done in 2.18s.
+</code></pre>
+<p>Back in <code>index.ts</code>, add this bit of code:</p>
+<pre><code class="language-js">import graphql from &quot;graphql-tag&quot;
+
+export const MovieQuery = graphql`
+  query MoveQuery {
+    allCinemaDetails(before: &quot;2017-10-04&quot;, after: &quot;2010-01-01&quot;) {
+      edges {
+        nodez {
+          slug
+          hallName
+        }
+      }
+    }
+  }
+`
+</code></pre>
+<p>And run the linter:</p>
+<pre><code class="language-sh">$ yarn eslint . --ext .ts,.tsx
+
+~/index.ts
+  7:9  error  Cannot query field &quot;nodez&quot; on type &quot;CinemaDetailNodeEdge&quot;. Did you mean &quot;node&quot;?  graphql/template-strings
+
+✖ 1 problem (1 error, 0 warnings)
+</code></pre>
+<p>Ahh yes, I meant <a href="https://i.redd.it/tfugj4n3l6ez.png"><code>node</code></a>.</p>
+<h3>Bonus: VSCode Integration</h3>
+<p>As developers, we like our tools to work for us, and in 2019 the tool that <em>seems</em> to do that best just happens to
+be a brilliant open source product from Microsoft. There were a couple unexpected configuration issues when we were
+setting this up, but thankfully they&#39;re easy fixes.</p>
+<pre><code class="language-sh">$ mkdir .vscode &amp;&amp; touch .vscode/settings.json
+</code></pre>
+<p>Then add a couple settings:</p>
+<pre><code class="language-json">{
+  &quot;editor.formatOnSave&quot;: true,
+  &quot;eslint.autoFixOnSave&quot;: true,
+  &quot;eslint.validate&quot;: [
+    {
+      &quot;language&quot;: &quot;javascript&quot;,
+      &quot;autoFix&quot;: true
+    },
+    {
+      &quot;language&quot;: &quot;javascriptreact&quot;,
+      &quot;autoFix&quot;: true
+    },
+    {
+      &quot;language&quot;: &quot;typescript&quot;,
+      &quot;autoFix&quot;: true
+    },
+    {
+      &quot;language&quot;: &quot;typescriptreact&quot;,
+      &quot;autoFix&quot;: true
+    }
+  ],
+  &quot;tslint.enable&quot;: false
+}
+</code></pre>
+<p>Format on save, fix on save, <em>autofix</em> on save, tell ESLint to recognize <code>.ts</code> (and <code>.tsx</code>, for the React folks)
+then disable <code>tslint</code> so that <code>eslint</code> can do its thing:</p>
+<img loading="lazy" width="698" alt="eslint displaying graphql error in VSCode IDE" src="https://user-images.githubusercontent.com/236943/51884366-d380ff80-233b-11e9-8128-6c39e210dd31.png"><p>Now ESLint will show you right where your GraphQL error is from within VSCode. Pretty sweet.</p>
+<p>Be sure to read <a href="https://eslint.org/blog/2019/01/future-typescript-eslint">The future of TypeScript on ESLint</a> for more details.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span><span class="fn"><a href="https://github.com/damassi" target="_blank">GitHub</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/typescript">typescript</a>, <a href="/blog/categories/tslint">tslint</a>, <a href="/blog/categories/eslint">eslint</a>, <a href="/blog/categories/graphql">graphql</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

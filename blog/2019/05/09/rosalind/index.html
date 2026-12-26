@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rosalind and The Art Genome Project - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/05/09/rosalind/">
+            <h2 class="entry-title">Rosalind and The Art Genome Project</h2>
+            <time datetime="2019-05-09">May 9, 2019</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Roop</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>We recently bade a fond farewell to two <a href="https://code.dblock.org">of</a> <a href="http://orta.io">the</a> champions of our “open source by default” ethos, but
+this spirit lives on at Artsy.</p>
+<p>Today we open-source one of our key metadata apps, and explain how it fits into Artsy’s ecosystem.</p>
+<h2>Open source by default… or at least eventually</h2>
+<p>Even when we don’t start a project by building in the open, we encourage ourselves to question why that is so. Can
+we go ahead and open things up? If the answer is no (and it might be), are we clear on why not?</p>
+<p>We’ve even added a <a href="https://github.com/artsy/peril-settings/pull/96">light bit of process</a> to promote this kind of questioning. Our robots will periodically
+trawl our GitHub org and file an issue against any closed-source repo that doesn’t include a rationale for its
+closed nature in the project README.</p>
+<figure class="illustration">
+  <img loading="lazy" alt="Peril issue" src="/blog/images/2019-05-09-rosalind/issue.png"  />
+  <figcaption>Robot would like to have a word with you</figcaption>
+</figure><p>One of our repos got this <a href="https://github.com/artsy/rosalind/issues/179">treatment</a> recently. I’m the point person on this project, and while I considered
+adding a rationale of “<em>primary author will die of acute impostor syndrome if this repo is open-sourced, he will
+just stop living</em> 😅,” instead we’ve gone ahead and made this repo public.</p>
+<p>Meet <a href="https://github.com/artsy/rosalind">Rosalind</a>, an admin app for large-batch genoming operations on Artsy’s database of artworks.</p>
+<h2>The Art Genome Project, and the Genome Team</h2>
+<p>Rosalind is a close cousin of <a href="https://github.com/artsy/helix">Helix</a>, our original dedicated genoming app. (That project is private for
+now, but was described by <a href="https://artsy.github.io/author/sarahweir/">Sarah</a> in an an <a href="/blog/2015/04/08/creating-a-dynamic-single-page-app-for-our-genome-team-using-react">earlier blog post</a>.)</p>
+<p>What’s genoming, you ask, and what’s it got to do with art?</p>
+<p>Artsy’s discovery and recommendation capabilites are powered in large part by <a href="https://www.artsy.net/about/the-art-genome-project">The Art Genome Project</a>,
+a comprehensive system of classification that uses our homegrown art-historical controlled vocabulary to describe
+the artists and artworks in our database. (Here’s an <a href="https://www.artsy.net/article/the-art-genome-project-seven-facts-about-the-art-genome-project">explainer</a> and our full list of
+<a href="https://www.artsy.net/categories">categories</a>. You can even view a <a href="https://github.com/artsy/the-art-genome-project">structured data export</a> of the “genes” which make
+up our controlled vocabulary.)</p>
+<figure class="illustration">
+  <img loading="lazy" alt="Helix" src="/blog/images/2019-05-09-rosalind/helix.png"  />
+  <figcaption>Screenshot of Helix, an app for genoming artists and artworks, and an early foray into React</figcaption>
+</figure><p>For a long time, our team of art historians — the Genome Team — bore sole responsibility for applying this
+vocabulary, using Helix, to the artworks that entered our platform. This was always a daunting task, and only
+became more so as our network of partner galleries and institutions continued to grow and upload more artworks.</p>
+<p>Artsy is now home to over 1,000,000 artworks by over 100,000 artists, described by over 1,000 genes. A few years
+ago, it became clear to us that in order to continue applying high-quality metadata at scale, we were going to need
+some new processes and some new tools.</p>
+<p>On the process side, we decided to share a simplified genoming interface with our gallery partners, so that they
+could start contributing the metadata that would be most relevant to our audience of collectors. We called it
+“Partner Applied Categories.”</p>
+<figure class="illustration">
+  <img loading="lazy" alt="Partner applied categories" src="/blog/images/2019-05-09-rosalind/cms-pac.png"  />
+  <figcaption>Partner Applied Categories interface from Artsy’s partner CMS, showing choices for works of photography</figcaption>
+</figure><p>Note that this is a tiny subset of our full genome vocabulary, and that values are applied as on/off, versus the
+more nuanced 0-100 score that our own Genome Team would apply.</p>
+<p>This was a good step, a fundamental building block in scaling artwork metadata on our platform, but it created new
+problems as well as new opportunities.</p>
+<p>This is where Rosalind came in.</p>
+<h2>About Rosalind</h2>
+<p>We started work on this tool in earnest in early 2017, at a time when we felt an internal need for the ability to,
+among other things:</p>
+<ul>
+<li><p>Perform boolean searches against our database of artworks using The Art Genome Project’s vocabulary – a general
+purpose superpower that would be useful for our art historians, our editorial team, and our collector relations
+and marketing teams, among others</p>
+</li>
+<li><p>Make large-batch modifications to artworks’ genomes (whether genomed by us, or by our gallery partners via
+Partner Applied Categories), in order to maintain metadata quality</p>
+</li>
+</ul>
+<p>The user experience we built looks something like this:</p>
+<figure class="illustration">
+  <img loading="lazy" alt="Rosalind session" src="/blog/images/2019-05-09-rosalind/rosalind.gif" style="outline: solid 1px #eee" />
+  <figcaption>A sample admin interaction in Rosalind</figcaption>
+</figure><p>Under the hood this is a Rails 5 application that talks to our core API server and our Elasticsearch cluster on the
+backend, and serves up a React single page app on the frontend.</p>
+<figure class="illustration">
+  <img loading="lazy" alt="Rosalind architecture" src="/blog/images/2019-05-09-rosalind/architecture.png" />
+  <figcaption>Bird’s eye view of Rosalind’s architecture</figcaption>
+</figure><p>Among the tactical goals of this project were to support heavy-duty admin workflows by:</p>
+<ul>
+<li>offering a featureful interface tailored to power users</li>
+<li>adding a useful complement of keyboard navigation capabilities</li>
+<li>making it as blazingly fast as possible</li>
+</ul>
+<p>That last goal led to the somewhat quirky decision to have Rosalind talk to the Elasticsearch cluster directly,
+instead of making a search request to our core API server.</p>
+<p>While this entails some risk of drift from our accumulated search best practices as encapsulated in our API, in
+reality this has not been a problem yet. Rosalind’s search needs are fairly straightforward and using
+Elasticsearch’s REST API has been working out just fine. And it is fast as heck.</p>
+<p>Although the project was mostly built out in early 2017, we’ve periodically revisited it for upkeep and
+maintenance. Along the way we’ve ridden some of the larger trends in the React+Rails ecosystem, as well as internal
+trends.</p>
+<ul>
+<li><p>We started out on <a href="https://github.com/mipearson/webpack-rails">webpack-rails</a>, an early pioneer in nudging Rails away from the Asset Pipeline
+provided by Sprockets, and toward Webpack</p>
+</li>
+<li><p>We <a href="https://github.com/artsy/rosalind/pull/157">migrated</a> over to the <a href="https://github.com/rails/webpacker">Webpacker</a> gem once that became a core Rails concern</p>
+</li>
+<li><p>We <a href="https://github.com/artsy/rosalind/pull/158">migrated</a> from RSpec feature specs to <a href="https://guides.rubyonrails.org/testing.html#system-testing">Rails system tests</a>, after that was
+rolled out</p>
+</li>
+<li><p>We experimented with adopting <a href="https://github.com/artsy/reaction">Reaction</a>, our shared internal React component library</p>
+</li>
+<li><p>We more recently switched to using <a href="https://github.com/artsy/palette">Palette</a>, our nascent design system library</p>
+</li>
+</ul>
+<p>After being in maintenance mode for a couple of years, we’re excited to start up new feature work again, and plan
+to bring even more bits of the <a href="https://artsy.github.io/series/omakase">Artsy Omakase</a> into this project. Maybe this project will even be a
+good proving ground for <a href="https://github.com/prettier/plugin-ruby">prettier-ruby</a>.</p>
+<p>Whatever happens, Rosalind will continue to play an important role in maintaining Artsy’s high-quality metadata and
+in making Artsy the best online destination for art.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Roop</span><span class="fn"><a href="http://anandarooproy.com" target="_blank">Site</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/rails">rails</a>, <a href="/blog/categories/react">react</a>, <a href="/blog/categories/open-source">open source</a>, <a href="/blog/categories/oss">oss</a>, <a href="/blog/categories/the-art-genome-project">the art genome project</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

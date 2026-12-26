@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Server-Rendering Responsively - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2019/05/24/server-rendering-responsively/">
+            <h2 class="entry-title">Server-Rendering Responsively</h2>
+            <time datetime="2019-05-24">May 24, 2019</time>
+            <p class="meta-author"><span class="fn">steve-hicks</span><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>We use server-side rendering (SSR) to deliver every page you hit on <a href="https://artsy.net">artsy.net</a>. We decided on
+using SSR for many reasons, amongst them performance.
+<a href="https://artsy.github.io/blog/2013/11/30/rendering-on-the-server-and-client-in-node-dot-js/">We wrote about this all the way back in 2013</a>!</p>
+<p>We&#39;ve also built our site using responsive design, so you get a browsing experience optimized for your device.</p>
+<p>Combining SSR and responsive design is a non-trivial problem. There are many concerns to manage, and they are
+sometimes in conflict with each other. We server render for performance reasons, but we also want to be sure our
+app is performant when your browser takes over, all while optimizing for accessibility and SEO.</p>
+<p>This article describes the tools we use on <a href="https://artsy.net">artsy.net</a> to combine SSR and responsive design.</p>
+<h2>Tool 1: <a href="https://styled-system.com"><code>styled-system</code></a></h2>
+<p>We handle the majority of responsive styling differences with
+<a href="https://styled-system.com/responsive-styles"><code>styled-system</code></a>. This has been a really great addition to our
+toolbox. Here&#39;s a component that would render a <code>div</code> (<code>Box</code>) with a width of 50% for small screens, 75% for
+medium-sized screens, and 100% for anything larger:</p>
+<pre><code class="language-xml">&lt;Box width={[&quot;50%&quot;, &quot;75%&quot;, &quot;100%&quot;]}&gt;
+  ...
+&lt;/Box&gt;
+</code></pre>
+<p>Another example:</p>
+<pre><code class="language-xml">&lt;Flex flexDirection={[&quot;column&quot;, &quot;row&quot;]}&gt;
+  &lt;Box px={40} background=&quot;black10&quot;&gt;
+    ...
+  &lt;/Box&gt;
+&lt;/Box&gt;
+</code></pre>
+<p>While only one property in this example is specifying an array of values to be used at different breakpoints, all
+of those properties <em>can</em> take an array for different breakpoints. As developers, we love this experience. We can
+apply subtle differences to components across breakpoints with very little code and effort.</p>
+<p>We use <a href="https://styled-system.com"><code>styled-system</code></a> extensively within
+<a href="https://palette.artsy.net/">our design system</a>. You can
+<a href="https://github.com/artsy/reaction/blob/32de03fe526355258655ded510d23335a456b9ce/src/Components/NavBar/Menus/MoreNavMenu.tsx#L23-L28">poke around our source</a>
+to see how much we&#39;ve embraced <a href="https://styled-system.com"><code>styled-system</code></a>&#39;s responsive styles.</p>
+<p>There&#39;s one type of challenge with building a responsive app that <a href="https://styled-system.com"><code>styled-system</code></a>
+can&#39;t solve: when we need to emit different layouts across different breakpoints. In this case, we need something
+that can render very different component sub-trees. We couldn&#39;t find an approach that satisfied our needs, so we
+wrote our own.</p>
+<h2>Tool 2: <a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a></h2>
+<p>First off, an announcement: we&#39;ve just released <a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a> version 1.0!</p>
+<p><a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a> allows you to define a set of breakpoint widths, then
+declaratively render component sub-trees when those breakpoints are met. It looks something like this:</p>
+<pre><code class="language-xml">&lt;&gt;
+  &lt;Media at=&quot;xs&quot;&gt;
+    &lt;MobileLayout /&gt;
+  &lt;/Media&gt;
+  &lt;Media greaterThan=&quot;xs&quot;&gt;
+    &lt;NonMobileLayout /&gt;
+  &lt;/Media&gt;
+&lt;/&gt;
+</code></pre>
+<p>In this example, we&#39;re emitting the <code>MobileLayout</code> component for devices at or below our <code>xs</code> breakpoint, and the
+<code>NonMobileLayout</code> for devices greater than our <code>xs</code> breakpoint. You can imagine that the <code>MobileLayout</code> and
+<code>NonMobileLayout</code> components contain complicated sub-trees, with more significant differences than
+<a href="https://styled-system.com"><code>styled-system</code></a> could handle.</p>
+<h3>How it works</h3>
+<p>The first important thing to note is that when server-rendering with
+<a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a>, <strong>all</strong> breakpoints get rendered by the server. Each <code>Media</code>
+component is wrapped by plain CSS that will only show that breakpoint if it matches the user&#39;s current browser
+size. This means that the client can accurately start rendering the HTML/CSS <em>while</em> it receives it, which is long
+before the React application has booted. This improves perceived performance for end-users.</p>
+<p>Why not just the breakpoint that the current device needs? Because we can&#39;t <em>accurately</em> identify which breakpoint
+your device needs on the server. We could use a library to sniff the browser <code>user-agent</code>, but those aren&#39;t always
+accurate, and they wouldn&#39;t give us all the information we need to know when we are server-rendering.</p>
+<p>If you&#39;re interested, you can
+<a href="https://github.com/artsy/reaction/issues/1367">read the issue that originally inspired us to build <code>@artsy/fresnel</code></a>.
+One of the neat things about Artsy being <a href="/series/open-source-by-default/">open-source by default</a> is that you can
+see decisions being made and libraries being built <em>as they happen</em>; not just after they&#39;re complete.</p>
+<h2>Tool 3: <a href="https://github.com/artsy/detect-responsive-traits"><code>@artsy/detect-responsive-traits</code></a></h2>
+<p>I mentioned above that it&#39;s difficult to accurately detect devices by user agent to identify which breakpoint to
+render. We didn&#39;t want this to be our primary strategy for combining SSR with responsive design.</p>
+<p>But with <a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a> as our primary approach, we felt that we could make
+some further optimizations with user agent detection. In the event that we don&#39;t know your device by its user
+agent, we&#39;ll still render all breakpoints on the server. But if we are certain you are on a device that only ever
+needs a subset of the breakpoints, we only render those on the server. This saves a bit of rendering time; more
+importantly it reduces the number of bytes sent over the wire.</p>
+<p>We really wanted to not maintain our own list of user agents. Alas, we found that none of the existing user agent
+detection libraries surfaced all the information we needed in a single resource. We needed to know the minimum
+width for a browser on a given device, and if it was resizable, and to what dimensions it was resizable. If any
+existing libraries <em>did</em> have this data, they didn&#39;t provide it to us easily.</p>
+<p>So we did some experimentation, given the browsers and devices we knew we needed to support. And yeah...we
+(reluctantly) created our own user-agent detection library,
+<a href="https://github.com/artsy/detect-responsive-traits">@artsy/detect-responsive-traits</a>. We&#39;re using this to determine
+if your browser is likely going to use only the mobile breakpoint of our app, in which case we don&#39;t have to also
+render the desktop version. The library is currently targeting only the browsers and devices we support on
+<a href="artsy.net">artsy.net</a>, but
+<a href="https://github.com/artsy/detect-responsive-traits">we&#39;re always open to contributions</a>!</p>
+<p>We aren&#39;t doing any detection of desktop browsers. They are more resizable than mobile browsers, and we are more
+concerned with mobile users getting less content sent over their 3G connection.</p>
+<h2>Why didn&#39;t you ___?</h2>
+<p>Those are our primary tools for combining SSR with responsive design! They work well for us. We considered many
+many other options along the way. Here are a couple:</p>
+<h3><a href="https://github.com/ReactTraining/react-media"><code>react-media</code></a> or <a href="https://github.com/contra/react-responsive"><code>react-responsive</code></a></h3>
+<p>We investigated both <a href="https://github.com/ReactTraining/react-media"><code>react-media</code></a> and
+<a href="https://github.com/contra/react-responsive"><code>react-responsive</code></a>, but found that they didn&#39;t approach the SSR side
+of the problem as deeply as we needed.</p>
+<p>We also weren&#39;t fans of the imperative API in <a href="https://github.com/ReactTraining/react-media"><code>react-media</code></a>. We
+started with a similar API when building <a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a>, but found ourselves
+inhibited by the restriction that only one branch can be rendered. This contradicted our strategy of emitting all
+breakpoints from the server.</p>
+<p>With <a href="https://github.com/contra/react-responsive"><code>react-responsive</code></a>, we didn&#39;t like that it relied on user agent
+detection as its primary method of handling SSR.</p>
+<h3>Rely solely on CSS</h3>
+<p>As mentioned before, we render all breakpoints from the server and hide the non-matching branches with CSS. The
+issue with this approach, when combined with React, is that after
+<a href="https://reactjs.org/docs/react-dom.html#hydrate">hydration</a> you have many components that are mounted and rendered
+unnecessarily. There&#39;s a performance hit you take for rendering components your user isn&#39;t seeing, but even worse
+is the potential for duplicate side-effects.</p>
+<p>Imagine a component that, when rendered, emits a call to an analytics service. If this component exists in both a
+mobile and desktop branch, you&#39;re now double-stuffing your analytics. Hopefully your analytics service is smart
+enough to count only one call, but it&#39;s still a bad idea to duplicate components that have side-effects.</p>
+<p><a href="https://github.com/artsy/fresnel"><code>@artsy/fresnel</code></a> will only client-render the breakpoint that matches your
+browser dimensions, so you don&#39;t have to worry about duplicate side-effects.</p>
+<h2>What&#39;s left to solve?</h2>
+<p>Our SSR and responsive design toolbox does a lot of things well. We get great performance from both the server and
+client. Our site looks great on any device.</p>
+<p>We do have some SEO concerns, though. Since we&#39;re server-rendering multiple breakpoints, it&#39;s likely that search
+engine bots are seeing double the content on our pages. We <em>think</em> this is okay.
+<a href="https://youtu.be/WsgrSxCmMbM">Google WebMasters</a> says it&#39;s okay. We haven&#39;t noticed any awful side-effects from
+this yet, but SEO is a bit of a dark art, yeah?</p>
+<h2>Our advice</h2>
+<p>Responsive design is hard, especially when layouts change significantly between desktop and mobile. Server-side
+rendering in React is hard to get right, period. Combining SSR with responsive design compounds the challenges.</p>
+<p>At the end of the day, you should do everything you can to limit layout differences between mobile and desktop. Use
+responsive props from <a href="https://styled-system.com"><code>styled-system</code></a>. Play around with <code>flexbox</code> and
+<code>flex-direction</code>, start learning about CSS <code>grid</code>, and use CSS <code>@media</code> queries when you can. If you absolutely
+must render different views on different breakpoints, render all the UI and hide what&#39;s not needed for that
+breakpoint. You want your users to see the right content as quickly as possible. Send them HTML and CSS from your
+server that their client can use.</p>
+</div>
+        <p class="meta-author"><span class="fn">steve-hicks</span><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span><span class="fn"><a href="https://github.com/alloy" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/alloy" target="_blank">@alloy</a></span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span><span class="fn"><a href="https://github.com/damassi" target="_blank">GitHub</a></span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span><span class="fn"><a href="https://github.com/zephraph" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/zephraph" target="_blank">@zephraph</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/react">react</a>, <a href="/blog/categories/html">html</a>, <a href="/blog/categories/web">web</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

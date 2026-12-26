@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Calling the Elevator from Slack - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2018/11/17/calling-the-elevator-from-slack/">
+            <h2 class="entry-title">Calling the Elevator from Slack</h2>
+            <time datetime="2018-11-17">Nov 17, 2018</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Artsy&#39;s New York HQ occupies four top floors of <a href="http://401broadway.com">401 Broadway</a>, located in historic Tribeca at the intersection of Broadway &amp; Canal St., famous for its sellers of fake designer bags. Five elevators carry you up to our breathtaking views, albeit slowly.</p>
+<p>Despite having been fully rebuilt in the last few years these machines are simply too few for the too many people working in the building. The lobby gets packed in the morning. The floors are crowded with coworkers waiting for an elevator to go to lunch around noon. Elevators make all local stops.</p>
+<p>Because everything is a technology problem, I decided to improve this situation during our fall hackathon by building a Slack bot to call the elevator. Slack it, keep working for a few minutes, then dash out when you hear the elevator &quot;ding&quot;, collectively gaining hours of productivity!</p>
+
+<h3>Pressing the Button</h3>
+<p>The first challenge in building an elevator bot was pressing the call button. The elevators didn&#39;t have an API and it&#39;s unlikely that the building would have let me rewire the controls. I found the excellent <a href="https://www.switch-bot.com">Switch Bot</a> and bought one for $29. With battery-powered button attached to the wall I could call the elevator from my desk using my iPhone, over Bluetooth. The bot pushed the button for me. Genius!</p>
+<p><img loading="lazy" src="/blog/images/2018-11-17-calling-the-elevator-from-slack/elevator-button.gif" alt=""></p>
+<h3>Calling the Elevator with Curl</h3>
+<p>By adding a $49.- SwitchBot Hub I managed to wire my bot to a <a href="https://ifttt.com/maker_webhooks">IFTTT web hook</a>. This involved creating a new applet, configuring the <em>if</em> to receive a web hook called &quot;elevator-on-25&quot; and a <em>then</em> to press a SwitchBot button.</p>
+<p>IFTTT web hooks can be triggered with a <code>GET</code> or a <code>POST</code>. The URL to <code>POST</code> to is a bit difficult to find and is located in <a href="https://ifttt.com/services/maker_webhooks/settings">Maker Webhook Settings</a> and looks like <code>https://maker.ifttt.com/use/your-key</code>. If you navigate to that URL you will see a UI that gives you a convenient <code>curl</code> shortcut, eg. <code>curl -X POST https://maker.ifttt.com/trigger/call-elevator-on-25/with/key/your-key</code>.</p>
+<p>I could now call the elevator with <code>curl</code>!</p>
+<p><img loading="lazy" src="/blog/images/2018-11-17-calling-the-elevator-from-slack/elevator-doors.gif" alt=""></p>
+<p>Note that when the SwitchBot Hub worked (it required a few reboots and iPhone app restarts), it only worked with a 2.4G Wifi.</p>
+<h3>Calling the Elevator from Slack</h3>
+<p>As someone who had invested excessive amounts of time into Slack bots (I co-maintain the <a href="https://github.com/slack-ruby">slack-ruby organization</a> and run half a dozen bots in production, including the <a href="https://www.playplay.io">very popular ping-pong leaderboard bot</a>) my initial reaction was to roll out a full blown bot service to press elevator buttons.</p>
+<p>Fortunately, I was running out of time and looked for an easier solution. Slack&#39;s Outgoing WebHooks can <code>POST</code> to an URL in a response to a random command in any Slack channel. I configured &quot;call elevator on 25&quot; to <code>POST</code> to IFTTT in a few seconds. My mission was accomplished without writing a line of code.</p>
+<p><img loading="lazy" src="/blog/images/2018-11-17-calling-the-elevator-from-slack/slack-outgoing-webhook.png" alt=""></p>
+<p>Another IFTTT web hook would send a message to Slack saying that the elevator was on its way.</p>
+<p><img loading="lazy" src="/blog/images/2018-11-17-calling-the-elevator-from-slack/call-elevator-on-25.gif" alt=""></p>
+<p>Mission accomplished!</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span><span class="fn"><a href="http://code.dblock.org" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/dblock" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/dblockdotorg" target="_blank">@dblockdotorg</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/elevators">elevators</a>, <a href="/blog/categories/slack">slack</a>, <a href="/blog/categories/ifttt">ifttt</a>, <a href="/blog/categories/hackathon">hackathon</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

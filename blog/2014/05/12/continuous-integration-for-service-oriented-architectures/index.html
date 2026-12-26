@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Continuous integration for service-oriented architectures - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div>
+  <article class="entry" role="article">
+    <div class="article-container-single">
+      <div class="meta-container">
+        <header>
+          <a href="/blog/2014/05/12/continuous-integration-for-service-oriented-architectures/">
+            <h2 class="entry-title">Continuous integration for service-oriented architectures</h2>
+            <time datetime="2014-05-12">May 12, 2014</time>
+            <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+          </a>
+        </header>
+      </div>
+      <div class="content-container">
+        <div class="entry-content"><p>Whatever you have against monolithic architectures, at least they&#39;re easy to test. And when those tests succeed, you can be reasonably confident the live app will work the same way.</p>
+<p>Artsy began as one such monolithic app, but we&#39;ve been refactoring into an ecosystem of related APIs and sites. Today, when you search for <a href="https://artsy.net/gene/cultural-commentary">&quot;cultural commentary&quot;</a> or visit <a href="https://artsy.net/artist/robert-longo">Robert Longo</a> on <a href="https://artsy.net">artsy.net</a>, the page is rendered by a web app, sources data from an API, retrieves recommendations from a separate service, tracks trends in another, and records analytics in yet another.</p>
+<p>This was a boost for developer productivity and scaling, but eviscerated the value of our tests. We repeatedly encountered bugs that were failings of <em>the interaction between codebases</em> rather than failings of individual ones. Test libraries and tools typically concern themselves with one isolated app. When you have services that consume services that consume services, those isolated tests (with their stubs of everything else) don&#39;t necessarily reflect production&#39;s reality.</p>
+<p>So how should we develop our small, focused apps (or <a href="http://en.wikipedia.org/wiki/Service-oriented_architecture">service-oriented architecture</a>, or <a href="http://martinfowler.com/articles/microservices.html">microservices</a>...) with confidence? We set out to build a dedicated acceptance test suite that would run tests across multiple services, configuring and integrating them in a way that closely matches the production environment.</p>
+<h2>The code</h2>
+<p>We&#39;ll take the simplest example possible of 2 related applications: a trivial Ruby API serving a Node.js-based web app. (You can also go directly to <a href="https://github.com/joeyAghion/multiapp_example-tests">the source</a>.)</p>
+<p><a href="http://david.heinemeierhansson.com/2014/tdd-is-dead-long-live-testing.html">Recent</a> <a href="http://blog.8thlight.com/uncle-bob/2014/04/25/MonogamousTDD.html">debates</a> <a href="https://news.ycombinator.com/item?id=7659251">aside</a>, I like to start with a test:</p>
+<pre><code class="language-ruby">feature &quot;home&quot;, js: true do
+
+  scenario &quot;welcomes visitor&quot; do
+    visit &quot;/&quot;
+    expect(page).to have_content(&quot;Browse products&quot;)
+  end
+end
+</code></pre>
+<p>We&#39;re using the popular [and familiar] <a href="https://github.com/jnicklas/capybara">Capybara</a> with <a href="https://relishapp.com/rspec">RSpec</a> and <a href="http://docs.seleniumhq.org/">Selenium</a>. Naturally, our test fails right away:</p>
+<pre><code class="language-bash">$ bundle exec rspec
+# ...
+     Failure/Error: visit &quot;/&quot;
+     Selenium::WebDriver::Error::UnknownError:
+       Target URL / is not well-formed.
+</code></pre>
+<p>There are a few steps to getting our projects installed and running as part of the test suite. First, we&#39;ll add git submodules in the <code>/api</code> and <code>/web</code> subdirectories that <a href="http://stackoverflow.com/questions/9189575/git-submodule-tracking-latest">track the master branch</a> of each project.</p>
+<pre><code class="language-bash">git submodule add -b master git@github.com:joeyAghion/multiapp_example-api.git api
+git submodule add -b master git@github.com:joeyAghion/multiapp_example-web.git web
+</code></pre>
+<p>Next, create Rake tasks to install prerequisites for each project.</p>
+<pre><code class="language-ruby"># Rakefile
+require &#39;childprocess&#39;
+require &#39;rspec/core/rake_task&#39;
+
+RSpec::Core::RakeTask.new(:spec)
+
+task :ci =&gt; [&#39;checkout&#39;, &#39;install&#39;, &#39;spec&#39;]
+
+task :checkout do
+  sh %{git submodule update --remote --init} do |ok, res|
+    raise &quot;Submodule update failed with status #{res.exitstatus}&quot; unless ok
+  end
+end
+
+task :install =&gt; [&#39;api:install&#39;, &#39;web:install&#39;]
+
+namespace :api do
+  task :install do
+    Bundler.with_clean_env do
+      proc = ChildProcess.build(&#39;bundle&#39;, &#39;install&#39;)
+      proc.io.inherit!
+      proc.cwd = &#39;./api&#39;
+      proc.start
+      proc.wait
+      raise &quot;bundle install exited with status #{proc.exit_code}&quot; unless proc.exit_code == 0
+    end
+  end
+end
+
+namespace :web do
+  task :install do
+    proc = ChildProcess.build(&#39;npm&#39;, &#39;install&#39;)
+    proc.io.inherit!
+    proc.cwd = &#39;./web&#39;
+    proc.start
+    proc.wait
+    raise &quot;npm install existed with status #{proc.exit_code}&quot; unless proc.exit_code == 0
+  end
+end
+</code></pre>
+<p>The new <code>checkout</code> and <code>install</code> tasks make sure we have the latest code and all prerequisites installed. Note how we use <code>Bundler.with_clean_env</code> to isolate the API (which has its own Gemfile and bundler environment) from the test suite.</p>
+<p>Now that the API and web apps are set up, we&#39;ll use RSpec&#39;s <code>before(:suite)</code> and <code>after(:suite)</code> hooks to start and stop them around each test run.</p>
+<pre><code class="language-ruby"># spec/spec_helper.rb
+require &#39;capybara/rspec&#39;
+require &#39;childprocess&#39;
+
+API_PORT = 7000
+WEB_PORT = 7001
+
+Capybara.configure do |config|
+  config.current_driver = :selenium
+  config.run_server = false
+  config.app_host = &quot;http://localhost:#{WEB_PORT}&quot;
+end
+
+RSpec.configure do |config|
+  # ...
+  config.before(:suite) do
+    start_api
+    start_web
+  end
+
+  config.after(:suite) do
+    stop_api
+    stop_web
+  end
+end
+
+def start_api
+  $stderr.puts &quot;Starting API...&quot;
+  Bundler.with_clean_env do
+    $api = ChildProcess.build(&#39;bundle&#39;, &#39;exec&#39;, &#39;ruby&#39;, &#39;app.rb&#39;)
+    $api.cwd = &#39;./api&#39;
+    $api.io.inherit!
+    $api.environment[&#39;PORT&#39;] = API_PORT
+    $api.start
+    $stderr.puts &quot;Waiting for API to start listening...&quot;
+    sleep(1) while !listening_on?(API_PORT) &amp;&amp; $api.alive?
+  end
+end
+
+def stop_api
+  $stderr.puts &quot;Stopping API...&quot;
+  $api.stop
+end
+
+def start_web
+  $stderr.puts &quot;Starting web...&quot;
+  $web = ChildProcess.build(&#39;node&#39;, &#39;app.js&#39;)
+  $web.cwd = &#39;./web&#39;
+  $web.io.inherit!
+  $web.environment[&#39;API_URL&#39;] = &quot;http://localhost:#{API_PORT}&quot;
+  $web.environment[&#39;PORT&#39;] = WEB_PORT
+  $web.start
+  $stderr.puts &quot;Waiting for web to start listening...&quot;
+  sleep(1) while !listening_on?(WEB_PORT) &amp;&amp; $web.alive?
+end
+
+def stop_web
+  $stderr.puts &quot;Stopping web...&quot;
+  $web.stop
+end
+
+def listening_on?(port)
+  system(&quot;netstat -an | grep #{port} | grep LISTEN&quot;)
+end
+</code></pre>
+<p>Running <code>rake spec</code> now starts up and waits for both apps, runs our test, and...</p>
+<pre><code>Starting API...
+Waiting for API to start listening...
+# ...
+Starting web...
+Waiting for web to start listening...
+# ...
+home
+  welcomes visitor
+Stopping API...
+# ...
+Stopping web...
+
+Finished in 4.67 seconds
+1 example, 0 failures
+</code></pre>
+<p>Success!</p>
+<p>Well, sort of. Our test of the home page doesn&#39;t even depend on both systems. Let&#39;s try a more meaningful test, listing products from the API.</p>
+<pre><code class="language-ruby">feature &quot;shop&quot;, js: true do
+
+  scenario &quot;list widgets&quot; do
+    visit &quot;/&quot;
+    click_link &quot;Browse products&quot;
+    expect(page).to have_content(&quot;Foo Widget&quot;)
+  end
+end
+</code></pre>
+<p>Will it work?</p>
+<pre><code class="language-bash">Failures:
+
+  1) shop list widgets
+     Failure/Error: expect(page).to have_content(&quot;Foo Widget&quot;)
+       expected to find text &quot;Foo Widget&quot; in &quot;&quot;
+     # ./spec/shop_spec.rb:8:in `block (2 levels) in &lt;top (required)&gt;&#39;
+</code></pre>
+<p>The web app isn&#39;t authenticated to use the API! This brings up a more general question:</p>
+<h2>How to bootstrap test data</h2>
+<p>Most testing frameworks offer fixtures or direct access to the database. Because the API runs in a separate process, things are a little more difficult. We opt for 1 of 2 approaches, depending on the context:</p>
+<ul>
+<li><strong>Insert data directly into the API&#39;s database.</strong> We tend to do this only as a last resort, because tests would presume knowledge of the API&#39;s implementation.</li>
+<li><strong>Perform test set-up via the API.</strong> Slightly nicer, and closer to real-life clients. (However, the API must be fairly complete.)</li>
+</ul>
+<p>In practice, we &quot;cheat&quot; and use direct database-insertion to initially bootstrap an API client application, then perform further test set-up through the API. You should choose what&#39;s most convenient.</p>
+<p>Our simple example will register the web application as an API client, then pass a key via basic authentication. We&#39;ll have to modify the <code>start_web</code> helper:</p>
+<pre><code class="language-ruby">def start_web
+  $stderr.puts &quot;Starting web...&quot;
+  $web = ChildProcess.build(&#39;node&#39;, &#39;app.js&#39;)
+  $web.cwd = &#39;./web&#39;
+  $web.io.inherit!
+  $api_base_url = &quot;http://#{api_client[&#39;key&#39;]}:@localhost:#{API_PORT}&quot;
+  $web.environment[&#39;API_URL&#39;] = $api_base_url
+  $web.environment[&#39;PORT&#39;] = WEB_PORT
+  $web.start
+  $stderr.puts &quot;Waiting for web to start listening...&quot;
+  sleep(1) while !listening_on?(WEB_PORT) &amp;&amp; $web.alive?
+end
+
+def api_client
+  $api_client ||= begin
+    response = Net::HTTP.post_form(URI(&quot;http://localhost:#{API_PORT}/api/clients&quot;), {})
+    JSON.parse(response.body)
+  end
+end
+</code></pre>
+<p>And the test will need to set up the data it expects to find listed:</p>
+<pre><code class="language-ruby">feature &quot;shop&quot;, js: true do
+
+  scenario &quot;list widgets&quot; do
+    create_widget(name: &#39;Foo Widget&#39;, price_cents: 100_00)
+    visit &quot;/&quot;
+    click_link &quot;Browse products&quot;
+    expect(page).to have_content(&quot;Foo Widget&quot;)
+  end
+end
+
+# spec/spec_helper.rb
+def create_widget(params = {})
+  Net::HTTP.post_form(URI(&quot;#{$api_base_url}/api/widgets&quot;), params)
+end
+</code></pre>
+<p>Lo and behold, our entire &quot;suite&quot; now passes:</p>
+<pre><code class="language-bash">2 examples, 0 failures
+</code></pre>
+<p>This basic structure has accommodated dozens of test scenarios. We&#39;ve extended it with database- and cache-clearing between tests, and organized helpers into modules under <code>spec/support</code>. The suite is built nightly against the latest versions of our codebases, and has caught a few significant bugs.</p>
+<p>A caveat: with so many layers and dependencies involved, there are often spurious failures. We&#39;ve picked up a few practices that help:</p>
+<ul>
+<li><a href="http://artsy.github.io/blog/2012/05/15/how-to-organize-over-3000-rspec-specs-and-retry-test-failures/">Automatic retries</a></li>
+<li><a href="http://artsy.github.io/blog/2014/01/30/isolating-spurious-and-nondeterministic-tests/">Quarantine for problematic tests</a></li>
+<li><a href="https://github.com/mattheworiordan/capybara-screenshot">Failure screenshots</a></li>
+</ul>
+<p>You can <a href="https://github.com/joeyAghion/multiapp_example-tests">grab the example code</a>. And make sure to let us know in the comments how <em>you</em> approach testing across applications.</p>
+</div>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span><span class="fn"><a href="http://joey.aghion.com" target="_blank">Site</a></span><span class="fn"><a href="https://github.com/joeyAghion" target="_blank">GitHub</a></span><span class="fn"><a href="https://twitter.com/joeyAghion" target="_blank">@joeyAghion</a></span></span></div></p>
+        <p class="meta-categories">Categories: <span class="categories"><a href="/blog/categories/testing">Testing</a>, <a href="/blog/categories/rspec">Rspec</a>, <a href="/blog/categories/continuous-integration">Continuous Integration</a>, <a href="/blog/categories/soa">SOA</a></span></p>
+      </div>
+    </div>
+  </article>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

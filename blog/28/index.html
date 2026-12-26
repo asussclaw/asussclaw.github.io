@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Artsy Engineering - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="blog-index">
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/02/03/reliably-testing-asynchronous-ui-w-slash-rspec-and-capybara/">
+        <h2 class="entry-title">Reliably Testing Asynchronous UI w/ RSpec and Capybara</h2>
+        <time datetime="2012-02-03">Feb 3, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>tl;dr - You can write 632 rock solid UI tests with Capybara and RSpec, too.</p>
+<p>![/images/2012-02-03-reliably-testing-asynchronous-ui-w-slash-rspec-and-capybara/jenkins-ci.png](Miami Weather in NYC)</p>
+<p>We have exactly 231 integration tests and 401 view tests out of a total of 3086 in our core application today. This adds up to 632 tests that exercise UI. The vast majority use <a href="http://rspec.info/">RSpec</a> with <a href="https://github.com/jnicklas/capybara">Capybara</a> and <a href="http://seleniumhq.org/">Selenium</a>. This means that every time the suite runs we set up real data in a local MongoDB and use a real browser to hit a fully running local application, 632 times. The suite currently takes 45 minutes to run headless on a slow Linode, UI tests taking more than half the time.</p>
+<p>While the site is in private beta, you can get a glimpse of the complexity of the UI from the <a href="http://artsy.net">splash page</a>. It&#39;s a rich client-side Javascript application that talks to an API. You can open your browser&#39;s developer tools and watch a combination of API calls and many asynchronous events.</p>
+<p>Keeping the UI tests reliable is notoriously difficult. For the longest time we felt depressed under the Pacific Northwest -like weather of our Jenkins CI and blamed every possible combination of code and infrastructure for the many intermittent failures. We&#39;ve gone on sprees of marking many such tests &quot;pending&quot; too.</p>
+<p>We&#39;ve learned a lot and stabilized our test suite. This is how we do UI testing.</p>
+
+    <p><a href="/blog/2012/02/03/reliably-testing-asynchronous-ui-w-slash-rspec-and-capybara/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/31/beyond-heroku-satellite-delayed-job-workers-on-ec2/">
+        <h2 class="entry-title">Beyond Heroku: &quot;Satellite&quot; Delayed Job Workers on EC2</h2>
+        <time datetime="2012-01-31">Jan 31, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Joey Aghion</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>[TL;DR: To supplement Heroku-managed app servers, we launched custom EC2 instances to host Delayed Job worker processes. See the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a> for rake tasks and Chef recipes that make it easy.]</p>
+<p><a href="http://artsy.net">Artsy</a> engineers are big users and abusers of <a href="http://heroku.com">Heroku</a>. It&#39;s a neat abstraction of server resources, so we were conflicted when parts of our application started to bump into Heroku&#39;s limitations. While we weren&#39;t eager to start managing additional infrastructure, we found that--with a few good tools--we could migrate some components away from Heroku without fragmenting the codebase or over-complicating our development environments.</p>
+<p>There are a number of reasons your app might need to go beyond Heroku. It might rely on a locally installed tool (not possible on Heroku&#39;s locked-down servers), or require heavy file-system usage (limited to <code>tmp/</code> and <code>log/</code>, and not permanent or shared). In our case, the culprit was Heroku&#39;s 512 MB RAM limit--reasonable for most web processes, but quickly exceeded by the image-processing tasks of our <a href="https://github.com/collectiveidea/delayed_job">delayed_job</a> workers. We considered building a specialized image-processing service, but decided instead to supplement our web apps with a custom <a href="http://aws.amazon.com/ec2/">EC2</a> instance dedicated to processing background tasks. We call these servers &quot;satellites.&quot;</p>
+<p>We&#39;ll walk through the pertinent sections here, but you can find Rake tasks that correspond with these scripts, plus all of the necessary cookbooks, in the <a href="https://github.com/joeyAghion/satellite_setup">satellite_setup github repo</a>. Now, on to the code!</p>
+<p>First, generate a key-pair from <a href="https://console.aws.amazon.com/ec2/home?#s=KeyPairs">Amazon&#39;s AWS Management Console</a>. Then we&#39;ll use <a href="http://fog.io">Fog</a> to spawn the EC2 instance.</p>
+<pre><code class="language-ruby">require &#39;fog&#39;
+
+# Update these values according to your environment...
+S3_ACCESS_KEY_ID = &#39;XXXXXXXXXXXXXXXXXXXX&#39;
+S3_SECRET_ACCESS_KEY = &#39;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&#39;
+KEY_NAME = &#39;satellite_keypair&#39;
+KEY_PATH = &quot;#{ENV[&#39;HOME&#39;]}/.ssh/#{KEY_NAME}.pem&quot;
+IMAGE_ID = &#39;ami-c162a9a8&#39;  # 64-bit Ubuntu 11.10
+FLAVOR_ID = &#39;m1.large&#39;
+
+connection = Fog::Compute.new(provider: &#39;AWS&#39;,
+  aws_access_key_id: S3_ACCESS_KEY_ID,
+  aws_secret_access_key: S3_SECRET_ACCESS_KEY)
+
+server = connection.servers.bootstrap(
+  key_name: KEY_NAME,
+  private_key_path: KEY_PATH,
+  image_id: IMAGE_ID,
+  flavor_id: FLAVOR_ID)
+</code></pre>
+<p>Next, we&#39;ll do some basic server prep and install our preferred Ruby version.
+    <p><a href="/blog/2012/01/31/beyond-heroku-satellite-delayed-job-workers-on-ec2/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/31/delaying-carrierwave-image-processing/">
+        <h2 class="entry-title">Delaying CarrierWave Image Processing</h2>
+        <time datetime="2012-01-31">Jan 31, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We do a lot of image processing at Artsy. We have tens of thousands of beautiful original high resolution images from our partners and treat them with care. The files mostly come from professional art photographers, include embedded color profiles and other complicated features that make image processing a big deal.</p>
+<p>Once uploaded, these images are converted to JPG, resized into many versions and often resampled. We are using <a href="https://github.com/jnicklas/carrierwave">CarrierWave</a> for this process - our typical image uploader starts like a usual CarrierWave implementation with a few additional features.</p>
+
+    <p><a href="/blog/2012/01/31/delaying-carrierwave-image-processing/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/29/how-art-dot-sy-uses-github-to-build-art-dot-sy/">
+        <h2 class="entry-title">How Artsy Uses GitHub to Build Artsy</h2>
+        <time datetime="2012-01-29">Jan 29, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="http://zachholman.com/">Zach Holman</a> gave a good talk on <a href="http://zachholman.com/talk/how-github-uses-github-to-build-github">How GitHub uses GitHub to build GitHub</a> at Rubyconf. It was great to hear how similar our own processes are at Artsy, with a few notable differences.</p>
+<p>Artsy engineers store almost everything on GitHub. We use GitHub Wikis, but don&#39;t use GitHub Issues much. We work in 3-week sprints with <a href="http://pivotaltracker.com/">Pivotal Tracker</a> instead. This blog is on GitHub. And, of course, we have our own Hubot which feeds funny animated GIFs after each successful deploy to our IRC channel.</p>
+<p>The most interesting part for me was around these two slides.</p>
+<p><img loading="lazy" src="/blog/images/2012-01-29-how-art-dot-sy-uses-github-to-build-art-dot-sy/github-pull.png" alt="Pull"></p>
+<p><img loading="lazy" src="/blog/images/2012-01-29-how-art-dot-sy-uses-github-to-build-art-dot-sy/github-fork.png" alt="Fork"></p>
+<p>Zach emphasized that you don&#39;t need forks to make pull requests. While technically true, I find forks particularly useful to keep things clean.</p>
+<p>At Artsy we use personal forks to work on features, create topical branches and make pull requests into the master from there. This is the workflow of the vast majority of open-source projects too. Now, Zach is right, you don&#39;t want to create any second class developers - our entire team has write access to the master. We use pull requests from forks to do peer code reviews, even for trivial things. I would typically make a pull request including the person I&#39;d like to code review my changes in the title. Here&#39;s an example.</p>
+<p><img loading="lazy" src="/blog/images/2012-01-29-how-art-dot-sy-uses-github-to-build-art-dot-sy/github-pull-request.png" alt="Targeted Pull Request"></p>
+<p>(Notice the use of hash rocket. Zach, Ruby has transcended our lives too.)</p>
+<p>Working on forks keeps developer branches away from &quot;master&quot;. The main repository only has three branches: &quot;master&quot;, &quot;staging&quot; and &quot;production&quot; and each developer can make up whatever branching strategy they like in individual forks.</p>
+<p>Code reviews have nothing to do with hierarchy or organization, any developer will code review any other developer&#39;s work. We tend to avoid using the same person for two subsequent code reviews to prevent excessive buddying. Zach called his pull requests &quot;collective experiments&quot; - a place for active discussions, rejections and praise. I really like that. Each of my rejected pull requests has been a great learning experience.</p>
+
+    <p><a href="/blog/2012/01/29/how-art-dot-sy-uses-github-to-build-art-dot-sy/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/18/octopress-and-jekyll/">
+        <h2 class="entry-title">Octopress and Jekyll</h2>
+        <time datetime="2012-01-18">Jan 18, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Daniel Doubrovkine</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>This blog is powered by static pages.</p>
+<p>I think it&#39;s quite ironic that, while we spend a lot of time building complex large scale dynamic websites, our new favorite publishing platform is a system that compiles static content. But, in many ways, <a href="http://octopress.org/">Octopress</a> and <a href="https://github.com/mojombo/jekyll">Jekyll</a> fit our philosophy and developer workflow perfectly. Writing an article for this blog means using the same tools and processes as contributing to a project on Github. And everyone is welcome to browse and learn from <a href="https://github.com/artsy/artsy.github.com/tree/source">the source</a> of this blog, and even fork it and contribute fixes to the layout or even blog features.</p>
+<p>Here&#39;s what Artsy engineers do to get setup (once) and publish a new post.</p>
+<pre><code class="language-bash">    $ git clone git@github.com:artsy/artsy.github.com.git
+     Cloning into artsy.github.com...
+
+    $ cd artsy.github.com
+
+    artsy.github.com$ git checkout source
+     Branch source set up to track remote branch source from origin.
+     Switched to a new branch &#39;source&#39;
+
+    artsy.github.com$ mkdir _deploy
+
+    artsy.github.com$ cd _deploy
+
+    artsy.github.com/_deploy$ git init
+     Initialized empty Git repository in artsy.github.com/_deploy/.git/
+
+    artsy.github.com/_deploy$ git remote add origin git@github.com:artsy/artsy.github.com.git
+
+    artsy.github.com/_deploy$ git pull origin master
+     From github.com:artsy/artsy.github.com
+      * branch            master     -&gt; FETCH_HEAD
+
+    artsy.github.com/_deploy$ cd ..
+
+    artsy.github.com$ rake create_post[&quot;Octopress and Jekyll&quot;]
+     Creating new post: source/_posts/2012-01-18-octopress-and-jekyll.md
+
+    artsy.github.com$ git commit -am &quot;Octopress and Jekyll&quot;
+     1 files changed, 52 insertions(+), 0 deletions(-)
+     create mode 100644 source/_posts/2012-01-18-octopress-and-jekyll.md
+
+    artsy.github.com$ rake deploy
+</code></pre>
+<p>(If you&#39;re confused by the setup, check out <a href="http://code.dblock.org/octopress-setting-up-a-blog-and-contributing-to-an-existing-one">this post</a>).</p>
+<p>We believe in simple systems and love the opportunity to understand technology in-depth. Everything you see, short of the blog content and styles, is written in Ruby by very smart people. The source is open and free, which helps us learn and make progress, together.</p>
+
+    <p><a href="/blog/2012/01/18/octopress-and-jekyll/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/17/responsive-layouts-with-css3/">
+        <h2 class="entry-title">Responsive Layouts with CSS3</h2>
+        <time datetime="2012-01-17">Jan 17, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Matt McNierney</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>All of the <a href="http://sass-lang.com/">SCSS</a> stylesheets used to design this blog compile down to one file (view the source of this page and check out screen.css), and there isn&#39;t any JavaScript affecting the layout. But there are really three versions of this page. If you&#39;re reading this on a smartphone, what you see is almost entirely different from what you would see if you were reading this in a full screen browser. If you&#39;re on a computer, try making this page full screen and slowly resize it to make it smaller. You&#39;ll first notice that the Artsy logo disappears just before it would cover the text in the main column. Keep reducing the viewport and eventually the page will snap into a mobile format with the Artsy logo centered at the top, followed by the centered header text and mobile search box all above the index of recent posts.</p>
+<h2>The Philosophy</h2>
+<p>Why bother? It&#39;s true that smartphone web browsers are pretty advanced and certainly can handle rendering the full version of this blog. But there&#39;s a big difference between ensuring a site works and creating a good experience for your audience regardless of the device they&#39;re using. If anything, advances in the mobile web make responsive layouts like the one on this blog even more necessary — as it becomes more and more likely that your users are viewing your site on a handheld screen, it becomes less acceptable to force your audience to zoom way into your page and follow the text with their thumbs.</p>
+<p>The key to a good mobile design is to fix at least one axis — it&#39;s fine if the user has to scroll down or to the right to see the rest of the content, but making the user scroll diagonally means that the layout doesn&#39;t fit the screen. For text-heavy sites like this blog, it&#39;s best to just allow vertical scrolling. Aside from this consideration, links, text fields, and buttons must be large enough to allow for easy navigation with thumbs. The font size may need to be adjusted to optimize viewing on a mobile screen. On a Mac, you can use mobile Safari on the iPhone Simulator that comes with <a href="http://developer.apple.com/xcode/">Xcode</a> to see how your site will look on a phone.</p>
+<h2>Media Queries</h2>
+<p>The good news is that these responsive layouts aren&#39;t difficult to implement. When I set out to theme this <a href="http://octopress.org/">Octopress</a> blog, our designer gave me two comps, one for the full version of the site and the other for the mobile version. The first step towards a responsive layout is to notice common elements between the two designs. If you compare the two versions of the blog, you&#39;ll notice that they contain essentially the same content. This means that we need only one template file for both designs, and definitely do not need to resort to creating a whole mobile subdomain to serve different content to small screens. For elements that aren&#39;t the same in the two designs, we can simply hide them by setting <code>display: none</code> for devices where the elements shouldn&#39;t be shown. I used this technique in a couple of places on the blog: the right sidebar is hidden on the mobile version, while the mobile search bar (which differs from the search bar on the side in that it has placeholder text and appears in the main content <code>div</code>) isn&#39;t displayed on the full version of the site.</p>
+<p>But how do you apply different styles to the same elements depending on the size of the browser&#39;s viewport? There are a couple of ways, but by far the cleanest way is to use CSS3 media queries. Media queries allow developers to apply different styles to elements on a page depending on the media on which they are displayed, whether that medium is a screen, a projection, print, braille, etc. The most common use of media queries, however, is to create responsive layouts. Media queries come after an <code>@media</code> declaration. Directly after comes the definition of the media type: we&#39;re concerned with creating responsive layouts for screens, and as a result, we&#39;ll declare our styles under <code>@media screen</code>. To apply custom styles based on the size of the screen, we&#39;ll use media features, which come after the keyword <code>and</code> and are enclosed in parentheses. Here&#39;s the SCSS code used to style the Artsy logo on this blog:</p>
+<pre><code class="language-scss">    #lrg-mark {
+        background-image: url(&quot;../images/Logo.png&quot;);
+        background-repeat: no-repeat;
+        display: block;
+        height: 92px;
+        width: 249px;
+
+        span {
+          display: none;
+        }
+
+        @media screen and (min-width: 482px) {
+          left: 35px;
+          position: fixed;
+          top: 15px;
+        }
+        @media screen and (max-width: 1280px) and (min-width: 482px) {
+          display: none;
+        }
+        @media screen and (max-width: 481px) {
+          margin: 0 auto 20px auto;
+          background-position: center top;
+        }
+    }
+</code></pre>
+<p>The styles that are common to all viewports are written outside of <code>@media</code> declarations at the top of the styles for <code>#lrg-mark</code> — regardless of the screen size, we want the logo to be the same image and the same size, and we don&#39;t want to display the span inside of the div that contains fallback text. The rest of the styles are given in media queries: for a large viewport, we want the logo fixed in the upper right corner, for slightly smaller viewports, we want it to disappear, and for mobile viewports, we want it centered on the screen. Note that 481px is a magic number: it&#39;s the width of an iPhone in landscape mode.</p>
+<p>The media features <code>max-width</code> and <code>min-width</code> are a little misleading: they don&#39;t mean the maximum or minimum possible width of the user&#39;s screen. It&#39;s best to think of <code>max-</code> as &quot;less-than-or-equal-to&quot; and <code>min-</code> as &quot;greater-than-or-equal-to.&quot; See <a href="http://www.w3.org/TR/css3-mediaqueries/">the W3C&#39;s website</a> for a complete reference on CSS media queries.</p>
+<h2>Making It Cross-Browser</h2>
+<p>CSS3 media queries are awesome, but even though all the latest versions of the major browsers support them, it&#39;s very likely that a portion of your site&#39;s visitors will be using browsers that don&#39;t support these new CSS features. Luckily, this problem has already been solved by great people who like to give away things for free. Just include <a href="https://github.com/Modernizr/Modernizr">modernizr.js</a> on your page, and it will provide a JavaScript fallback for media queries, as well as for many other potentially unsupported CSS3 features.</p>
+
+    <p><a href="/blog/2012/01/17/responsive-layouts-with-css3/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2012/01/05/hello-world/">
+        <h2 class="entry-title">Hello World</h2>
+        <time datetime="2012-01-05">Jan 5, 2012</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">The Artsy Engineering Team</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We&#39;ve been building cool stuff at <a href="http://artsy.net">Artsy</a> and are looking forward to sharing all things tech with you.</p>
+
+    <p><a href="/blog/2012/01/05/hello-world/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+  <div class="pagination">
+    <a href="/blog/archives">Blog Archives</a>
+    <a href="/blog/categories">Categories</a>
+    <a href="/blog/27/" class="previous">Newer</a>
+    <span class="page_number">Page: 28 of 28</span>
+    
+  </div>
+</div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>

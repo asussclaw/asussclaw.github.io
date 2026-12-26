@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>react — Categories - Artsy Engineering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <link rel="stylesheet" type="text/css" href="https://webfonts.artsy.net/all-webfonts.css" />
+  <link rel="icon" href="/blog/favicon.ico">
+  <link href="/blog/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+  <script src="/blog/javascripts/jquery-1.11.3.min.js"></script>
+  <script src="/blog/javascripts/gradient-fade.js"></script>
+  <script src="/blog/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/blog/javascripts/sticky.min.js"></script>
+  <script src="/blog/javascripts/custom-elements.min.js"></script>
+  <script src="/blog/javascripts/g-emoji-element.js"></script>
+  <script src="/blog/javascripts/related-articles.js"></script>
+  
+</head>
+<body>
+  <div id="logo-container">
+    <a id="lrg-mark" href="https://asussclaw.github.io/blog/">
+      <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+        <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0"/>
+      </svg>
+    </a>
+  </div>
+  <header id="banner">
+    <div id="header">
+      <div class="header-navigation">
+        <ul>
+          <li><a href="https://asussclaw.github.io/">My Site</a></li>
+          <li><a href="/blog/archives">Blog Archives</a></li>
+          <li><a href="/blog/categories">Categories</a></li>
+        </ul>
+        <span class="header-section-title"><a href="/blog/">Engineering Blog</a></span>
+      </div>
+      <div class="header-sticky-container">
+        <div class="header-logo"><h2><a href="/blog/">Artsy</a></h2></div>
+        <div class="header-search"><h2><a href="/blog/">Engineering Blog</a></h2></div>
+      </div>
+    </div>
+  </header>
+  <div class="header-hamburger">
+    <button class="cmn-toggle-switch cmn-toggle-switch__htx"><span>toggle menu</span></button>
+  </div>
+  <div id="main">
+    <div id="content">
+      <div class="category-index"><h1>react</h1>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2022/02/01/using-context-to-simplify-a-react-form/">
+        <h2 class="entry-title">Using Context to Simplify a VERY Large React Form</h2>
+        <time datetime="2022-02-01">Feb 1, 2022</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anna Carey</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Laura Bhayani</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>For those unfamiliar, Artsy is a fine art marketplace. Knowing that, it follows logically to say that the form via
+which our partners list artworks for sale is an integral part of Artsy&#39;s core systems. This form, known only as
+&quot;The Artwork Form,&quot; is whispered about in the halls of Arty&#39;s New York headquarters. It is legendary. It is a
+colossus. It is old enough not only to predate React v16.8 hooks and context APIs, but Artsy&#39;s use of React
+entirely. The first version of the Artwork Form was built in 2014 using ruby and haml, and began its refactoring
+into JS/JQuery/React a full 2 years later, after having expanded considerably from the original implementation.
+That process (at least what we&#39;ve gleaned from our git excavation) was incremental, experimental, and passed
+through many hands before it landed in the lap of the current Partner Experience (PX) team.</p>
+
+    <p><a href="/blog/2022/02/01/using-context-to-simplify-a-react-form/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2021/04/15/accessing-the-relay-store/">
+        <h2 class="entry-title">Accessing the Relay Store Without a Mutation</h2>
+        <time datetime="2021-04-15">Apr 15, 2021</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Anna Carey</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>I recently encountered a problem where client-side data (returned from a Relay query) became out of sync after a
+user interaction. How can we make sure our data is consistent while maintaining a single source of truth? This post
+explores why a developer might want to update client-side data locally, the basics of Relay and its store, and how
+to delete records in the store when you&#39;re not using a mutation.</p>
+<h2>Relay x Artsy x Me</h2>
+<p><a href="https://relay.dev/">Relay</a> is a GraphQL client library maintained by Facebook engineers and enables rapid client-side data
+fetching in React applications. <a href="https://artsy.github.io/blog/2019/04/10/omakase-relay/">Artsy&#39;s adoption of Relay</a> coincided with our move
+toward using React Native for our mobile work around 2016. I joined Artsy as an engineer in November of 2020 (after
+<a href="https://medium.com/swlh/how-losing-my-job-helped-me-find-my-way-back-8c8f86552acc">transitioning to engineering from a non-technical role at the
+company</a>.) When I joined, I was about a year into React development
+and completely new to Relay.</p>
+
+    <p><a href="/blog/2021/04/15/accessing-the-relay-store/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2020/08/31/relay-pagination-containers-demystified/">
+        <h2 class="entry-title">Relay Pagination Containers Demystified</h2>
+        <time datetime="2020-08-31">Aug 31, 2020</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In 2017, Artsy adopted <a href="https://relay.dev/en/">Relay</a> in both its front-end web and iOS codebases (using React and
+React Native, respectively). Generally speaking, this investment has turned out very well for us! Relay empowers
+product teams to quickly iterate on new features and to share common infrastructure across web and iOS codebases.
+However, most of the original engineers who pioneered using Relay at Artsy have since moved on to their next role;
+this has left a knowledge gap where Artsy engineers are comfortable <em>using</em> Relay, but they don&#39;t totally
+understand how it works.</p>
+<p>This is a problem as old as software engineering itself, and it has a simple solution: learn and then teach others.
+We&#39;ll be driving a peer learning group centering around Relay, but today we are going to dive into the part of
+Relay that comes up the most in requests for pairing: getting Relay pagination to work. (Note: we&#39;re going to use
+plain old Relay and not <a href="https://github.com/relay-tools/relay-hooks">relay-hooks</a>.)</p>
+
+    <p><a href="/blog/2020/08/31/relay-pagination-containers-demystified/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/24/server-rendering-responsively/">
+        <h2 class="entry-title">Server-Rendering Responsively</h2>
+        <time datetime="2019-05-24">May 24, 2019</time>
+        <p class="meta-author"><span class="fn">steve-hicks</span><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Justin Bennett</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We use server-side rendering (SSR) to deliver every page you hit on <a href="https://artsy.net">artsy.net</a>. We decided on
+using SSR for many reasons, amongst them performance.
+<a href="https://artsy.github.io/blog/2013/11/30/rendering-on-the-server-and-client-in-node-dot-js/">We wrote about this all the way back in 2013</a>!</p>
+<p>We&#39;ve also built our site using responsive design, so you get a browsing experience optimized for your device.</p>
+<p>Combining SSR and responsive design is a non-trivial problem. There are many concerns to manage, and they are
+sometimes in conflict with each other. We server render for performance reasons, but we also want to be sure our
+app is performant when your browser takes over, all while optimizing for accessibility and SEO.</p>
+<p>This article describes the tools we use on <a href="https://artsy.net">artsy.net</a> to combine SSR and responsive design.</p>
+
+    <p><a href="/blog/2019/05/24/server-rendering-responsively/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2019/05/09/rosalind/">
+        <h2 class="entry-title">Rosalind and The Art Genome Project</h2>
+        <time datetime="2019-05-09">May 9, 2019</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Roop</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We recently bade a fond farewell to two <a href="https://code.dblock.org">of</a> <a href="http://orta.io">the</a> champions of our “open source by default” ethos, but
+this spirit lives on at Artsy.</p>
+<p>Today we open-source one of our key metadata apps, and explain how it fits into Artsy’s ecosystem.</p>
+
+    <p><a href="/blog/2019/05/09/rosalind/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/10/04/artsy-frontend-history/">
+        <h2 class="entry-title">A History of Artsy's Web Frontend</h2>
+        <time datetime="2018-10-04">Oct 4, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Ash Furrow</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>As Artsy Engineering grows in 2018, we have so many newcomers looking for context: they want to understand the
+systems they&#39;ll be working in day-to-day. Awesome! But it&#39;s not enough to understand the systems themselves, it&#39;s
+often helpful to understand the <em>history</em> of how we ended up where we are.</p>
+<p>Frontend web development has changed a <em>lot</em> during Artsy&#39;s existence, and it continues to advance at a blistering
+pace. It&#39;s easy to get caught up in the churn of frameworks and languages and tools, so I want to use this post as
+an opportunity to contextualize each transition that Artsy&#39;s web presence has made over the past seven years. We&#39;ve
+changed technologies, but we&#39;ve tried to do so with care and attention. Documenting these decisions is important
+(and is ideally done <a href="https://ashfurrow.com/blog/contemporaneous-blogging/">contemporaneously</a>), but even with the best documentation, <a href="https://github.com/artsy/artsy.github.io/pull/489#discussion_r221301472">sometimes our own documentation
+is unclear to us</a>.</p>
+<p>In an effort to help contextualize our web frontend (which is <a href="https://github.com/artsy/force">open source</a>), this blog post will document
+the major transitions that Artsy&#39;s web presence has made over the past seven years. Let&#39;s begin!</p>
+
+    <p><a href="/blog/2018/10/04/artsy-frontend-history/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/15/JavaScriptures-4.2-Local-State/">
+        <h2 class="entry-title">JavaScriptures 4.2 - Local State</h2>
+        <time datetime="2018-06-15">Jun 15, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Eve Essex</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The fifth in our JavaScriptures series on the Artsy <a href="http://artsy.github.io/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">omakase</a>. This talk is the second part on state
+management inside JavaScript projects. In this talk <a href="https://github.com/damassi">Chris</a> and <a href="https://twitter.com/seevexes">Eve</a> cover the basics of how we handle
+interacting with local state in our different applications.</p>
+<p><a href="https://github.com/damassi">Chris</a> and <a href="https://twitter.com/seevexes">Eve</a> <a href="https://github.com/artsy/javascriptures/tree/master/5_intro-to-state">create three demos</a> which cover using Reacts <code>setState</code>, <a href="https://github.com/artsy/javascriptures/blob/master/5_intro-to-state/2-redux">Redux</a> and
+<a href="https://github.com/jamiebuilds/unstated">Unstated</a> to make complex applications.</p>
+
+    <p><a href="/blog/2018/06/15/JavaScriptures-4.2-Local-State/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/15/JavaScriptures-5-Babel-Webpack/">
+        <h2 class="entry-title">JavaScriptures 5 - Tooling</h2>
+        <time datetime="2018-06-15">Jun 15, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The sixth, and last in our JavaScriptures series on the Artsy <a href="http://artsy.github.io/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">omakase</a>. This talk covers a lot of the
+tooling basics for setting up a web JavaScript project. In this talk <a href="https://github.com/damassi">Chris</a> covers the how to use Webpack
+and Babel in a fresh application.</p>
+
+    <p><a href="/blog/2018/06/15/JavaScriptures-5-Babel-Webpack/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/15/cocoapods-keys-react-native/">
+        <h2 class="entry-title">Managing Secrets in a React Native App</h2>
+        <time datetime="2018-06-15">Jun 15, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Erik Stockmeier</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <!--
+Iɴᴛʀᴏᴅᴜᴄᴛɪᴏɴ
+--><p>Hi! I&#39;m Erik, a software engineer on the Purchase team. One of the most visible payoffs from Artsy&#39;s investments in React Native <a href="https://artsy.github.io/search/?q=react+native">over the past two years</a> has been the opening up of our mobile codebase to contributors like myself coming primarily from web stacks. It&#39;s nice to be able to build mobile interfaces with the same declarative API used by so many of our web projects, but sometimes we still need to bridge the divide to our Objective-C and Swift ecosystem. One such case: replacing the app secrets typically loaded from a deploy environment or web developer&#39;s <a href="https://www.npmjs.com/package/dotenv">dotenv</a> file.</p>
+
+    <p><a href="/blog/2018/06/15/cocoapods-keys-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/06/13/JavaScriptures-4.1-Relay/">
+        <h2 class="entry-title">JavaScriptures 4.1 - Relay</h2>
+        <time datetime="2018-06-13">Jun 13, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Eloy Durán</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>The fourth in our JavaScriptures series on the Artsy <a href="http://artsy.github.io/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">omakase</a>. This talk is the first part on state
+management inside JavaScript projects. In this talk <a href="https://twitter.com/alloy">Alloy</a> covers the basics of how we handle interacting with
+external state with our GraphQL API <a href="https://github.com/artsy/metaphysics/">metaphysics</a>.</p>
+<p><a href="https://twitter.com/alloy">Alloy</a> takes our <a href="https://github.com/artsy/javascriptures/tree/master/4_intro-to-relay">existing demo application</a> from the previous JavaScriptures and converts it to use Relay
+with all of the Artsy tooling.</p>
+
+    <p><a href="/blog/2018/06/13/JavaScriptures-4.1-Relay/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/05/01/JavaScriptures-1-React/">
+        <h2 class="entry-title">JavaScriptures 1 - React</h2>
+        <time datetime="2018-05-01">May 1, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Luc Succes</span></span></div><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>We&#39;re a growing engineering team, and that tends to mean that people move towards being more specialized. This is
+great for an individual&#39;s technical depth, but can weaken their breadth of knowledge on new technology. We want to
+encourage the growth of both within our engineering team. To address this our front-end engineers worked together to
+run a series of workshops for the whole engineering team.</p>
+<p>We called this JavaScriptures, 6 workshop-style deep dives into the major parts of the <a href="http://artsy.github.io/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">Artsy JavaScript
+omakase</a>. They are: React, TypeScript, Styled Components, Relay and Redux, Babel and Webpack. Today I&#39;m
+posting the <a href="https://youtu.be/k_f7Ff7bREc">recording</a> and <a href="https://speakerdeck.com/artsyopensource/javascriptures-1-react">slides</a> from a deep dive into React hosted by <a href="https://twitter.com/lucsucces">Luc Succes</a> and
+myself.</p>
+
+    <p><a href="/blog/2018/05/01/JavaScriptures-1-React/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/04/17/making-a-components-pod/">
+        <h2 class="entry-title">Making a React Native Components Pod</h2>
+        <time datetime="2018-04-17">Apr 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>When we talk about our React Native setup in abstract, there are two kinds of &quot;<a href="http://2.bp.blogspot.com/_PekcT72-PGE/SK3PTKwW_eI/AAAAAAAAAGY/ALg_ApHyzR8/s1600-h/1219140692800.jpg">now draw The Tick</a>&quot; for
+iOS developers:</p>
+<ul>
+<li>How do I build this React Native as a CocoaPods setup?</li>
+<li>How do I get all the JavaScript tooling setup up?</li>
+</ul>
+<p>We&#39;re going to address the first part in this post. By the end of this post we&#39;re going to get an <a href="/blog/2016/08/24/On-Emission/">Emission-like
+repo</a> set up for an existing OSS Swift iOS app called <a href="https://github.com/GitHawkApp/GitHawk">GitHawk</a>. The aim being to introduce no
+JavaScript tooling into GitHawk itself, and to only expose iOS-native <code>UIViewControllers</code> via a CocoaPod which is
+consumed by GitHawk.</p>
+<p>To do this we&#39;re going to use the CocoaPods&#39; <code>pod lib create</code> template, and React Native&#39;s <code>react-native init</code> to
+make a self-contained React Native repo. It will export a JS file, and some native code which Podspec will
+reference. This keeps the tooling complexity for iOS and React Native separate. Read on to start digging in.</p>
+
+    <p><a href="/blog/2018/04/17/making-a-components-pod/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2018/03/17/two-years-of-react-native/">
+        <h2 class="entry-title">React Native, 2 years later</h2>
+        <time datetime="2018-03-17">Mar 17, 2018</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://twitter.com/alloy/">@alloy</a> first mentioned React Native as an option for Artsy back <a href="https://github.com/artsy/mobile/issues/22">in March 2015</a>, and in February 2016 he
+made <a href="https://github.com/artsy/emission/commit/b9154d4145feb49b38e713ee84594de04ea377e3#diff-9879d6db96fd29134fc802214163b95a">our first commit</a> to get the ball rolling. Since then, we&#39;ve grown a new codebase, <a href="https://github.com/artsy/emission/">Emission</a>,
+which has slowly taken over the responsibility for creating the UIViewControllers presented inside our iOS app.</p>
+<p>We&#39;ve come quite far from where we started, and I was asked if I could give a talk to summerize what we&#39;ve learned in
+the last 2 years as a set of native developers using React Native.</p>
+<p>The <a href="https://speakerdeck.com/orta/react-native-2-years-later">slides are on speakerdeck</a>, and I&#39;ve <a href="https://github.com/artsy/artsy.github.io/issues/420">opened comments</a> for this post if people have questions. Jump
+through to get to the video or watch it <a href="https://www.prolificinteractive.com/iosoho/">on Prolific&#39;s site</a> for <a href="https://www.meetup.com/iOSoho/">iOSoho</a>.</p>
+
+    <p><a href="/blog/2018/03/17/two-years-of-react-native/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/09/05/Modernizing-Force/">
+        <h2 class="entry-title">Modernizing Force</h2>
+        <time datetime="2017-09-05">Sep 5, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Christopher Pappas</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p><a href="https://github.com/artsy/force">Force</a> is Artsy&#39;s main website, <a href="https://www.artsy.net">artsy.net</a>. In the three years since it was <a href="http://artsy.github.io/blog/2014/09/05/we-open-sourced-our-isomorphic-javascript-website/">open-sourced</a>, it has provided a solid foundation to build features on top of without a lot of the costs associated with growth. It is an early example of Isomorphic (&quot;universal&quot;) JavaScript, built on top of Express, Backbone, CoffeeScript, Stylus and Jade. It is also highly modular, adopting patterns laid down by its parent project,  <a href="https://github.com/artsy/ezel">Ezel</a>.</p>
+<p>When first developed these technologies made a lot of sense; CoffeeScript fixed many of the problems with JavaScript pre-ES6, and Jade / Stylus made working with HTML / CSS much more elegant. As time progressed and new technologies became a thing these solutions starting feeling more burdensome to continue building features with and many of our developers longed to start using next-generation tools like React.</p>
+
+    <p><a href="/blog/2017/09/05/Modernizing-Force/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/07/06/React-Native-for-iOS-devs/">
+        <h2 class="entry-title">Intro to React Native for an iOS Developer</h2>
+        <time datetime="2017-07-06">Jul 6, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>React Native is a new native library that vastly changes the way in which you can create applications. The majority of the information and tutorials on the subject come from the angle of <em>&quot;you are a web developer, and want to do native&quot;</em>.</p>
+<p>This makes sense, given that the size of the JavaScript/web audience is much bigger than native developers, and far more open in the idea of writing apps using JavaScript. For web developers it opens a new creative space to work, however for native developers it provides a way to work with different tools on the same problem. Considering that most developers with a few years on the platform will be comfortable with the Xcode suites of tools, recommending a change this drastic is a tough sell.</p>
+<p>We&#39;ve been using React Native now for about a year and a half, and have started to slow down on sweeping changes inside the codebase. This is great because it means we&#39;re spending less time trying to get things to work, and more time building on top of a solid foundations. Now that we&#39;re settled, it&#39;s time to start deeply understanding what happens with React Native.</p>
+<p>I&#39;d like cover a lot of the common questions we get asked about from the perspective of native developers:</p>
+<ul>
+<li>What is React Native?</li>
+<li>How do you use React Native?</li>
+<li>When is React Native a good technology choice?</li>
+</ul>
+<p>This article covers an awful lot, so free up at least 45 minutes, make a tea and then come back to this on your computer. It&#39;s worth your time if you&#39;re interested in all the hype around React Native.</p>
+
+    <p><a href="/blog/2017/07/06/React-Native-for-iOS-devs/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">
+        <h2 class="entry-title">Exploration: Front-end JavaScript at Artsy in 2017</h2>
+        <time datetime="2017-02-05">Feb 5, 2017</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Orta Therox</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <center>
+ <img loading="lazy" src="/blog/images/js2017/js.svg" style="width:300px;">
+</center><p>The Artsy web team have been early adopters of node, and for the last 4 years the stable stack for the Artsy website has been predominantly been Node + CoffeeScript + Express + Backbone. In 2016 the mobile team <a href="/blog/2016/08/15/React-Native-at-Artsy/">announced</a> that it had moved to React Native, matching the web team as using JavaScript as the tools of their trade.</p>
+<p>Historically we have always had two separate dev teams for building Artsy.net and the corresponding iOS app, we call them (Art) Collector Web, and Collector Mobile. By the end of 2016 we decided to merge the teams. The merger has given way to a whole plethora of ideas about what contemporary JavaScript looks like and we&#39;ve been experimenting with finding common, natural patterns between web and native.</p>
+<p>This post tries to encapsulate what we consider to be our consolidated stack for web/native Artsy in 2017. </p>
+<p><strong>TLDR:</strong> <a href="#TypeScript">TypeScript</a>, <a href="#GraphQL">GraphQL</a>, <a href="#React...React.Native">React/React Native</a>, <a href="#Relay">Relay</a>, <a href="#Yarn">Yarn</a>, <a href="#Jest">Jest</a>, and <a href="#Visual.Studio.Code">Visual Studio Code</a>.</p>
+
+    <p><a href="/blog/2017/02/05/Front-end-JavaScript-at-Artsy-2017/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article>
+<article>
+<div class="article-container">
+  <div class="meta-container">
+    <header>
+      <a href="/blog/2016/08/09/the-tech-behind-live-auction-integration/">
+        <h2 class="entry-title">The Tech Behind Live Auction Integration</h2>
+        <time datetime="2016-08-09">Aug 9, 2016</time>
+        <p class="meta-author"><div class="meta"><span class="byline author vcard"><span class="fn">Alan Johnson</span></span></div></p>
+      </a>
+    </header>
+  </div>
+  <div class="content-container">
+    <p>In late June, the <a href="https://www.artsy.net/auctions/">Artsy auctions</a> team launched our Live Auction Integration (LAI) product. It allows people to participate online in live sales held at auction houses <a href="https://www.artsy.net/auction-partnerships">that partner with Artsy</a>. It was a big project, begun in December, involving both brand new software and extensive integration work with the rest of our systems. This is the first in what will be a series of blog posts discussing the engineering work we did to get a complex product from inception to launch in such a brief time window, with a go-live deadline set in stone weeks in advance. In this, I’ll dig into what we shipped on a high level, as well as some of the overarching technical decisions.</p>
+
+    <p><a href="/blog/2016/08/09/the-tech-behind-live-auction-integration/">Read on &#8594;</a></p>
+  </div>
+  <footer></footer>
+</div>
+</article></div>
+    </div>
+    <aside class="related-articles"></aside>
+  </div>
+  <footer id="main_footer">
+    <div class="footer-navigation">
+      <ul>
+        <li><a href="https://asussclaw.github.io/">Home</a></li>
+        <li><a href="/blog/">Engineering Blog</a></li>
+        <li><a href="/blog/archives">Blog Archives</a></li>
+        <li><a href="/blog/categories">Categories</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    $(function() {
+      if ($(window).width() >= 700) {
+        var sticky = new Waypoint.Sticky({ element: $("#banner"), offset: -100 });
+      }
+      $('.header-hamburger').click(function() {
+        $('#banner, .cmn-toggle-switch').toggleClass('active');
+      });
+    });
+  </script>
+</body>
+</html>
