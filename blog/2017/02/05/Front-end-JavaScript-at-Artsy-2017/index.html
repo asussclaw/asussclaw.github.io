@@ -78,7 +78,10 @@
 <p>Both <a href="https://www.npmjs.com/%7Etypes">TypeScript</a> and <a href="https://github.com/flowtype/flow-typed">Flow</a> have systems for applying types to node modules.</p>
 <p>We initially went with Flow, as Flow is a <a href="https://discuss.reactjs.org/t/if-typescript-is-so-great-how-come-all-notable-reactjs-projects-use-babel/4887">considerably easier sell</a> to others, as it integrates inside existing JavaScript projects with less issues. Flow acts as a separate tool to a babel-based JavaScript project, whereas TypeScript is a full on replacement for that tooling.</p>
 <p><em>Why bother though?</em> JavaScript has existed for decades without type annotations, and everyone seems to have got on pretty well. One of the key features that a typing system gives you is top-notch tooling. An editor can use the type interfaces to provide auto-completion, inline documentation and inline warning/errors as you work. Type systems will help catch errors before you have even pressed save.</p>
-<p>{% include epic_img.html url=&quot;/images/js2017/types.png&quot; title=&quot;The Artsy Tech Stack 2017&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/js2017/types.png" style="">
+  <img src="/blog/images/js2017/types.png" alt="The Artsy Tech Stack 2017" style="width:100%;">
+</a>
+</p>
 <p>What works really well for typed JavaScript is that you can easily opt out of it when you need to. Then you&#39;re back to normal &quot;do whatever you want&quot; JavaScript land, no problem.</p>
 <p>We moved from Flow simply because TypeScript had better integration with <a href="https://code.visualstudio.com">Visual Studio Code</a> (VS Code). For a few months I devoted time to improving the Flow integration in VS Code, and tried learning OCaml to help out on the <a href="https://github.com/facebook/flow">Flow tool</a> itself. In the end though, when we compared to how solid VS Code felt with TypeScript - we decided it was worth converting our projects.</p>
 <p>Both TypeScript and Flow provide nearly every Type structure found inside Objective-C and Swift, so teaching the rest of the team how they work is easy from our native experiences.</p>
@@ -220,7 +223,10 @@ yarn install
 <p>One of the things that I find particularly pleasant about the JavaScript ecosystem are their testing tools. With our React Native, we came into the ecosystem with fresh eyes, and it was pretty obvious that Jest was an exceptional testing framework. I hear historically Jest has been a bit meh, but it is without a doubt worth another look.</p>
 <p><strong>The watcher</strong> - The majority of your usage of Jest is with it running in watcher mode. This mode uses your git diff as a seed for what to run tests against. Jest will use that diff to define all the files that the changed code touches, and then all of the tests that cover those files. </p>
 <p>For example, I make a change in one source file and 60 tests run from 6 different test suites. Finishing in under a second.</p>
-<p>{% include epic_img.html url=&quot;/images/js2017/jest-watcher.gif&quot; title=&quot;Jest&#39;s awesome watch mode&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/js2017/jest-watcher.gif" style="">
+  <img src="/blog/images/js2017/jest-watcher.gif" alt="Jest&#x27;s awesome watch mode" style="width:100%;">
+</a>
+</p>
 <p>Not all tests are as important to a run, so Jest also keeps track of which tests failed last time and will run those first next time. This reduces iteration time considerably.</p>
 <p><strong>Fast and safe</strong> - You think the watcher is smart? Well the way Jest handle test suites is also extremely elegant. Jest keeps track of how long each test suite took to run, and then will weigh the test suites across different processes in order to speed up the overall test suite. If Jest thinks they&#39;re all going to be really quick (like my GIF above) they will all happen in one process, as that can also be faster.</p>
 <p>Each test suite is an entirely sandboxed node virtual machine, so you cannot have tests influencing each other.</p>

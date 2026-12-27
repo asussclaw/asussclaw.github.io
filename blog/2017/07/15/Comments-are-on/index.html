@@ -76,16 +76,16 @@
 <li><a href="http://donw.io/post/github-comments/">Replacing Disqus with Github Comments</a></li>
 </ul>
 <p>However this version is more reliable (GitHub authenticated requests) and has fewer dependencies (no jQuery for example).</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-html">{% if page.comment_id %}
   &lt;article class=&#39;post&#39;&gt;
     {% include gh_comments.html %}
   &lt;/article&gt;
 {% endif %}
 </code></pre>
-<p>{% endraw %}</p>
+
 <p>This then imports the required JavaScript into the page. It feels a lot like this:</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-javascript">var writeToComment = function(element, html) {
   var element = document.createElement(element)
   element.innerHTML = html
@@ -128,7 +128,7 @@ if (window.fetch) {
     })
 }
 </code></pre>
-<p>{% endraw %}</p>
+
 <p>No-one is going to award this JavaScript with a prize for elegance, but it works just fine. That&#39;s basically it, you can edit the DOM however you want.</p>
 <p>The full PR for these changes is here: <a href="https://github.com/artsy/artsy.github.io/pull/363">artsy.github.io#363</a> - and you can see the current <a href="https://github.com/artsy/artsy.github.io/blob/source/_includes/gh_comments.html">HTML/JS here</a>.</p>
 <h1>Styling</h1>

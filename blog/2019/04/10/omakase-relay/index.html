@@ -176,13 +176,19 @@ to a fragment on a <code>Me</code> type in GraphQL</li>
 Relay terms, this is called <a href="https://facebook.github.io/relay/docs/en/thinking-in-relay.html#data-masking">data masking</a> and it is one of the first hurdles for someone new to Relay to
 <a href="https://en.wikipedia.org/wiki/Grok">grok</a>. In REST clients, and GraphQL API clients like Apollo Client, you make a request and that request is
 passed through the React tree. E.g.</p>
-<p>{% include epic_img.html url=&quot;/images/omakase-relay/tree.png&quot; title=&quot;REST inspired props&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/omakase-relay/tree.png" style="">
+  <img src="/blog/images/omakase-relay/tree.png" alt="REST inspired props" style="width:100%;">
+</a>
+</p>
 <p>This means most components know more about the request than it probably needs, as it may be needed to pass on to
 the component&#39;s children. This can lead to over-fetching, or even worse, not knowing if you can delete or refactor
 a component.</p>
 <p>Data masking solves this by hiding data that the component didn&#39;t request. I&#39;ve still yet to find the right visual
 abstraction, but I feel this just about pays for itself.</p>
-<p>{% include epic_img.html url=&quot;/images/omakase-relay/isolation.png&quot; title=&quot;Relay isolation tree&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/omakase-relay/isolation.png" style="">
+  <img src="/blog/images/omakase-relay/isolation.png" alt="Relay isolation tree" style="width:100%;">
+</a>
+</p>
 <p>You let Relay be responsible for consolidating all your fragments into a query via the <code>QueryRenderer</code>, causing the
 network request, and your response data to be passed your through your component hierarchy. This means Relay
 powered components can be safely changed and drastically reduces the chance for unintended consequences elsewhere.</p>
@@ -224,9 +230,14 @@ types instead, and there are strict naming systems enforced by the compiler. All
 build scalable codebases.</p>
 <p>How this works in practice is that whenever you need to change the data a component requires, you edit the
 fragment, the Relay compiler verifies your query, if successful then your TypeScript types are updated and you can
-use the new property in your React component above. See below for a <a href="/images/omakase-relay/relay-process-720.mov">quick video</a> showing the Relay compiler
+use the new property in your React component above. See below for a <a href="/blog/images/omakase-relay/relay-process-720.mov">quick video</a> showing the Relay compiler
 in action:</p>
-<p>{% include epic_video.html url=&quot;/images/omakase-relay/relay-process-720.mov&quot; title=&quot;Relay isolation tree&quot; style=&quot;width:100%; display:block;&quot; %}</p>
+<div>
+<video controls style="margin: auto 20px; width:100%;">
+  <source src="/blog/images/omakase-relay/relay-process-720.mov" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+</div>
 <p>Moving all of these checks to be during dev-time means we can feel more confident in our deploys. This is
 especially an issue in an iOS native codebase, when any deploy requires a review from Apple and roll-backs are
 impossible.</p>

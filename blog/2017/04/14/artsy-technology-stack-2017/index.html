@@ -86,7 +86,10 @@
 <center>
  <img loading="lazy" src="/blog/images/tech-2017/engineering-teams.svg" style="width:100%;">
 </center><h1>Artsy Technology Infrastructure 2017 - Splitting the Monolith</h1>
-<p>{% include epic_img.html url=&quot;/images/tech-2017/artsy-stack.svg&quot; title=&quot;The Artsy Tech Stack 2017&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/tech-2017/artsy-stack.svg" style="">
+  <img src="/blog/images/tech-2017/artsy-stack.svg" alt="The Artsy Tech Stack 2017" style="width:100%;">
+</a>
+</p>
 <h2>User Facing</h2>
 <p>A lot of the user-facing focus is on being able to present interfaces with a quality worthy of art.</p>
 <p>What you see today when you go to <a href="https://artsy.net">www.artsy.net</a> is a website built with <a href="https://github.com/artsy/ezel">Ezel.js</a>, which is a boilerplate for <a href="http://backbonejs.org">Backbone</a> projects running on <a href="https://nodejs.org">Node</a> and using <a href="http://expressjs.com">Express</a> and <a href="http://browserify.org">Browserify</a>. We used to have separate projects for mobile and desktop web, but they <a href="https://github.com/artsy/force/pull/890">are now merged</a>. The combined app is hosted on <a href="http://heroku.com">Heroku</a> and uses <a href="http://redis.io">Redis</a> for caching. Assets, including artwork images, are served from <a href="http://aws.amazon.com/s3">Amazon S3</a> via the <a href="http://aws.amazon.com/cloudfront">CloudFront CDN</a>. This <a href="https://github.com/artsy/force">code is open-source</a>.</p>

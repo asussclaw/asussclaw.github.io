@@ -84,7 +84,10 @@ web component for some Microsoft web-service, and eventually evolved into a full
 <h4>IDE - Editor hybrid</h4>
 <p>Visual Studio Code (VS Code) believes that the sweet-spot between and IDE and a plain Text Editor, is somewhere a
 little bit closer to the IDE side.</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/editors.png&quot; title=&quot;Editors&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/editors.png" style="">
+  <img src="/blog/images/vscode/editors.png" alt="Editors" style="width:100%;">
+</a>
+</p>
 <p>This means instead of the Text-Editor style folder based approach, VS Code expects to set up a project structure
 per-project to start supporting from of the more useful IDE-like features.</p>
 <p>It supports TextMate style plugins (called Extensions) through a controlled, but expanding <a href="https://code.visualstudio.com/docs/extensions/overview">extension
@@ -115,10 +118,16 @@ Redux</a> - these act like <a href="https://github.com/artsy/eigen/blob/master/A
 the shape of the object.</p>
 <p>I use an extension to keep these up to date and to have them installed in every project I work in: <a href="https://marketplace.visualstudio.com/items?itemName=jvitor83.types-autoinstaller">Types auto
 installer</a>. Here&#39;s an example of auto-complete for <a href="http://redux.js.org/docs/api/Store.html">a Redux store</a>.</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/redux.png&quot; title=&quot;Redux&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/redux.png" style="">
+  <img src="/blog/images/vscode/redux.png" alt="Redux" style="width:100%;">
+</a>
+</p>
 <p>It&#39;ll also provide information about the parameters, which is a life-saver for me. Having grown up with
 <a href="https://developer.apple.com/library/ios/documentation/Swift/Conceptual/Swift_Programming_Language/Functions.html">named</a> <a href="https://robots.thoughtbot.com/ruby-2-keyword-arguments">parameters</a>.</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/redux-params.png&quot; title=&quot;Redux Params&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/redux-params.png" style="">
+  <img src="/blog/images/vscode/redux-params.png" alt="Redux Params" style="width:100%;">
+</a>
+</p>
 <h3>Runtime</h3>
 <p>Using console logs to debug isn&#39;t an acceptable answer when debugging for me anymore. <a href="http://blog.cleancoder.com/uncle-bob/2016/07/27/TheChurn.html">That&#39;s churn</a> that
 I&#39;m not willing to lose time to. Luckily for me, VS Code supports debugging across many languages.</p>
@@ -127,13 +136,22 @@ processes to run the debugger. So the ruby debugger runs on the <a href="https:/
 node-based projects it uses the debugger built into node.</p>
 <p>So, here is a common case. I want to start up my web-server, so I need to run <code>npm dev</code>. I can run this from VS
 Code:</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/start.png&quot; title=&quot;Editors&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/start.png" style="">
+  <img src="/blog/images/vscode/start.png" alt="Editors" style="width:100%;">
+</a>
+</p>
 <p>Once that&#39;s running - I can attach a debugger. This is listing all of the available node processes on my computer:</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/attatch.png&quot; title=&quot;Editors&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/attatch.png" style="">
+  <img src="/blog/images/vscode/attatch.png" alt="Editors" style="width:100%;">
+</a>
+</p>
 <p>Then I can add a breakpoint, and when it is triggered, I have a full stack trace and REPL. The REPL is very
 barebones, for example - there&#39;s no auto-complete. However, it&#39;s good for quick exploration. I keep <a href="https://www.objc.io/issues/19-debugging/lldb-debugging/#printing-objects">accidentally
 prefixing</a> my REPL code with <code>po</code>.</p>
-<p>{% include epic_img.html url=&quot;/images/vscode/debug.png&quot; title=&quot;Editors&quot; style=&quot;width:100%;&quot; %}</p>
+<p><a href="/blog/images/vscode/debug.png" style="">
+  <img src="/blog/images/vscode/debug.png" alt="Editors" style="width:100%;">
+</a>
+</p>
 <p>The breakpoint works through a <a href="http://blog.teamtreehouse.com/introduction-source-maps">source map</a>, and so the line you expect is the one that you&#39;re working
 in. That stuff is all pretty magic to me. Good on Microsoft, and the node community for pulling that off.</p>
 <h3>Wrapup</h3>

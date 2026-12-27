@@ -179,12 +179,12 @@ app.listen(3000, () =&gt; {
 <p>Thinking through this problem, <a href="https://github.com/artsy/stitch">@artsy/stitch</a> was born.</p>
 <p>Stitch helps your Template and Component dependencies peacefully co-exist. You feed it a layout and some data and out pops a string of compiled html that can be passed down to the client. &quot;Blocks&quot; can be added that represent portions of UI, injected by key. It aims for maximum flexibility: templating engines supported by <a href="https://github.com/tj/consolidate.js">consolidate</a> can be installed and custom rendering engines <a href="https://github.com/artsy/stitch#custom-renderers">can be swapped out or extended</a>. With very little setup it unlocks UI configurations that have been lost to time.</p>
 <p>A basic example:</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-html">&lt;div&gt;
   {{title}}
 &lt;/div&gt;
 </code></pre>
-<p>{% endraw %}</p>
+
 <pre><code class="language-js">const html = await renderLayout({
   layout: &#39;templates/layout.handlebars&#39;,
   data: {
@@ -202,7 +202,7 @@ console.log(html)
 */
 </code></pre>
 <p>By adding &quot;blocks&quot; you can begin assembling (or adapting to) more complex layouts. Blocks represent either a path to a template or a component (with &quot;component&quot; meaning a React or <a href="https://preactjs.com">React-like</a> function / class component):</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-html">// templates/layout.handlebars
 
 &lt;html&gt;
@@ -216,7 +216,7 @@ console.log(html)
   &lt;/body&gt;
 &lt;/html&gt;
 </code></pre>
-<p>{% endraw %}</p>
+
 <pre><code class="language-js">// index.js
 
 const html = await renderLayout({
@@ -310,7 +310,7 @@ export default function LoginApp (props) {
 }
 </code></pre>
 <p>During the server-side render phase existing template code will be rendered with the component, and once the component is mounted on the client <code>componentDidMount</code> will fire and the Backbone view instantiated:</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-js">// apps/login/Login.js
 
 import React, { Component } from &#39;react&#39;
@@ -337,7 +337,7 @@ export default class Login extends Component {
   }
 }
 </code></pre>
-<p>{% endraw %}</p>
+
 <p>All of the possibilities that Stitch provides are too numerous to go over here, but check out the <a href="https://github.com/artsy/stitch#usage">documentation</a> and <a href="https://github.com/artsy/stitch/tree/master/examples">example apps</a> for more complete usage. While new, this pattern has worked quite well for us and has allowed Force to evolve alongside existing code with very little friction.</p>
 <h2>Moving Forward</h2>
 <p>A common thread that connects <a href="https://github.com/artsy/force">Force</a> to <a href="https://github.com/artsy/eigen">Eigen</a> (Artsy&#39;s mobile app) is an understanding that while grand re-writes will gladly remove technical debt, technical debt is not our issue. A lot of the patterns we&#39;ve laid down within our apps still work for us, and many of our implementations remain sufficient to the task. What we needed was an environment where <em>incremental revolution</em> was possible, where old ideas could merge with new and evolve. In terms of Eigen, we felt the best way forward was the adoption of <a href="https://facebook.github.io/react-native/">React Native</a> -- and <a href="https://github.com/artsy/emission">Emission</a> was born. Likewise, for our web and web-based mobile apps, <a href="https://github.com/artsy/reaction">Reaction</a> is serving a similar role. Both of these projects are built with <a href="https://www.typescriptlang.org/">TypeScript</a>, and both rely heavily on functionality that our <a href="http://graphql.org/">GraphQL</a> interface <a href="https://github.com/artsy/metaphysics">Metaphysics</a> provides. But crucially, these projects <em>augment</em> our existing infrastructure; they don&#39;t replace it. They fit in with existing ideas, tools and processes that have facilitated Artsy&#39;s growth, including highly-specific domain knowledge that our engineers have built up over time.</p>

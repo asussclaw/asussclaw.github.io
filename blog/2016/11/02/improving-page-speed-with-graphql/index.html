@@ -157,7 +157,7 @@ api.use((ctx, next) =&gt; {
 <h3>Reduced Payload</h3>
 <p>Reduced payload turned out to be one of the biggest factors in reducing speed. Just after October 27 we switched
 over to using GraphQL on our <a href="http://m.artsy.net/articles">mobile articles landing page</a>.</p>
-<p>{% expanded_img /images/2016-11-02-improving-page-speed-with-graphql/download_time.png %}</p>
+<p><a href="/blog/images/2016-11-02-improving-page-speed-with-graphql/download_time.png"><img src="/blog/images/2016-11-02-improving-page-speed-with-graphql/download_time.png" /></a></p>
 <p>Since we were previously getting back collection of articles with all of its content, rendering a simple page with
 a list of articles meant the payload size was unnecessarily huge. Now, we only request a few things like the title
 and image without having to do any extra work. This is especially important for mobile devices where we encounter

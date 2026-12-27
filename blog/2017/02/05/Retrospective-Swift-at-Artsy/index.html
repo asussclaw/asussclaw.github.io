@@ -73,7 +73,10 @@
 <h1>What are Artsy&#39;s apps?</h1>
 <p>We have different apps with different trade-offs.</p>
 <p><a href="https://github.com/artsy/eigen">Eigen</a> is an app where we take JSON data from the server, and convert it into a user interface. Each view controller can nearly always be described as a function taking data and mapping it to a UI. <a href="https://github.com/artsy/eidolon">Eidolon</a> (our Auctions Kiosk app) which contains a lot of Artsy-wide unique business logic which is handled with local state like card reader input, or unique user identification modes. <a href="https://github.com/artsy/emergence">Emergence</a> is a trivial-ish tvOS app which has a few view controllers, and is mostly handled by Xcode&#39;s storyboards.</p>
-<p>{% include epic_img.html url=&quot;/images/emission/eigen.svg&quot; title=&quot;Eigen separated into app + components&quot; %}</p>
+<p><a href="/blog/images/emission/eigen.svg" style="">
+  <img src="/blog/images/emission/eigen.svg" alt="Eigen separated into app + components" style="">
+</a>
+</p>
 <p>Eigen is where we worried about how we were building apps, other apps are limited in their scope, but Eigen is basically the mobile representation of Artsy. We&#39;re never <em>not</em> going to have something like Eigen.</p>
 <p>We eventually came to the conclusion that we needed to re-think our entire UIKit stack for Eigen. Strictly speaking, Objective-C was not a problem for us, our issues came from abstractions around the way we built apps.</p>
 <p>Re-writing from scratch was not an option. That takes <a href="https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/">a lot of time and effort</a>, which will happily remove technical debt, but that&#39;s not our issue. We also don&#39;t need or have a big redesign. However, a lot of companies used the Objective-C -&gt; Swift transition as a time to re-write from scratch. We asked for the experiences from developers who had opted to do this, they said it was a great marketing tool for hiring - but was a lot of pain to actually work with day to day. They tend to talk about technical debt, and clean slates - but not that Objective-C was painful and Swift solves major architectural problems. With the notable exception of functional programming purists.</p>

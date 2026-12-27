@@ -107,7 +107,7 @@
 <li><a href="https://github.com/artsy/emission/pull/350/commits/2a39c743bcaaf2e3b848ad60621198f40365fdd2">Exposing it as an environment variable via your scheme</a> - perfect for this case, the variable won&#39;t be exported when you deploy.</li>
 </ul>
 <p>Now our scheme looks like this:</p>
-<p>{% expanded_img /images/source-code-sim/scheme-settings-emission.png %}</p>
+<p><a href="/blog/images/source-code-sim/scheme-settings-emission.png"><img src="/blog/images/source-code-sim/scheme-settings-emission.png" /></a></p>
 <p>I can then use the value of <code>SRCROOT</code> as the start of an absolute path to get to any of the source code in our project. Making the <a href="https://github.com/artsy/emission/blob/dda57636e424ab7d4517de57f3e8bd917fcb3c6f/Example/Emission/ARRootViewController.m#L85-L108">final code</a>:</p>
 <pre><code class="language-obj-c">- (ARCellData *)jumpToRandomArtist
 {

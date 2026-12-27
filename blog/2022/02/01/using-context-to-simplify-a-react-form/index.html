@@ -145,7 +145,7 @@ now will do via the Formik context through the wrapper. Here&#39;s what the wrap
 <p>Here is an example of <code>TestFormikWrapper</code> used in a test:</p>
 </li>
 </ol>
-<p>{% raw %}</p>
+
 <pre><code class="language-tsx">describe(&quot;TestComponent&quot;, () =&gt; {
   it(&quot;displays values&quot;, () =&gt; {
     const wrapper = mount(
@@ -159,7 +159,7 @@ now will do via the Formik context through the wrapper. Here&#39;s what the wrap
   })
 })
 </code></pre>
-<p>{% endraw %}</p>
+
 <ol start="4">
 <li>Once we completed the conversion all the way up the tree to the root component, the <code>ArtworkForm</code>, we typed that
 component as strictly as possible and made sure to get rid of <code>any</code>&#39;s. There were quite a few when we started

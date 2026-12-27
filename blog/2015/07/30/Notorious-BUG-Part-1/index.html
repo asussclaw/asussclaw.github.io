@@ -161,7 +161,10 @@ $ ls -l Extracted/System/Library/Frameworks/UIKit.framework/UIKit
 the instruction from the stack frame, specifically the ‘66’ in
 <code>-[UIScrollView _getDelegateZoomView] + 66</code>. This means that the instruction’s address is that of the function it is
 located in <em>plus</em> 66, which, as you can see in the below screenshot, is halfway through the <code>objc_msgSend</code> call:</p>
-<p>{% include expanded_img.html url=&quot;/images/2015-07-30-Notorious-BUG-1/Hopper-Disassembled.png&quot; title=&quot;The assembly of the <code>-[UIScrollView _getDelegateZoomView]</code> method.&quot; %}</p>
+<p><a href="/blog/images/2015-07-30-Notorious-BUG-1/Hopper-Disassembled.png">
+  <img src="/blog/images/2015-07-30-Notorious-BUG-1/Hopper-Disassembled.png" alt="The assembly of the &lt;code&gt;-[UIScrollView _getDelegateZoomView]&lt;/code&gt; method." style="">
+</a>
+</p>
 <p>If you want to get into the details of what these instructions are doing, I suggest you read up on a blog post such as
 <a href="https://www.mikeash.com/pyblog/friday-qa-2011-12-30-disassembling-the-assembly-part-3-arm-edition.html">this article by Mike Ash</a>.
 The important part here is that you can easily see that it’s all related to sending the following message to the scroll
@@ -169,7 +172,10 @@ view’s delegate:</p>
 <pre><code>[delegate respondsToSelector:@selector(viewForZoomingInScrollView:)]
 </code></pre>
 <p>Hopper can give us (pseudo) decompiled code for this method, which looks like the following:</p>
-<p>{% include expanded_img.html url=&quot;/images/2015-07-30-Notorious-BUG-1/Hopper-Decompiled.png&quot; title=&quot;The pseudo-code of the <code>-[UIScrollView _getDelegateZoomView]</code> method.&quot; %}</p>
+<p><a href="/blog/images/2015-07-30-Notorious-BUG-1/Hopper-Decompiled.png">
+  <img src="/blog/images/2015-07-30-Notorious-BUG-1/Hopper-Decompiled.png" alt="The pseudo-code of the &lt;code&gt;-[UIScrollView _getDelegateZoomView]&lt;/code&gt; method." style="">
+</a>
+</p>
 <p>Based on that, it’s clear to see that that’s what happens and so it’s the delegate that points to garbage, <code>0x10</code> in
 this crash report to be specific.</p>
 <h3>Simulating the crash</h3>

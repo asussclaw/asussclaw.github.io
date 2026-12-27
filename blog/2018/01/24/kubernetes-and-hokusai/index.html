@@ -72,7 +72,7 @@
 <p>In addition to staging- and production-specific config files, this command creates a <code>Dockerfile</code>. See, where Heroku uses Dynos as a high level of abstraction, Kubernetes uses <a href="https://www.docker.com">Docker</a> images (as a slightly less high a level of abstraction). Docker is a technology I&#39;m familiar with, and I managed to configure the generated <code>Dockerfile</code> and <code>hokusai/*.yml</code> config files pretty quickly. At this point, I could run <code>hokusai dev start</code> to start a development Docker container, or <code>hokusai test</code> to run RSpec tests. Nothing fancy yet, but that verifies that everything is working so far.</p>
 <p>Next up was to use Hokusai in our CI environment. <a href="https://circleci.com/docs/2.0/">Circle CI 2.0</a> is very Docker-oriented, so we set up everything using their <a href="https://circleci.com/docs/2.0/workflows/">Workflows</a>. This is a much higher level of abstraction for CI configuration than I&#39;m used to, but I got the hang of it quickly. I created a job to run RSpec tests through Hokusai, a job to run <a href="http://danger.systems">Danger</a>, a job to build and push a Docker image to our S3 bucket, and a job to deploy that image to the Kubernetes cluster. Finally, I added the workflows to build and deploy automatically after successful builds on the <code>master</code> branch.</p>
 <p>Here&#39;s a slightly redacted copy of our Circle config:</p>
-<p>{% raw %}</p>
+
 <pre><code class="language-yaml">version: 2
 jobs:
   test:
@@ -150,7 +150,7 @@ workflows:
           requires:
             - push
 </code></pre>
-<p>{% endraw %}</p>
+
 <p>The initial build on <code>master</code> built and pushed the server image, but the deploy failed. This is an <a href="https://github.com/artsy/hokusai/issues/50">issue</a> that&#39;s being tracked in Hokusai – I&#39;m sure it&#39;ll get addressed on the road to a 1.0. To explain, it&#39;s a Catch-22: we can&#39;t deploy until we have an image, but we only want to build images on CI, so the first deploy on CI is expected to fail.</p>
 <p>Once the initial image was pushed, I ran <code>hokusai staging env create</code> locally to create the staging environment. I was able to set staging environment variables using <code>hokusai staging env set NAME=VALUE</code>, but unlike Heroku, I had to manually restart the server using <code>hokusai staging refresh</code> after adding the environment variables. </p>
 <p>At this point, my server was working behind a load balancer, but I still had to add a CNAME record for the <code>really-long-url.elb.amazonaws.com</code> domain name. After some DNS propagation, everything worked fine!</p>

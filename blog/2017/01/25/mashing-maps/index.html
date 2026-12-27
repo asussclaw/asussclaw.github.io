@@ -105,7 +105,7 @@
 <p>You want to convert all data your companies data into something useful? You better get that data available locally or you&#39;re going to spend a long time iterating. As a side-effect of Artsy converting <a href="/blog/2014/05/12/continuous-integration-for-service-oriented-architectures/">to microservices</a> I needed three separate databases to connect all the data I needed. It covers over two types of databases: MongoDB and Postgres.</p>
 <h3>MongoDB</h3>
 <p>MongoDB is a NoSQL document store database, this means it has no formal data-structure. It feels very JavaScript-y because of this. I host it <a href="http://gcollazo.github.io/mongodbapp/">inside an app</a>, and I <a href="https://robomongo.org">use RoboMongo</a> to inspect it.</p>
-<p>{% expanded_img /images/mappings/robomongo.png %}</p>
+<p><a href="/blog/images/mappings/robomongo.png"><img src="/blog/images/mappings/robomongo.png" /></a></p>
 <p>This works out nicely, I needed to make a local copy of the databases, so I used the answers from this <a href="http://stackoverflow.com/questions/23652402/how-to-copy-a-collection-from-one-mongodb-to-another">stack overflow</a></p>
 <pre><code class="language-sh"># You&#39;ll need to figure out how to connect to your database
 mongoexport -d gravity_staging -c artworks -o artworks_collection.json
@@ -116,7 +116,7 @@ mongoimport -d gravity_development -c artworks --file artworks_collection.json
 <p>Doing this for the specific collections you&#39;re interested in will help get you set up.</p>
 <h3>Postgres</h3>
 <p>Other databases I needed access to were Postgres databases, I don&#39;t know much about databases but Postgres seems to be <a href="https://blog.heroku.com/postgres-essentials">Heroku&#39;s favourite database</a> so I&#39;ll take that endorsement as gold. It&#39;s an SQL database, which you can do <a href="https://github.com/calebmer/postgraphql">amazing things with</a>. I host it <a href="http://postgresapp.com">inside an app</a> and use <a href="https://eggerapps.at/postico/">Postico</a> to inspect it.</p>
-<p>{% expanded_img /images/mappings/postico.png %}</p>
+<p><a href="/blog/images/mappings/postico.png"><img src="/blog/images/mappings/postico.png" /></a></p>
 <p>I grabbed a <a href="https://devcenter.heroku.com/articles/heroku-postgres-backups">backup</a> of our databases, they come down as a <a href="https://www.commandprompt.com/blog/a_better_backup_with_postgresql_using_pg_dump/">pg_dump file</a> file which you can replicate locally in your postgres using a command like:</p>
 <pre><code class="language-sh">pg_restore --verbose --clean --no-acl --no-owner -h localhost -U [your_name] -d [db_name] [filepath]
 </code></pre>
