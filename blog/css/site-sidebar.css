@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+
 /* Shared site navigation for the blog, matching the main site's sidebar. */
 .site-sidebar {
   position: fixed;
@@ -11,26 +13,30 @@
   overflow-y: auto;
   background: #3C464F;
   color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
-  text-align: center;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 15px;
+  line-height: 21.428571429px;
+  text-align: left;
 }
 .site-sidebar .site-logo {
   display: block;
   width: 100%;
   max-width: 250px;
   height: auto;
-  margin: 48px auto 24px;
+  margin: 42.84375px 0 20px;
 }
 .site-sidebar hr {
   border: 0;
   border-top: 1px solid rgba(255,255,255,.35);
-  margin: 0 0 20px;
+  margin: 20px 0;
+  border-color: #808080;
 }
 .site-sidebar ul {
   list-style: none;
-  margin: 0;
+  margin: 0 0 10px;
   padding: 0;
   overflow: visible;
+  box-sizing: border-box;
 }
 .site-sidebar li {
   display: block;
@@ -43,11 +49,13 @@
 .site-sidebar li a:hover,
 .site-sidebar li a:active {
   color: #fff;
-  font-size: 1.2em;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 18px;
   font-weight: bold;
   line-height: 20px;
+  text-align: left;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .site-sidebar li a:hover { text-decoration: underline; }
 .site-sidebar li a[aria-current="page"] { text-decoration: underline; }
@@ -64,7 +72,11 @@
 @media (max-width: 991px) {
   .site-sidebar { width: 140px; padding: 12px 8px; }
   .site-sidebar .site-logo { margin-top: 24px; }
-  .site-sidebar li a { font-size: .9rem; }
+  .site-sidebar li a,
+  .site-sidebar li a:link,
+  .site-sidebar li a:visited,
+  .site-sidebar li a:hover,
+  .site-sidebar li a:active { font-size: 0.9rem; }
 }
 @media (max-width: 640px) {
   .site-sidebar { display: none !important; }
